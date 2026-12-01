@@ -17,6 +17,9 @@ public interface ProductReviewRepository extends JpaRepository<ProductReview, Lo
     @Query("SELECT r FROM ProductReview r LEFT JOIN FETCH r.user WHERE r.product.id = :productId AND r.approved = true ORDER BY r.createdAt DESC, r.id DESC")
     List<ProductReview> findApprovedByProductIdWithUser(@Param("productId") Long productId);
 
+    @Query("SELECT r FROM ProductReview r LEFT JOIN FETCH r.product LEFT JOIN FETCH r.user WHERE r.approved = true ORDER BY r.rating DESC, r.createdAt DESC, r.id DESC")
+    List<ProductReview> findFeaturedApprovedReviews(Pageable pageable);
+
     @Query("SELECT AVG(r.rating) FROM ProductReview r WHERE r.product.id = :productId AND r.approved = true")
     Double findAverageRatingByProductId(@Param("productId") Long productId);
 

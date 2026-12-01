@@ -346,31 +346,58 @@
 
                 <!-- Product Grid (3 columns on desktop inside 9-col main area) -->
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4 mb-5">
-                    <div class="col ws-reveal" th:each="product, iterStat : ${products}" th:style="'transition-delay:' + (${iterStat.index % 6} * 80) + 'ms'">
-                        <div class="card h-100 product-card ws-product-card position-relative d-flex flex-column">
-                            <!-- Clickable Image & Content Area -->
-                            <a th:href="@{/products/{id}(id=${product.id})}" class="card-link text-decoration-none flex-grow-1 d-flex flex-column">
-                                <!-- 1:1 Pearl Gray Image Box -->
-                                <div class="ws-product-img-box product-image-wrapper position-relative">
+                    <div class="col ws-reveal" th:each="product, iterStat : ${products}" th:style="'transition-delay:' + (${iterStat.index % 6} * 70) + 'ms'">
+                        <div class="card h-100 product-card ws-product-card ws-tilt-card position-relative d-flex flex-column">
+                            <!-- 1:1 Pearl Gray Image Box with Sapphire Sheen & Quick Actions Drawer -->
+                            <div class="ws-product-img-box product-image-wrapper position-relative">
+                                <div class="ws-sapphire-sheen"></div>
+                                <a th:href="@{/products/{id}(id=${product.id})}" class="card-link text-decoration-none d-flex align-items-center justify-content-center w-100 h-100">
                                     <img th:if="${product.image != null}" th:src="${product.image}" alt="Ảnh sản phẩm" loading="lazy">
                                     <div th:unless="${product.image != null}" class="text-secondary d-flex flex-column align-items-center justify-content-center">
                                         <i class="bi bi-watch fs-1 mb-1"></i>
                                         <span class="small">Chưa có ảnh</span>
                                     </div>
+                                </a>
 
-                                    <!-- Left Badge: GIẢM 15% Wine Red -->
-                                    <span class="position-absolute top-0 start-0 m-2 ws-badge-sale" style="margin: 12px; z-index: 2;">
-                                        <i class="bi bi-tag-fill me-1"></i>GIẢM 15%
-                                    </span>
+                                <!-- Left Smart Conversion Badge -->
+                                <span th:if="${product.stock > 0 and product.stock <= 5}"
+                                      class="position-absolute top-0 start-0 ws-badge-scarcity" style="margin: 12px;"
+                                      th:text="'🔥 Chỉ còn ' + ${product.stock} + ' chiếc'">🔥 Chỉ còn 3 chiếc</span>
+                                <span th:if="${product.stock > 5 and iterStat.index < 6}"
+                                      class="position-absolute top-0 start-0 ws-badge-new-arrival" style="margin: 12px;">
+                                    <i class="bi bi-stars me-1"></i>NEW ARRIVAL
+                                </span>
+                                <span th:if="${product.stock > 5 and iterStat.index >= 6}"
+                                      class="position-absolute top-0 start-0 ws-badge-sale" style="margin: 12px; z-index: 3;">
+                                    <i class="bi bi-tag-fill me-1"></i>GIẢM 15%
+                                </span>
 
-                                    <!-- Right Badge: Chính hãng / Hết hàng -->
-                                    <span th:if="${product.stock <= 0}" class="position-absolute top-0 end-0 m-2 badge bg-dark rounded-2 px-2 py-1" style="margin: 12px; z-index: 2;">Hết hàng</span>
-                                    <span th:if="${product.stock > 0}" class="position-absolute top-0 end-0 m-2 ws-badge-auth" style="margin: 12px; z-index: 2;">
-                                        <i class="bi bi-patch-check-fill me-1"></i>Chính hãng
-                                    </span>
+                                <!-- Right Badge: Chính hãng / Hết hàng -->
+                                <span th:if="${product.stock <= 0}" class="position-absolute top-0 end-0 badge bg-dark rounded-2 px-2 py-1" style="margin: 12px; z-index: 3;">Hết hàng</span>
+                                <span th:if="${product.stock > 0}" class="position-absolute top-0 end-0 ws-badge-auth" style="margin: 12px; z-index: 3;">
+                                    <i class="bi bi-patch-check-fill me-1"></i>Chính hãng
+                                </span>
+
+                                <!-- Hover Slide-Up Quick Actions Drawer (Always visible on mobile/touch) -->
+                                <div class="ws-quick-drawer">
+                                    <button type="button" class="ws-quick-drawer-btn primary-gold"
+                                            th:onclick="'addToCartAjax(' + ${product.id} + ', 1, event, this);'"
+                                            th:disabled="${product.stock <= 0}" title="Thêm vào giỏ">
+                                        <i class="bi bi-bag-plus-fill"></i><span th:text="${product.stock > 0 ? 'Giỏ' : 'Hết'}">Giỏ</span>
+                                    </button>
+                                    <button type="button" class="ws-quick-drawer-btn"
+                                            th:attr="data-compare-id=${product.id}"
+                                            th:onclick="'toggleCompareProduct(' + ${product.id} + ', this);'" title="So sánh">
+                                        <i class="bi bi-arrow-left-right"></i><span>So sánh</span>
+                                    </button>
+                                    <a th:href="@{/products/{id}(id=${product.id})}" class="card-link ws-quick-drawer-btn" title="Xem chi tiết">
+                                        <i class="bi bi-eye-fill"></i><span>Chi tiết</span>
+                                    </a>
                                 </div>
+                            </div>
 
-                                <!-- Card Body -->
+                            <!-- Clickable Card Body -->
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="card-link text-decoration-none flex-grow-1 d-flex flex-column">
                                 <div class="card-body p-3 d-flex flex-column flex-grow-1">
                                     <!-- Brand & Gender -->
                                     <div class="d-flex align-items-center justify-content-between mb-1">
@@ -384,12 +411,20 @@
                                         th:text="${product.name}" th:title="${product.name}">Tên sản phẩm</h6>
 
                                     <!-- Compact Tech Specs Pills -->
-                                    <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <div class="d-flex flex-wrap gap-1 mb-2.5">
                                         <span class="ws-spec-tag">
                                             <i class="bi bi-circle me-1 text-secondary" style="font-size: 9px;"></i><span th:text="${product.gender == 'Nữ' ? '34mm' : '40mm'}">40mm</span>
                                         </span>
                                         <span class="ws-spec-tag" th:text="${product.movement != null and !#strings.isEmpty(product.movement) ? (#strings.length(product.movement) > 14 ? #strings.substring(product.movement, 0, 14) : product.movement) : 'Automatic'}">Automatic</span>
                                         <span class="ws-spec-tag" th:text="${product.waterResistance != null and !#strings.isEmpty(product.waterResistance) ? (#strings.length(product.waterResistance) > 10 ? #strings.substring(product.waterResistance, 0, 10) : product.waterResistance) : '50M'}">50M</span>
+                                    </div>
+
+                                    <!-- Micro-Trust & Gold Stars -->
+                                    <div class="ws-micro-trust">
+                                        <span class="text-warning text-nowrap">
+                                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        </span>
+                                        <span class="text-truncate">Freeship • BH 2 năm</span>
                                     </div>
 
                                     <!-- Pricing Block -->
@@ -402,33 +437,6 @@
                                     </div>
                                 </div>
                             </a>
-
-                            <!-- Card Footer Actions -->
-                            <div class="card-footer bg-white border-top-0 px-3 pb-3 pt-0">
-                                <div class="row g-2">
-                                    <div class="col-8">
-                                        <button type="button"
-                                                class="btn btn-sm ws-btn-cart w-100 rounded-pill py-2 d-flex align-items-center justify-content-center gap-1"
-                                                th:onclick="'addToCartAjax(' + ${product.id} + ', 1, event);'"
-                                                th:disabled="${product.stock <= 0}"
-                                                title="Thêm vào giỏ hàng">
-                                            <i class="bi bi-cart-plus-fill"></i>
-                                            <span th:text="${product.stock > 0 ? 'Thêm vào giỏ' : 'Tạm hết hàng'}">Thêm vào giỏ</span>
-                                        </button>
-                                    </div>
-                                    <div class="col-4">
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-secondary w-100 rounded-pill py-2 d-flex align-items-center justify-content-center gap-1"
-                                                style="font-size: 0.78rem; font-weight: 600;"
-                                                th:attr="data-compare-id=${product.id}"
-                                                th:onclick="'toggleCompareProduct(' + ${product.id} + ', this);'"
-                                                title="So sánh đồng hồ">
-                                            <i class="bi bi-arrow-left-right"></i>
-                                            <span>So sánh</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -484,9 +492,12 @@
                     window.history.pushState(null, '', url);
                 }
 
-                // 4. Kích hoạt lại hiệu ứng Scroll Reveal (.ws-reveal) & AOS cho các thẻ sản phẩm mới nạp
+                // 4. Kích hoạt lại hiệu ứng Scroll Reveal (.ws-reveal), 3D Tilt Cards & AOS cho các thẻ sản phẩm mới nạp
                 if (typeof initWsReveal === 'function') {
                     initWsReveal(productArea);
+                }
+                if (typeof initWs3dCards === 'function') {
+                    initWs3dCards(productArea);
                 }
                 if (typeof AOS !== 'undefined' && typeof AOS.refreshHard === 'function') {
                     AOS.refreshHard();

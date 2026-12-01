@@ -6,10 +6,10 @@
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <title th:text="${title} + ' - Watch Store'">Watch Store</title>
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <!-- Google Fonts: Plus Jakarta Sans + Playfair Display (Haute Horlogerie Serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -112,23 +112,168 @@
             box-shadow: 0 0 0 0.2rem rgba(217, 119, 6, 0.2) !important;
         }
 
+        html, body {
+            overflow-x: clip;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: var(--ws-bg-secondary);
             color: var(--ws-primary-dark);
             -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        main, footer.ws-footer {
+            position: relative;
+            z-index: 1;
         }
 
         a, button, .btn, .card, .badge, input, select {
             transition: var(--ws-transition);
         }
 
-        /* 2-Tier Luxury Header & Sliding Underline Navigation */
-        .ws-header {
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            background: rgba(255, 255, 255, 0.97) !important;
-            z-index: 1030;
+        /* Zero Layout-Shift 2-Tier Header: Tầng 1 tĩnh tự nhiên, chỉ Tầng 2 (#wsStickyNavbar) sticky */
+        .ws-header-top-row {
+            position: relative;
+            z-index: 1045;
+            background: #ffffff;
+            padding-top: 0.72rem;
+            padding-bottom: 0.72rem;
+            border-bottom: 1px solid var(--ws-border-color);
+        }
+        /* Flex layout chống tràn & đè icon trên mọi màn hình Laptop/Desktop */
+        .ws-header-top-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: nowrap;
+        }
+        .ws-header-brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-shrink: 0;
+        }
+        .ws-header-search-wrap {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: 480px;
+        }
+        .ws-header-actions-group {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: nowrap;
+            flex-shrink: 0;
+            gap: 0.65rem;
+        }
+        .ws-header-user-name {
+            max-width: 115px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        @media (max-width: 767.98px) {
+            .ws-header-top-flex {
+                flex-wrap: wrap;
+                row-gap: 0.55rem;
+                column-gap: 0.5rem;
+            }
+            .ws-header-search-wrap {
+                order: 3;
+                flex: 1 0 100%;
+                max-width: 100%;
+            }
+            .ws-header-actions-group {
+                order: 2;
+                gap: 0.45rem;
+            }
+        }
+
+        /* Tầng 2: Sticky Navigation Bar — cố định chiều cao 48px, đổi nền mượt qua IntersectionObserver */
+        #wsStickyNavbar.ws-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1040;
+            background-color: #f8fafc;
+            border-bottom: 1px solid var(--ws-border-color);
+            transition: background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, backdrop-filter 0.28s ease;
+        }
+        #wsStickyNavbar .ws-navbar-row {
+            min-height: 48px;
+        }
+        #wsStickyNavbar.ws-nav-pinned {
+            background-color: rgba(10, 11, 14, 0.90) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.45) !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26) !important;
+        }
+        .ws-pinned-only {
+            display: none !important;
+        }
+        #wsStickyNavbar.ws-nav-pinned .ws-pinned-only {
+            display: inline-flex !important;
+            align-items: center;
+        }
+        #wsStickyNavbar.ws-nav-pinned .ws-pinned-mobile-toggle {
+            display: inline-flex !important;
+        }
+        @media (min-width: 992px) {
+            #wsStickyNavbar.ws-nav-pinned .ws-pinned-mobile-toggle {
+                display: none !important;
+            }
+        }
+        .ws-scrolled-cart-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.32rem 0.68rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.38);
+            color: #f8fafc;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        .ws-scrolled-cart-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: #fbbf24;
+            color: #fde68a;
+        }
+        #wsStickyNavbar.ws-nav-pinned .navbar-nav {
+            gap: 0.2rem !important;
+        }
+        @media (min-width: 1200px) {
+            #wsStickyNavbar.ws-nav-pinned .navbar-nav {
+                gap: 0.55rem !important;
+            }
+        }
+        #wsStickyNavbar.ws-nav-pinned .nav-link {
+            color: #e2e8f0 !important;
+            font-size: 0.86rem;
+            padding: 0.42rem 0.6rem !important;
+        }
+        #wsStickyNavbar.ws-nav-pinned .nav-link:hover,
+        #wsStickyNavbar.ws-nav-pinned .nav-link.active-nav {
+            color: #fbbf24 !important;
+            background-color: rgba(212, 175, 55, 0.14);
+        }
+        #wsStickyNavbar.ws-nav-pinned .ws-hamburger-btn {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-color: rgba(212, 175, 55, 0.38);
+            width: 34px;
+            height: 34px;
+        }
+        #wsStickyNavbar.ws-nav-pinned .ws-hamburger-bar {
+            background-color: #fbbf24;
         }
 
         .ws-search-pill {
@@ -169,8 +314,9 @@
         }
 
         .ws-navbar {
-            background-color: #f8fafc !important;
-            border-bottom: 1px solid var(--ws-border-color) !important;
+            background-color: #f8fafc;
+            border-bottom: 1px solid var(--ws-border-color);
+            transition: background-color 0.28s ease, border-color 0.28s ease;
         }
 
         .navbar-nav .nav-link {
@@ -492,68 +638,120 @@
             border-color: var(--ws-accent-gold) !important;
             background-color: var(--ws-accent-light) !important;
         }
-        /* AI Chatbox & Live Chat Luxury Styling */
+        /* Luxury Concierge Chatbox & Launcher Styling */
         #aiChatToggleBtn {
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.45) !important;
-            border: 2px solid var(--ws-accent-gold);
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            bottom: 22px;
+            right: 22px;
+            width: 58px;
+            height: 58px;
+            z-index: 1055;
+            box-shadow: 0 10px 28px rgba(10, 12, 18, 0.42), 0 0 0 1px rgba(212, 175, 55, 0.28) !important;
+            border: 1.5px solid #d4af37;
+            background: linear-gradient(135deg, #0f1116 0%, #1e293b 100%);
+            transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.22s ease;
         }
         #aiChatToggleBtn:hover {
-            transform: scale(1.08);
+            transform: scale(1.07);
             background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-            border-color: #ffffff;
-            box-shadow: 0 12px 30px rgba(217, 119, 6, 0.5) !important;
+            border-color: #fde68a;
+            box-shadow: 0 14px 32px rgba(180, 83, 9, 0.45) !important;
+        }
+        #aiChatToggleBtn.ws-launcher-hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: scale(0.8) !important;
         }
         #aiChatWindow {
+            bottom: 20px;
+            right: 20px;
+            width: 370px;
+            height: 490px;
+            max-width: calc(100vw - 32px);
+            max-height: calc(100vh - 96px);
+            z-index: 1060;
             border-radius: 20px !important;
-            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.25) !important;
-            border: 1px solid #e2e8f0 !important;
+            background: #ffffff;
+            border: 1px solid rgba(212, 175, 55, 0.28) !important;
+            box-shadow: 0 22px 54px rgba(9, 14, 26, 0.3), 0 4px 18px rgba(15, 23, 42, 0.12) !important;
+            overflow: hidden;
         }
-        /* Header & Mode Tabs */
+        /* Obsidian 1-Row Concierge Header */
         #aiChatHeader {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            border-bottom: 2px solid #d97706;
-            transition: background 0.3s ease, border-color 0.3s ease;
+            background: linear-gradient(135deg, #0f1116 0%, #192234 100%);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 12px 14px;
+            transition: background 0.28s ease, border-color 0.28s ease;
         }
         #aiChatHeader.staff-mode {
-            background: linear-gradient(135deg, #1e293b 0%, #0f3d3e 100%);
-            border-bottom: 2px solid #10b981;
+            background: linear-gradient(135deg, #0f172a 0%, #0d3b38 100%);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.45);
+        }
+        .ws-chat-mode-bar {
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            flex-shrink: 0;
         }
         .ws-chat-mode-tabs {
             display: flex;
-            background: rgba(255, 255, 255, 0.08);
+            background: #e2e8f0;
             border-radius: 999px;
             padding: 3px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            gap: 3px;
         }
         .ws-chat-mode-btn {
             flex: 1;
             border: none;
             background: transparent;
-            color: #cbd5e1;
+            color: #475569;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             padding: 5px 10px;
             border-radius: 999px;
-            transition: all 0.25s ease;
+            transition: all 0.22s ease;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 5px;
         }
         .ws-chat-mode-btn:hover {
-            color: #ffffff;
+            color: #0f172a;
         }
         .ws-chat-mode-btn.active {
-            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-            color: #ffffff;
-            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+            background: #0f1116;
+            color: #fde68a;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+        }
+        .ws-chat-input-shell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 4px 5px 4px 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .ws-chat-input-shell:focus-within {
+            background: #ffffff;
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+        }
+        .ws-chat-input-shell input {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 5px 4px !important;
+            font-size: 13px;
+            color: #0f172a;
         }
         /* Chat Body & Message Alignment */
         #aiChatMessages,
         #staffChatMessages {
-            padding: 16px 14px !important;
-            background-color: #f8fafc;
+            flex: 1 1 auto;
+            min-height: 0;
+            padding: 14px 14px !important;
+            background-color: #fbfcfd;
             scroll-behavior: smooth;
         }
         .ws-chat-row {
@@ -718,16 +916,558 @@
             --ws-ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* 1. Scroll Reveal */
+        /* 1. Scroll Reveal (ZERO INVISIBLE CONTENT: mặc định opacity: 1, chỉ ẩn khi JS kích hoạt .ws-kinetic-ready) */
         .ws-reveal {
-            opacity: 0;
-            transform: translateY(24px);
+            opacity: 1;
+            transform: none;
             transition: opacity 0.65s var(--ws-ease-quint), transform 0.65s var(--ws-ease-quint);
+        }
+        html.ws-kinetic-ready .ws-reveal:not(.ws-reveal-visible) {
+            opacity: 0;
+            transform: translateY(22px);
             will-change: opacity, transform;
         }
-        .ws-reveal.ws-reveal-visible {
+        html.ws-kinetic-ready .ws-reveal.ws-reveal-visible {
             opacity: 1;
             transform: translateY(0);
+        }
+
+        /* ===== HAUTE HORLOGERIE 3D & KINETIC LUXURY LAYER ===== */
+        #ws-horology-bg {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.22;
+        }
+        #ws-cursor-spotlight {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 460px;
+            height: 460px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(217, 119, 6, 0.05) 38%, rgba(212, 175, 55, 0) 72%);
+            transform: translate3d(-999px, -999px, 0);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        @media (max-width: 991.98px), (hover: none) {
+            #ws-cursor-spotlight {
+                display: none !important;
+            }
+        }
+        /* Topmost 2px Power Reserve Bar */
+        #ws-power-reserve-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            z-index: 2050;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.08);
+        }
+        #ws-power-reserve-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #b45309 0%, #d4af37 50%, #fde68a 100%);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.85), 0 0 4px rgba(251, 191, 36, 0.9);
+            transition: width 0.06s linear;
+        }
+        /* Sapphire Glass Veil — Low-Contrast Thematic Selective Page Transition (350ms) */
+        #ws-page-curtain {
+            position: fixed;
+            inset: 0;
+            z-index: 2100;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 17, 22, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.35s;
+        }
+        #ws-page-curtain.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+        }
+        /* Thematic Veil Variants (dịu mắt, tương phản thấp) */
+        #ws-page-curtain.ws-veil-men {
+            background: radial-gradient(circle at 50% 48%, rgba(51, 65, 85, 0.38) 0%, rgba(15, 17, 22, 0.48) 72%);
+            --ws-veil-accent: #d4af37;
+            --ws-veil-secondary: #cbd5e1;
+            --ws-veil-glow: rgba(203, 213, 225, 0.28);
+        }
+        #ws-page-curtain.ws-veil-women {
+            background: radial-gradient(circle at 50% 48%, rgba(92, 54, 62, 0.32) 0%, rgba(22, 16, 20, 0.44) 72%);
+            --ws-veil-accent: #f3c6bd;
+            --ws-veil-secondary: #fde4df;
+            --ws-veil-glow: rgba(243, 198, 189, 0.32);
+        }
+        #ws-page-curtain.ws-veil-heritage {
+            background: radial-gradient(circle at 50% 48%, rgba(84, 63, 24, 0.34) 0%, rgba(17, 15, 13, 0.46) 72%);
+            --ws-veil-accent: #e5c158;
+            --ws-veil-secondary: #fef3c7;
+            --ws-veil-glow: rgba(212, 175, 55, 0.3);
+        }
+        #ws-page-curtain.ws-veil-detail {
+            background: radial-gradient(circle at 50% 48%, rgba(30, 34, 44, 0.34) 0%, rgba(15, 17, 22, 0.45) 72%);
+            --ws-veil-accent: #e6c670;
+            --ws-veil-secondary: #f8fafc;
+            --ws-veil-glow: rgba(230, 198, 112, 0.28);
+        }
+        #ws-page-curtain.ws-veil-vault {
+            background: radial-gradient(circle at 50% 48%, rgba(102, 74, 22, 0.36) 0%, rgba(14, 15, 20, 0.48) 72%);
+            --ws-veil-accent: #f5c451;
+            --ws-veil-secondary: #fef9c3;
+            --ws-veil-glow: rgba(245, 196, 81, 0.36);
+        }
+        #ws-page-curtain.ws-veil-welcome {
+            background: radial-gradient(circle at 50% 46%, rgba(120, 86, 26, 0.34) 0%, rgba(12, 15, 24, 0.46) 72%);
+            --ws-veil-accent: #fbbf24;
+            --ws-veil-secondary: #fffbeb;
+            --ws-veil-glow: rgba(251, 191, 36, 0.38);
+        }
+        .ws-veil-emblem {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 1.4rem 2.2rem;
+            border-radius: 999px;
+            opacity: 0;
+            transform: scale(0.94);
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #ws-page-curtain.active .ws-veil-emblem {
+            opacity: 1;
+            transform: scale(1);
+        }
+        @keyframes wsBezelGentleSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .ws-veil-bezel-svg {
+            animation: wsBezelGentleSpin 9s linear infinite;
+            filter: drop-shadow(0 0 10px var(--ws-veil-glow, rgba(212, 175, 55, 0.28)));
+        }
+        .ws-veil-bezel-ring {
+            stroke: var(--ws-veil-accent, #d4af37);
+        }
+        .ws-veil-bezel-inner {
+            stroke: var(--ws-veil-secondary, #e2e8f0);
+        }
+        .ws-veil-bezel-dot {
+            fill: var(--ws-veil-accent, #d4af37);
+        }
+        .ws-veil-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 4.5px;
+            color: var(--ws-veil-secondary, #f8fafc);
+            text-transform: uppercase;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+        .ws-veil-subtitle {
+            font-size: 0.66rem;
+            font-weight: 600;
+            letter-spacing: 3.2px;
+            color: var(--ws-veil-accent, #d4af37);
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        /* Fly-to-Cart & Fly-to-Compare Luxury Capsule Animation */
+        .ws-fly-capsule {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            z-index: 2200;
+            pointer-events: none;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fffbeb 68%, #fde68a 100%);
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.78), 0 10px 24px rgba(15, 23, 42, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            overflow: hidden;
+            will-change: transform, opacity;
+        }
+        .ws-fly-capsule img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+        /* Dùng thuộc tính scale độc lập (không ghi đè transform như translateX(-50%)) + hào quang vàng */
+        @keyframes wsTargetBounce {
+            0% { scale: 1; }
+            30% { scale: 1.14; }
+            58% { scale: 0.96; }
+            82% { scale: 1.05; }
+            100% { scale: 1; }
+        }
+        @keyframes wsTargetHalo {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.85), 0 0 16px rgba(251, 191, 36, 0.65); }
+            100% { box-shadow: 0 0 0 16px rgba(212, 175, 55, 0), 0 0 0 rgba(251, 191, 36, 0); }
+        }
+        .ws-target-bounce {
+            animation: wsTargetBounce 0.52s cubic-bezier(0.22, 1, 0.36, 1), wsTargetHalo 0.65s ease-out !important;
+            border-color: #fbbf24 !important;
+        }
+        /* Haute Horlogerie Glass & Gold Hairline Surfaces */
+        .ws-glass-dark {
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.24);
+        }
+        .ws-glass-surface {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.24) !important;
+        }
+        .ws-luxury-page-hero {
+            background: radial-gradient(ellipse at 82% 24%, rgba(212, 175, 55, 0.22) 0%, rgba(15, 23, 42, 0.95) 54%, #090d16 100%);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            border-radius: 22px;
+            box-shadow: 0 22px 48px rgba(9, 14, 26, 0.22);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .ws-obsidian-card {
+            background: linear-gradient(160deg, #0f1116 0%, #161d2c 100%) !important;
+            --bs-card-bg: #0f1116;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.34) !important;
+            border-radius: 20px !important;
+            color: #f8fafc !important;
+            box-shadow: 0 18px 42px rgba(9, 14, 26, 0.24);
+        }
+        .ws-obsidian-header {
+            background: linear-gradient(135deg, #0f1116 0%, #1e293b 100%) !important;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.34) !important;
+            color: #f8fafc !important;
+        }
+        .ws-luxury-panel {
+            background: rgba(255, 255, 255, 0.96) !important;
+            --bs-card-bg: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(15, 23, 42, 0.09) !important;
+            border-radius: 18px !important;
+            color: #0f172a;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+        }
+        .ws-card-hover:hover {
+            border-color: rgba(180, 83, 9, 0.35) !important;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1), 0 4px 14px rgba(180, 83, 9, 0.08);
+            transform: translateY(-2px);
+        }
+        .ws-floating-row {
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.09);
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .ws-floating-row:hover {
+            transform: translateY(-2px);
+            border-color: rgba(180, 83, 9, 0.35);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09), 0 3px 12px rgba(180, 83, 9, 0.08);
+        }
+        .ws-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            color: #b45309;
+            text-transform: uppercase;
+        }
+        .ws-gold-divider {
+            height: 1px;
+            border: 0;
+            background: linear-gradient(90deg, transparent, rgba(180, 83, 9, 0.35), transparent);
+        }
+        .ws-btn-outline-gold {
+            border: 1.5px solid rgba(180, 83, 9, 0.45);
+            color: #92400e;
+            background-color: #fffbeb;
+            font-weight: 600;
+            transition: all 0.22s ease;
+        }
+        .ws-btn-outline-gold:hover {
+            border-color: #b45309;
+            background-color: #fef3c7;
+            color: #78350f;
+        }
+
+        /* Compact Glass Pill Toast (Bottom-Left, 1600ms, max 1 toast) */
+        #wsLuxuryToast {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 2150;
+            max-width: min(390px, calc(100vw - 32px));
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.56rem 1.05rem 0.62rem;
+            border-radius: 999px;
+            background: rgba(10, 12, 18, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.48);
+            box-shadow: 0 12px 32px rgba(2, 6, 23, 0.38);
+            color: #f8fafc;
+            font-size: 0.83rem;
+            font-weight: 600;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate3d(0, 14px, 0) scale(0.96);
+            transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #wsLuxuryToast.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        #wsLuxuryToast.ws-toast-error {
+            border-color: rgba(244, 63, 94, 0.62);
+        }
+        #wsLuxuryToast .ws-toast-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: min(315px, calc(100vw - 96px));
+        }
+        #wsLuxuryToast .ws-toast-progress {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(90deg, #d4af37, #fde68a);
+            transform-origin: left center;
+            transform: scaleX(0);
+        }
+        #wsLuxuryToast.ws-toast-error .ws-toast-progress {
+            background: linear-gradient(90deg, #e11d48, #fb7185);
+        }
+        @keyframes wsToastDrain {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+        #wsLuxuryToast.ws-toast-running .ws-toast-progress {
+            animation: wsToastDrain 1600ms linear forwards;
+        }
+        .ws-serif-display {
+            font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+        }
+        @keyframes wsGoldShimmerFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .ws-gold-kinetic-text {
+            background: linear-gradient(120deg, #f59e0b 0%, #fde68a 30%, #d4af37 55%, #fef08a 80%, #d97706 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: wsGoldShimmerFlow 6s ease-in-out infinite;
+        }
+        /* Shimmer Sweep CTA Button */
+        .ws-btn-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .ws-btn-shimmer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.42) 50%, transparent 100%);
+            transform: skewX(-22deg);
+            transition: left 0.65s var(--ws-ease-quint);
+            pointer-events: none;
+        }
+        .ws-btn-shimmer:hover::before {
+            left: 145%;
+        }
+
+        /* 3D Tilt Watch Cards + Sapphire Sheen + Hover Quick Actions + Conversion Badges */
+        .ws-tilt-card {
+            transform-style: preserve-3d;
+            will-change: transform;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.22) !important;
+            transition: transform 0.28s var(--ws-ease-quint), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .ws-tilt-card:hover {
+            box-shadow: 0 22px 44px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(212, 175, 55, 0.48), 0 10px 28px rgba(212, 175, 55, 0.2) !important;
+            border-color: rgba(212, 175, 55, 0.55) !important;
+        }
+        .ws-sapphire-sheen {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+        .ws-sapphire-sheen::after {
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: -130%;
+            width: 65%;
+            height: 170%;
+            background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.52) 48%, rgba(253,230,138,0.22) 55%, rgba(255,255,255,0) 100%);
+            transform: rotate(18deg);
+            transition: left 0.78s var(--ws-ease-quint);
+        }
+        .ws-tilt-card:hover .ws-sapphire-sheen::after,
+        .ws-hero-watch-frame:hover .ws-sapphire-sheen::after {
+            left: 155%;
+        }
+        .ws-quick-drawer {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 10px;
+            z-index: 4;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 7px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.38);
+            box-shadow: 0 10px 24px rgba(2, 6, 23, 0.28);
+            transform: translateY(14px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s var(--ws-ease-quint), transform 0.28s var(--ws-ease-quint);
+        }
+        .ws-tilt-card:hover .ws-quick-drawer {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .ws-quick-drawer-btn {
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .ws-quick-drawer-btn:hover:not(:disabled) {
+            background: #d97706;
+            border-color: #fbbf24;
+            color: #ffffff;
+        }
+        .ws-quick-drawer-btn.primary-gold {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            border-color: #f59e0b;
+        }
+        .ws-quick-drawer-btn.active-compare {
+            background: rgba(212, 175, 55, 0.25);
+            border-color: #fbbf24;
+            color: #fde68a;
+        }
+        @keyframes wsScarcityPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+            50% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0); }
+        }
+        .ws-badge-scarcity {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            color: #fef3c7;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            font-size: 0.69rem;
+            font-weight: 700;
+            padding: 0.28rem 0.6rem;
+            border-radius: 999px;
+            animation: wsScarcityPulse 2.4s infinite;
+            z-index: 3;
+        }
+        .ws-badge-new-arrival {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #fbbf24;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            font-size: 0.67rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            padding: 0.28rem 0.6rem;
+            border-radius: 999px;
+            z-index: 3;
+        }
+        .ws-micro-trust {
+            font-size: 0.71rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 0.45rem;
+        }
+        @media (max-width: 767.98px), (hover: none) {
+            .ws-quick-drawer {
+                left: 8px;
+                right: 8px;
+                bottom: 8px;
+                padding: 5px 6px;
+                gap: 4px;
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: auto;
+                background: rgba(15, 23, 42, 0.84);
+            }
+            .ws-quick-drawer-btn {
+                padding: 4px 8px;
+                font-size: 0.7rem;
+            }
+            .ws-tilt-card:hover {
+                transform: translateY(-4px) !important;
+            }
         }
 
         /* 2. 3D Perspective Stage & Ken Burns Zoom */
@@ -748,27 +1488,20 @@
         .ws-enter-left,
         .ws-enter-right,
         .ws-enter-zoom {
-            opacity: 0;
-            transition: opacity 0.85s var(--ws-ease-quint), transform 0.85s var(--ws-ease-quint);
-            will-change: opacity, transform;
-        }
-        .ws-enter-left {
-            transform: translate3d(-36px, 12px, 0) rotateY(4deg);
-        }
-        .ws-enter-right {
-            transform: translate3d(36px, 12px, 0) rotateY(-4deg);
-        }
-        .ws-enter-zoom {
-            transform: translate3d(0, 24px, 0) scale(0.94);
-        }
-        .ws-stage.ws-stage-active .ws-enter-left,
-        .ws-stage.ws-stage-active .ws-enter-right,
-        .ws-stage.ws-stage-active .ws-enter-zoom,
-        .carousel-item.active .ws-enter-left,
-        .carousel-item.active .ws-enter-right,
-        .carousel-item.active .ws-enter-zoom {
             opacity: 1;
-            transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+            transition: opacity 0.85s var(--ws-ease-quint), transform 0.85s var(--ws-ease-quint);
+        }
+        html.ws-kinetic-ready .ws-stage:not(.ws-stage-active) .ws-enter-left {
+            opacity: 0;
+            transform: translate3d(-32px, 10px, 0) rotateY(4deg);
+        }
+        html.ws-kinetic-ready .ws-stage:not(.ws-stage-active) .ws-enter-right {
+            opacity: 0;
+            transform: translate3d(32px, 10px, 0) rotateY(-4deg);
+        }
+        html.ws-kinetic-ready .ws-stage:not(.ws-stage-active) .ws-enter-zoom {
+            opacity: 0;
+            transform: translate3d(0, 20px, 0) scale(0.95);
         }
 
         /* 3. Floating Badges & Ambient Gold Blobs */
@@ -1044,38 +1777,125 @@
 </head>
 <body>
 
-<header th:fragment="navbar" class="ws-header sticky-top bg-white shadow-sm">
-    <!-- Tầng 1: Header Top (Logo, Search, Icons) -->
-    <div class="border-bottom py-2.5 py-md-3" style="border-color: var(--ws-border-color) !important;">
+<th:block th:fragment="navbar">
+    <!-- Topmost 2px Power Reserve Luminous Bar -->
+    <div id="ws-power-reserve-wrap" aria-hidden="true">
+        <div id="ws-power-reserve-bar"></div>
+    </div>
+    <!-- Sapphire Glass Veil Thematic Selective Transition (350ms, auto-hides on load/pageshow) -->
+    <div id="ws-page-curtain" aria-hidden="true">
+        <div class="ws-veil-emblem">
+            <svg class="ws-veil-bezel-svg" viewBox="0 0 76 76" width="54" height="54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle class="ws-veil-bezel-ring" cx="38" cy="38" r="34" stroke-width="1.15" stroke-dasharray="2.5 4.5" opacity="0.9"/>
+                <circle class="ws-veil-bezel-inner" cx="38" cy="38" r="27" stroke-width="0.9" opacity="0.55"/>
+                <line class="ws-veil-bezel-ring" x1="38" y1="4" x2="38" y2="11" stroke-width="1.5" stroke-linecap="round"/>
+                <line class="ws-veil-bezel-ring" x1="38" y1="65" x2="38" y2="72" stroke-width="1.5" stroke-linecap="round"/>
+                <line class="ws-veil-bezel-ring" x1="4" y1="38" x2="11" y2="38" stroke-width="1.5" stroke-linecap="round"/>
+                <line class="ws-veil-bezel-ring" x1="65" y1="38" x2="72" y2="38" stroke-width="1.5" stroke-linecap="round"/>
+                <circle class="ws-veil-bezel-dot" cx="38" cy="38" r="2.2"/>
+            </svg>
+            <div id="wsVeilTitle" class="ws-veil-title">SAVOIR-FAIRE</div>
+            <div id="wsVeilSubtitle" class="ws-veil-subtitle">WATCH STORE • HORLOGERIE</div>
+        </div>
+    </div>
+    <!-- Inline Frame-0 Sync Script: nối tiếp màn chuyển cảnh đăng nhập không độ trễ -->
+    <script>
+        (function() {
+            try {
+                var path = window.location.pathname || '';
+                var search = window.location.search || '';
+                // Nếu quay lại /login?error do sai thông tin -> hủy cờ ngay để không che form lỗi
+                if (path.indexOf('/login') === 0 && search.indexOf('error') !== -1) {
+                    sessionStorage.removeItem('ws_just_logged_in');
+                    return;
+                }
+                if (sessionStorage.getItem('ws_just_logged_in') === '1' && path.indexOf('/login') !== 0) {
+                    sessionStorage.removeItem('ws_just_logged_in');
+                    var curtain = document.getElementById('ws-page-curtain');
+                    if (!curtain) return;
+                    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+                    window.__wsWelcomeVeilActive = true;
+                    var titleEl = document.getElementById('wsVeilTitle');
+                    var subtitleEl = document.getElementById('wsVeilSubtitle');
+                    var emblem = curtain.querySelector('.ws-veil-emblem');
+
+                    curtain.classList.add('ws-veil-welcome', 'active');
+                    if (titleEl) titleEl.textContent = 'BIENVENUE • WATCH STORE';
+                    if (subtitleEl) subtitleEl.textContent = 'CHÀO MỪNG QUÝ KHÁCH TRỞ LẠI';
+
+                    // Ép hiện tức thì tại Frame 0 trước khi render Hero để không có chớp lộ trang chủ
+                    curtain.style.transition = 'none';
+                    curtain.style.opacity = '1';
+                    curtain.style.visibility = 'visible';
+                    if (emblem) {
+                        emblem.style.transition = 'none';
+                        emblem.style.opacity = '1';
+                        emblem.style.transform = 'scale(1)';
+                    }
+
+                    // Sau 320ms ổn định khung hình -> tan mượt 420ms để lộ sân khấu Hero 3D
+                    setTimeout(function() {
+                        curtain.style.transition = 'opacity 0.42s ease';
+                        if (emblem) {
+                            emblem.style.transition = 'opacity 0.35s ease, transform 0.42s ease';
+                            emblem.style.opacity = '0';
+                            emblem.style.transform = 'scale(0.96)';
+                        }
+                        curtain.style.opacity = '0';
+                        setTimeout(function() {
+                            curtain.classList.remove('active', 'ws-veil-welcome');
+                            curtain.style.transition = '';
+                            curtain.style.opacity = '';
+                            curtain.style.visibility = '';
+                            if (emblem) {
+                                emblem.style.transition = '';
+                                emblem.style.opacity = '';
+                                emblem.style.transform = '';
+                            }
+                            window.__wsWelcomeVeilActive = false;
+                        }, 440);
+                    }, 320);
+                }
+            } catch (_) {}
+        })();
+    </script>
+    <!-- Mechanical Horology 3D Background Canvas & Warm Gold Spotlight -->
+    <canvas id="ws-horology-bg" aria-hidden="true"></canvas>
+    <div id="ws-cursor-spotlight" aria-hidden="true"></div>
+
+    <span id="wsAuthMarker" sec:authorize="isAuthenticated()" class="d-none" aria-hidden="true"></span>
+    <!-- Tầng 1: Header Top tĩnh tự nhiên ở đầu trang (cuộn đi mượt, không co giãn chiều cao) -->
+    <div id="wsHeaderTopRow" class="ws-header-top-row">
         <div class="container">
-            <div class="row align-items-center g-2 g-md-3">
-                <!-- Cột Trái (col-md-3): Logo Watch Store & Mobile Toggle -->
-                <div class="col-6 col-md-3 d-flex align-items-center gap-2">
+            <div class="ws-header-top-flex">
+                <!-- Nhóm Trái: Logo Watch Store & Mobile Toggle -->
+                <div class="ws-header-brand-group">
                     <button class="ws-hamburger-btn d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Menu">
                         <span class="ws-hamburger-bar"></span>
                         <span class="ws-hamburger-bar"></span>
                         <span class="ws-hamburger-bar"></span>
                     </button>
                     <a class="navbar-brand fw-extrabold fs-4 m-0 d-flex align-items-center gap-2 text-decoration-none" th:href="@{/}" style="color: #0f172a; letter-spacing: -0.5px;">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white shadow-sm" style="width: 38px; height: 38px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid #d97706;">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white shadow-sm flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid #d97706;">
                             <i class="bi bi-watch" style="color: #fbbf24; font-size: 1.15rem;"></i>
                         </span>
                         <span>WATCH<span style="color: #d97706;">STORE</span></span>
                     </a>
                 </div>
 
-                <!-- Cột Giữa (col-md-6): Form Tìm kiếm Ngữ nghĩa AI to bản -->
-                <div class="col-12 col-md-6 order-3 order-md-2">
+                <!-- Nhóm Giữa: Form Tìm kiếm Ngữ nghĩa AI (co giãn linh hoạt, max-width 480px) -->
+                <div class="ws-header-search-wrap">
                     <form id="navbarSearchForm" th:action="@{/products}" method="get" class="m-0">
-                        <div class="input-group rounded-pill ws-search-pill p-1">
-                            <span class="input-group-text bg-transparent border-0 ps-3 pe-1 text-muted">
+                        <div class="input-group rounded-pill ws-search-pill p-1 flex-nowrap">
+                            <span class="input-group-text bg-transparent border-0 ps-3 pe-1 text-muted flex-shrink-0">
                                 <i class="bi bi-stars" style="color: #d97706;"></i>
                             </span>
                             <input type="text" name="keyword" th:value="${keyword}"
                                    class="form-control border-0 bg-transparent shadow-none px-2"
-                                   style="font-size: 0.92rem;"
+                                   style="font-size: 0.9rem; min-width: 0;"
                                    placeholder="Tìm kiếm đồng hồ, thương hiệu hoặc mô tả nhu cầu (AI Search)...">
-                            <button class="btn ws-btn-gold rounded-pill px-3.5 py-1.5 d-flex align-items-center gap-1.5" type="submit" title="Tìm kiếm">
+                            <button class="btn ws-btn-gold rounded-pill px-3 py-1.5 d-flex align-items-center gap-1.5 flex-shrink-0" type="submit" title="Tìm kiếm">
                                 <i class="bi bi-search"></i>
                                 <span class="d-none d-sm-inline small fw-bold">Tìm kiếm</span>
                             </button>
@@ -1083,8 +1903,8 @@
                     </form>
                 </div>
 
-                <!-- Cột Phải (col-md-3): Cụm Thông báo, Tài khoản & Giỏ hàng -->
-                <div class="col-6 col-md-3 order-2 order-md-3 d-flex flex-nowrap align-items-center justify-content-end gap-2">
+                <!-- Nhóm Phải: Cụm Thông báo, Tài khoản & Giỏ hàng (khóa flex-shrink: 0) -->
+                <div class="ws-header-actions-group">
                     <!-- Chuông Thông Báo In-App (chỉ hiện khi đã đăng nhập) -->
                     <div class="dropdown" sec:authorize="isAuthenticated()">
                         <a class="ws-header-action-btn position-relative px-2.5" href="#" role="button"
@@ -1176,7 +1996,7 @@
                                 <i th:classappend="${avatarUrl != null and !#strings.isEmpty(avatarUrl)} ? 'd-none' : ''"
                                    class="bi bi-person-circle fs-5" style="color: #d97706;"></i>
                             </th:block>
-                            <span class="d-none d-xl-inline text-truncate" style="max-width: 115px;"
+                            <span class="d-none d-xl-inline-block ws-header-user-name"
                                   th:text="${#authentication.principal instanceof T(iuh.fit.watchstore.security.CustomUserDetails) ? (#authentication.principal.user?.fullName != null and !#strings.isEmpty(#authentication.principal.user?.fullName) ? #authentication.principal.user.fullName : (#authentication.principal.user?.email != null and !#strings.isEmpty(#authentication.principal.user?.email) ? #authentication.principal.user.email : #authentication.principal.name)) : #authentication.name}">Tài khoản</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-4 mt-2 p-2" style="border-color: #e2e8f0 !important;">
@@ -1193,7 +2013,7 @@
                     </div>
 
                     <!-- Nút Giỏ hàng kèm Badge màu đỏ rượu (Wine Red) -->
-                    <a class="ws-header-action-btn position-relative d-flex align-items-center flex-nowrap text-nowrap" th:href="@{/cart}" title="Giỏ hàng của bạn">
+                    <a id="navbarCartTarget" class="ws-header-action-btn position-relative d-flex align-items-center flex-nowrap text-nowrap" th:href="@{/cart}" title="Giỏ hàng của bạn">
                         <i class="bi bi-bag-heart-fill fs-5 flex-shrink-0" style="color: #d97706;"></i>
                         <span class="d-none d-lg-inline">Giỏ hàng</span>
                         <span id="navbarCartBadge" class="badge rounded-pill cart-badge-animate ms-1 text-white flex-shrink-0"
@@ -1206,10 +2026,25 @@
         </div>
     </div>
 
-    <!-- Tầng 2: Navigation Bottom (Menu điều hướng ngang) -->
-    <nav class="navbar navbar-expand-lg navbar-light py-0 ws-navbar">
-        <div class="container">
-            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+    <!-- Tầng 2: Sticky Navigation Bar duy nhất (position: sticky; top: 0; đổi nền qua IntersectionObserver) -->
+    <nav id="wsStickyNavbar" class="navbar navbar-expand-lg navbar-light py-0 ws-navbar shadow-sm">
+        <div class="container ws-navbar-row d-flex align-items-center justify-content-between gap-2">
+            <!-- Cụm gọn bên trái (hiện mượt khi #wsHeaderTopRow đã cuộn khuất) -->
+            <div class="ws-pinned-only gap-2 flex-shrink-0">
+                <button class="ws-hamburger-btn ws-pinned-mobile-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Menu">
+                    <span class="ws-hamburger-bar"></span>
+                    <span class="ws-hamburger-bar"></span>
+                    <span class="ws-hamburger-bar"></span>
+                </button>
+                <a class="d-inline-flex align-items-center gap-2 text-decoration-none fw-extrabold text-white" th:href="@{/}" title="Watch Store - Trang chủ" style="letter-spacing: -0.4px; font-size: 0.95rem;">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-2" style="width: 30px; height: 30px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid #d4af37;">
+                        <i class="bi bi-watch" style="color: #fbbf24; font-size: 0.95rem;"></i>
+                    </span>
+                    <span class="d-inline d-lg-none d-xxl-inline">WATCH<span style="color: #fbbf24;">STORE</span></span>
+                </a>
+            </div>
+
+            <div class="collapse navbar-collapse justify-content-center order-3 order-lg-2" id="navbarNav">
                 <ul class="navbar-nav justify-content-center align-items-lg-center gap-1 gap-lg-4 py-2 py-lg-1">
                     <li class="nav-item">
                         <a class="nav-link" th:href="@{/}"><i class="bi bi-house-door me-1" style="color: #d97706;"></i> Trang chủ</a>
@@ -1221,10 +2056,10 @@
                         <a class="nav-link" th:href="@{/products(gender='Nữ')}"><i class="bi bi-gem me-1" style="color: #d97706;"></i> Đồng hồ Nữ</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" th:href="@{/products}"><i class="bi bi-award me-1" style="color: #d97706;"></i> Thương hiệu</a>
+                        <a class="nav-link" th:href="@{/products}" data-veil-theme="heritage"><i class="bi bi-award me-1" style="color: #d97706;"></i> Thương hiệu</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" th:href="@{/compare}">
+                        <a id="navbarCompareTarget" class="nav-link" th:href="@{/compare}">
                             <i class="bi bi-arrow-left-right me-1" style="color: #d97706;"></i> So sánh
                             <span id="navbarCompareBadge" class="badge bg-primary rounded-pill ms-1"
                                   th:classappend="${session.COMPARE_PRODUCT_IDS == null or #lists.isEmpty(session.COMPARE_PRODUCT_IDS)} ? 'd-none' : ''"
@@ -1242,13 +2077,20 @@
                     </li>
                 </ul>
             </div>
+
+            <!-- Nút Giỏ hàng gọn bên phải (hiện mượt khi #wsHeaderTopRow đã cuộn khuất) -->
+            <div class="ws-pinned-only order-2 order-lg-3 flex-shrink-0">
+                <a id="navbarScrolledCartTarget" class="ws-scrolled-cart-btn" th:href="@{/cart}" title="Giỏ hàng của bạn">
+                    <i class="bi bi-bag-heart-fill" style="color: #fbbf24; font-size: 1rem;"></i>
+                    <span id="navbarScrolledCartBadge" class="badge rounded-pill text-white"
+                          style="background-color: var(--ws-sale-wine) !important; font-size: 0.7rem;"
+                          th:classappend="${session.CART_SESSION == null or #lists.isEmpty(session.CART_SESSION)} ? 'd-none' : ''"
+                          th:text="${session.CART_SESSION != null and !#lists.isEmpty(session.CART_SESSION) ? #aggregates.sum(session.CART_SESSION.![quantity]) : 0}">0</span>
+                </a>
+            </div>
         </div>
     </nav>
-    <!-- Thanh tiến trình cuộn trang Vàng Kim 3px -->
-    <div class="ws-scroll-progress-wrap">
-        <div id="wsScrollProgress" class="ws-scroll-progress"></div>
-    </div>
-</header>
+</th:block>
 
 <div th:fragment="alerts" class="container mt-3">
     <div th:if="${success}" class="alert alert-success alert-dismissible fade show shadow-sm rounded-3 border-0" role="alert">
@@ -1412,73 +2254,53 @@
         </div>
     </div>
 
-    <!-- Live Toast Notification -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
-        <!-- Add-To-Cart Success Toast (Bootstrap Green) -->
-        <div id="cartLiveToast" class="toast align-items-center text-white bg-success border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body d-flex align-items-center gap-2">
-                    <i class="bi bi-cart-check-fill text-white fs-5"></i>
-                    <span id="cartToastMessage" class="fw-semibold">Đã thêm sản phẩm vào giỏ hàng!</span>
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-        </div>
-
-        <div id="compareLiveToast" class="toast align-items-center text-white bg-dark border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body d-flex align-items-center gap-2" id="compareToastMessage">
-                    <i class="bi bi-info-circle-fill text-warning fs-5"></i>
-                    <span>Thông báo</span>
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-        </div>
+    <!-- Compact Glass Pill Toast Notification (Bottom-Left, 1600ms, max 1) -->
+    <div id="wsLuxuryToast" role="status" aria-live="polite" aria-atomic="true">
+        <i id="wsLuxuryToastIcon" class="bi bi-check-circle-fill flex-shrink-0" style="color: #fbbf24; font-size: 0.95rem;"></i>
+        <span id="wsLuxuryToastText" class="ws-toast-text">Thông báo</span>
+        <span class="ws-toast-progress"></span>
     </div>
 
-    <!-- AI Chatbot & Live Chat Widget -->
+    <!-- AI Chatbot & Live Chat Widget (Luxury Concierge) -->
     <div id="aiChatWidgetContainer">
-        <!-- Floating Chat Button -->
-        <button id="aiChatToggleBtn" type="button" 
+        <!-- Floating Launcher Button (ẩn hoàn toàn khi hộp chat mở) -->
+        <button id="aiChatToggleBtn" type="button"
                 class="btn rounded-circle d-flex align-items-center justify-content-center position-fixed"
-                style="bottom: 24px; right: 24px; width: 62px; height: 62px; z-index: 1070; transition: transform 0.2s ease, box-shadow 0.2s ease;"
                 onclick="toggleAiChatbox()"
                 title="Hỗ trợ trực tuyến & Trợ lý AI">
-            <i id="aiChatIconOpen" class="bi bi-robot fs-2" style="color: #fbbf24;"></i>
-            <i id="aiChatIconClose" class="bi bi-x-lg fs-3 text-white d-none"></i>
-            <span class="position-absolute top-0 start-100 translate-middle p-1.5 border border-light rounded-circle" style="background-color: #d97706;">
+            <i id="aiChatIconOpen" class="bi bi-watch fs-3" style="color: #fbbf24;"></i>
+            <span class="position-absolute top-0 start-100 translate-middle p-1.5 border border-light rounded-circle" style="background-color: #10b981;">
                 <span class="visually-hidden">Sẵn sàng hỗ trợ</span>
             </span>
         </button>
 
-        <!-- Floating Chatbox Window -->
-        <div id="aiChatWindow" class="position-fixed bg-white d-none flex-column"
-             style="bottom: 96px; right: 24px; width: 410px; max-width: calc(100vw - 32px); height: 590px; max-height: calc(100vh - 115px); z-index: 1075; overflow: hidden;">
+        <!-- Luxury Concierge Chatbox Window (sát góc dưới phải, z-index 1060 > Navbar 1040) -->
+        <div id="aiChatWindow" class="position-fixed d-none flex-column">
 
-            <!-- Header with Mode Toggle Tabs -->
-            <div id="aiChatHeader" class="px-3 pt-2.5 pb-2 text-white">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <div class="d-flex align-items-center gap-2.5">
-                        <div class="position-relative">
-                            <span id="aiChatHeaderAvatarBadge" class="badge rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: #ffffff;">
-                                <i id="aiChatHeaderIcon" class="bi bi-robot fs-5"></i>
-                            </span>
-                            <span class="position-absolute bottom-0 end-0 p-1 bg-success border border-white rounded-circle" title="Online"></span>
-                        </div>
-                        <div>
-                            <h6 class="mb-0 fw-bold d-flex align-items-center gap-2" style="font-size: 14.5px;">
-                                <span id="aiChatHeaderTitle">Trợ lý AI Watch Store</span>
-                                <span id="aiChatHeaderStatusBadge" class="badge bg-success-subtle text-success border border-success-subtle px-1.5 py-0.5 rounded-pill" style="font-size: 10px;">Online</span>
-                            </h6>
-                            <small id="aiChatHeaderSubtitle" style="font-size: 11px; color: #cbd5e1;">Tư vấn & tra cứu dữ liệu thời gian thực</small>
-                        </div>
+            <!-- Concierge 1-Row Obsidian Header -->
+            <div id="aiChatHeader" class="text-white d-flex align-items-center justify-content-between gap-2 flex-shrink-0">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                    <div class="position-relative flex-shrink-0">
+                        <span id="aiChatHeaderAvatarBadge" class="rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm"
+                              style="width: 34px; height: 34px; background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: #ffffff; border: 1px solid rgba(254, 240, 138, 0.45);">
+                            <i id="aiChatHeaderIcon" class="bi bi-watch" style="font-size: 1rem;"></i>
+                        </span>
+                        <span class="position-absolute bottom-0 end-0 rounded-circle border border-dark" style="width: 10px; height: 10px; background: #10b981;" title="Online"></span>
                     </div>
-                    <button type="button" class="btn btn-sm btn-link text-white text-decoration-none ai-close-btn p-1.5 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" onclick="toggleAiChatbox()" title="Đóng chat">
-                        <i class="bi bi-x-lg fs-6"></i>
-                    </button>
+                    <div class="overflow-hidden">
+                        <div class="fw-bold text-truncate" style="font-size: 13.5px; line-height: 1.2;" id="aiChatHeaderTitle">Watch Store Concierge</div>
+                        <small class="d-block text-truncate" id="aiChatHeaderSubtitle" style="font-size: 11px; color: #cbd5e1;">Trợ lý AI &amp; CSKH • 8:00 – 21:30</small>
+                    </div>
                 </div>
+                <button type="button" class="btn btn-sm btn-link text-white text-decoration-none ai-close-btn p-0 d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                        style="width: 30px; height: 30px; background: rgba(255,255,255,0.08);"
+                        onclick="toggleAiChatbox()" title="Đóng hộp chat">
+                    <i class="bi bi-x-lg" style="font-size: 0.82rem;"></i>
+                </button>
+            </div>
 
-                <!-- Mode Switcher: Trợ lý AI vs Nhân viên CSKH -->
+            <!-- Segmented Pill Mode Switcher: Trợ lý AI / Nhân viên CSKH -->
+            <div class="ws-chat-mode-bar">
                 <div class="ws-chat-mode-tabs">
                     <button type="button" id="tabModeAI" class="ws-chat-mode-btn active" onclick="switchChatMode('AI')">
                         <i class="bi bi-robot"></i>
@@ -1585,15 +2407,14 @@
                 </div>
             </div>
 
-            <!-- Input Form -->
-            <div class="p-2.5 px-3 bg-white border-top">
-                <form id="aiChatForm" onsubmit="handleAiChatSubmit(event)" class="d-flex align-items-center gap-2 mb-0">
-                    <input type="text" id="aiChatInput" class="form-control rounded-pill border px-3 py-2 shadow-sm"
-                           style="font-size: 13.5px;"
+            <!-- Input Form (bo tròn liền mạch ở đáy hộp chat) -->
+            <div class="px-3 py-2 bg-white border-top flex-shrink-0">
+                <form id="aiChatForm" onsubmit="handleAiChatSubmit(event)" class="ws-chat-input-shell mb-0">
+                    <input type="text" id="aiChatInput" class="form-control"
                            placeholder="Hỏi về đồng hồ, giá cả, thương hiệu..." autocomplete="off" maxlength="250">
                     <button type="submit" id="aiChatSendBtn" class="btn btn-primary rounded-circle shadow-sm d-flex align-items-center justify-content-center flex-shrink-0"
-                            style="width: 38px; height: 38px;" title="Gửi tin nhắn">
-                        <i class="bi bi-send-fill text-white" style="font-size: 14px;"></i>
+                            style="width: 34px; height: 34px;" title="Gửi tin nhắn">
+                        <i class="bi bi-send-fill text-white" style="font-size: 13px;"></i>
                     </button>
                 </form>
             </div>
@@ -1666,38 +2487,61 @@
             TrackingJS.initSearchFormTracking();
         });
 
-        function showCartToast(message, isSuccess = true) {
-            const toastEl = document.getElementById('cartLiveToast');
-            const messageEl = document.getElementById('cartToastMessage');
-            if (!toastEl || !messageEl) {
-                showCompareToast(message, isSuccess);
-                return;
+        /* Compact Glass Pill Toast (tối đa 1 toast, 1600ms, góc dưới bên trái) */
+        let wsLuxuryToastTimer = null;
+        window.showLuxuryToast = function(message, isSuccess = true) {
+            const toastEl = document.getElementById('wsLuxuryToast');
+            const textEl = document.getElementById('wsLuxuryToastText');
+            const iconEl = document.getElementById('wsLuxuryToastIcon');
+            if (!toastEl || !textEl) return;
+
+            if (wsLuxuryToastTimer) {
+                clearTimeout(wsLuxuryToastTimer);
+                wsLuxuryToastTimer = null;
             }
-            messageEl.textContent = message;
-            toastEl.style.borderRadius = '14px';
+
+            textEl.textContent = message || (isSuccess ? 'Thành công' : 'Có lỗi xảy ra');
+            toastEl.classList.remove('ws-toast-error', 'ws-toast-running', 'show');
+
             if (isSuccess) {
-                toastEl.className = "toast align-items-center text-white shadow-lg";
-                toastEl.style.background = "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)";
-                toastEl.style.border = "1px solid rgba(217, 119, 6, 0.65)";
+                if (iconEl) {
+                    iconEl.className = 'bi bi-check-circle-fill flex-shrink-0';
+                    iconEl.style.color = '#fbbf24';
+                }
             } else {
-                toastEl.className = "toast align-items-center text-white bg-danger shadow-lg";
-                toastEl.style.background = "";
-                toastEl.style.border = "1px solid rgba(255, 255, 255, 0.25)";
+                toastEl.classList.add('ws-toast-error');
+                if (iconEl) {
+                    iconEl.className = 'bi bi-exclamation-circle-fill flex-shrink-0';
+                    iconEl.style.color = '#fb7185';
+                }
             }
-            const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
-            toast.show();
+
+            // Force reflow để reset thanh tiến trình 1600ms mượt mà khi thay toast cũ
+            void toastEl.offsetWidth;
+            toastEl.classList.add('show', 'ws-toast-running');
+
+            wsLuxuryToastTimer = setTimeout(() => {
+                toastEl.classList.remove('show', 'ws-toast-running');
+                wsLuxuryToastTimer = null;
+            }, 1600);
+        };
+        window.showToast = window.showLuxuryToast;
+
+        function showCartToast(message, isSuccess = true) {
+            window.showLuxuryToast(message, isSuccess);
         }
 
         function updateNavbarCartBadge(count) {
-            const badge = document.getElementById('navbarCartBadge');
-            if (badge) {
+            ['navbarCartBadge', 'navbarScrolledCartBadge'].forEach(id => {
+                const badge = document.getElementById(id);
+                if (!badge) return;
                 badge.textContent = count;
                 if (count > 0) {
                     badge.classList.remove('d-none');
                 } else {
                     badge.classList.add('d-none');
                 }
-            }
+            });
         }
 
         function getCsrfHeaders(extraHeaders = {}) {
@@ -1710,11 +2554,13 @@
             return headers;
         }
 
-        function addToCartAjax(productId, quantity = 1, event = null) {
+        function addToCartAjax(productId, quantity = 1, event = null, sourceElement = null) {
             if (event) {
                 event.preventDefault();
                 event.stopPropagation();
             }
+
+            const triggerEl = sourceElement || (event && (event.currentTarget || event.target)) || null;
 
             // Ghi nhận hành vi ADD_TO_CART qua TrackingJS
             if (typeof TrackingJS !== 'undefined') {
@@ -1733,7 +2579,9 @@
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    showCartToast(data.message || 'Đã thêm sản phẩm vào giỏ hàng!', true);
+                    if (typeof window.wsFlyToTarget === 'function') {
+                        window.wsFlyToTarget(triggerEl, '#navbarCartTarget', 'cart');
+                    }
                     updateNavbarCartBadge(data.totalCartItems != null ? data.totalCartItems : data.cartCount);
                 } else {
                     showCartToast(data.message || 'Không thể thêm sản phẩm!', false);
@@ -1748,17 +2596,12 @@
         let compareProducts = [];
 
         function showCompareToast(message, isSuccess = true) {
-            const toastEl = document.getElementById('compareLiveToast');
-            const messageEl = document.getElementById('compareToastMessage');
-            if (!toastEl || !messageEl) return;
-            
-            const icon = isSuccess 
-                ? '<i class="bi bi-check-circle-fill text-success fs-5"></i>' 
-                : '<i class="bi bi-exclamation-circle-fill text-warning fs-5"></i>';
-            messageEl.innerHTML = `${icon} <span>${message}</span>`;
-            
-            const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
-            toast.show();
+            window.showLuxuryToast(message, isSuccess);
+        }
+
+        function isComparePage() {
+            const p = window.location.pathname || '';
+            return p === '/compare' || p === '/compare/';
         }
 
         function renderCompareBar(products) {
@@ -1768,6 +2611,18 @@
             const floatingContainer = document.getElementById('floatingCompareContainer');
 
             if (!container || !floatingContainer) return;
+
+            // Ẩn hoàn toàn thanh So sánh nổi khi đang đứng tại trang /compare để tránh trùng lặp & che bảng
+            if (isComparePage()) {
+                floatingContainer.classList.add('d-none');
+                const expandedBar = document.getElementById('compareExpandedBar');
+                const collapsedBadge = document.getElementById('compareCollapsedBadge');
+                if (expandedBar) expandedBar.classList.add('d-none');
+                if (collapsedBadge) collapsedBadge.classList.add('d-none');
+                updateNavbarBadge(count);
+                updateCardButtons(compareProducts.map(p => p.id));
+                return;
+            }
 
             if (count === 0) {
                 floatingContainer.classList.add('d-none');
@@ -1846,6 +2701,17 @@
         function updateCardButtons(activeIds) {
             document.querySelectorAll('[data-compare-id]').forEach(btn => {
                 const id = parseInt(btn.getAttribute('data-compare-id'));
+                const isDrawerBtn = btn.classList.contains('ws-quick-drawer-btn');
+                if (isDrawerBtn) {
+                    if (activeIds.includes(id)) {
+                        btn.classList.add('active-compare');
+                        btn.innerHTML = '<i class="bi bi-check2-circle"></i><span>Đã chọn</span>';
+                    } else {
+                        btn.classList.remove('active-compare');
+                        btn.innerHTML = '<i class="bi bi-arrow-left-right"></i><span>So sánh</span>';
+                    }
+                    return;
+                }
                 if (activeIds.includes(id)) {
                     btn.classList.remove('btn-outline-secondary');
                     btn.classList.add('btn-primary');
@@ -1859,6 +2725,7 @@
         }
 
         function expandCompareBar() {
+            if (isComparePage()) return;
             const badge = document.getElementById('compareCollapsedBadge');
             const bar = document.getElementById('compareExpandedBar');
             if (badge) badge.classList.add('d-none');
@@ -1867,6 +2734,7 @@
         }
 
         function collapseCompareBar() {
+            if (isComparePage()) return;
             const badge = document.getElementById('compareCollapsedBadge');
             const bar = document.getElementById('compareExpandedBar');
             if (bar) bar.classList.add('d-none');
@@ -1899,7 +2767,9 @@
                     if (data.success) {
                         sessionStorage.setItem('compare_bar_collapsed', 'false');
                         renderCompareBar(data.products);
-                        showCompareToast(data.message || 'Đã thêm vào so sánh!', true);
+                        if (typeof window.wsFlyToTarget === 'function') {
+                            window.wsFlyToTarget(btnElement, '#navbarCompareTarget', 'compare');
+                        }
                     } else {
                         showCompareToast(data.message || 'Không thể thêm sản phẩm!', false);
                     }
@@ -2055,15 +2925,13 @@
 
         function toggleAiChatbox() {
             const chatWindow = document.getElementById('aiChatWindow');
-            const iconOpen = document.getElementById('aiChatIconOpen');
-            const iconClose = document.getElementById('aiChatIconClose');
+            const toggleBtn = document.getElementById('aiChatToggleBtn');
             if (!chatWindow) return;
 
             if (chatWindow.classList.contains('d-none')) {
                 chatWindow.classList.remove('d-none');
                 chatWindow.classList.add('d-flex');
-                if (iconOpen) iconOpen.classList.add('d-none');
-                if (iconClose) iconClose.classList.remove('d-none');
+                if (toggleBtn) toggleBtn.classList.add('ws-launcher-hidden');
                 updateAiChatContextDisplay();
                 setTimeout(() => {
                     const input = document.getElementById('aiChatInput');
@@ -2073,8 +2941,7 @@
             } else {
                 chatWindow.classList.add('d-none');
                 chatWindow.classList.remove('d-flex');
-                if (iconOpen) iconOpen.classList.remove('d-none');
-                if (iconClose) iconClose.classList.add('d-none');
+                if (toggleBtn) toggleBtn.classList.remove('ws-launcher-hidden');
             }
         }
 
@@ -2516,17 +3383,22 @@
             return formatted;
         }
 
-        /* ===== LUXURY STORYTELLING: REVEAL OBSERVER, 3D STAGE & SCROLL PROGRESS ===== */
+        /* ===== HAUTE HORLOGERIE 3D: MECHANICAL CANVAS, SPOTLIGHT, REVEAL, TILT & PAGE TRANSITION ===== */
         let wsRevealObserver = null;
 
         function initWsReveal(rootEl = document) {
             const revealEls = rootEl.querySelectorAll('.ws-reveal:not(.ws-reveal-visible), .ws-stage:not(.ws-stage-active)');
-            if (!('IntersectionObserver' in window)) {
+            if (revealEls.length === 0) return;
+
+            if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 revealEls.forEach(el => {
                     el.classList.add('ws-reveal-visible', 'ws-stage-active');
                 });
                 return;
             }
+
+            // Đánh dấu JS đã sẵn sàng (CSS mặc định vẫn là opacity: 1 để không bao giờ trắng trang)
+            document.documentElement.classList.add('ws-kinetic-ready');
 
             if (!wsRevealObserver) {
                 wsRevealObserver = new IntersectionObserver((entries, obs) => {
@@ -2540,30 +3412,580 @@
                         }
                     });
                 }, {
-                    threshold: 0.12,
-                    rootMargin: '0px 0px -36px 0px'
+                    threshold: 0.05,
+                    rootMargin: '0px 0px -16px 0px'
                 });
             }
 
-            revealEls.forEach(el => wsRevealObserver.observe(el));
+            const vh = window.innerHeight || 900;
+            revealEls.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < vh * 1.05) {
+                    el.classList.add('ws-reveal-visible');
+                    if (el.classList.contains('ws-stage')) {
+                        el.classList.add('ws-stage-active');
+                    }
+                } else {
+                    wsRevealObserver.observe(el);
+                }
+            });
+
+            // Safety net: đảm bảo các phần tử trong tầm nhìn không bao giờ bị kẹt ẩn
+            setTimeout(() => {
+                const curVh = window.innerHeight || 900;
+                rootEl.querySelectorAll('.ws-reveal:not(.ws-reveal-visible)').forEach(el => {
+                    const r = el.getBoundingClientRect();
+                    if (r.top < curVh + 120) {
+                        el.classList.add('ws-reveal-visible');
+                    }
+                });
+            }, 700);
+        }
+
+        function initWs3dCards(rootEl = document) {
+            if (window.innerWidth < 768 || window.matchMedia('(hover: none)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+            const cards = rootEl.querySelectorAll('.ws-tilt-card:not([data-tilt-bound])');
+            cards.forEach(card => {
+                card.setAttribute('data-tilt-bound', 'true');
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    const rotY = (x * 10).toFixed(2);
+                    const rotX = (-y * 9).toFixed(2);
+                    card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-7px)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                });
+            });
+        }
+
+        function initHorologyCanvas() {
+            const canvas = document.getElementById('ws-horology-bg');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let width = 0, height = 0, dpr = 1;
+            let mouseX = 0.5, mouseY = 0.5;
+            let smoothMouseX = 0.5, smoothMouseY = 0.5;
+            let lastScrollY = window.scrollY || 0;
+            let scrollBoost = 0;
+
+            function resize() {
+                dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resize();
+            window.addEventListener('resize', resize, { passive: true });
+
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX / Math.max(1, width);
+                mouseY = e.clientY / Math.max(1, height);
+            }, { passive: true });
+
+            window.addEventListener('scroll', () => {
+                const cur = window.scrollY || 0;
+                scrollBoost = Math.min(0.06, Math.abs(cur - lastScrollY) * 0.0005);
+                lastScrollY = cur;
+            }, { passive: true });
+
+            const isMobile = width < 768;
+            const particles = Array.from({ length: isMobile ? 14 : 28 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: 0.9 + Math.random() * 1.8,
+                vx: (Math.random() - 0.5) * 0.18,
+                vy: -0.08 - Math.random() * 0.22,
+                a: 0.25 + Math.random() * 0.55
+            }));
+
+            function drawGear(cx, cy, outerR, innerR, teeth, angle, strokeColor, lineWidth) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(angle);
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = lineWidth;
+
+                const step = (Math.PI * 2) / teeth;
+                ctx.beginPath();
+                for (let i = 0; i < teeth; i++) {
+                    const a0 = i * step;
+                    const a1 = a0 + step * 0.22;
+                    const a2 = a0 + step * 0.48;
+                    const a3 = a0 + step * 0.72;
+                    if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+                    else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+                    ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+                    ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+                    ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+                }
+                ctx.closePath();
+                ctx.stroke();
+
+                // Inner rim & spokes
+                const rimR = innerR * 0.76;
+                const hubR = innerR * 0.22;
+                ctx.beginPath();
+                ctx.arc(0, 0, rimR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, 0, hubR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const spokes = 5;
+                for (let s = 0; s < spokes; s++) {
+                    const sa = (s * Math.PI * 2) / spokes;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(sa) * hubR, Math.sin(sa) * hubR);
+                    ctx.lineTo(Math.cos(sa) * rimR, Math.sin(sa) * rimR);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function drawChronographRing(cx, cy, radius, sweepAngle) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.strokeStyle = 'rgba(180, 130, 30, 0.55)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                for (let i = 0; i < 60; i++) {
+                    const a = (i / 60) * Math.PI * 2;
+                    const isMajor = i % 5 === 0;
+                    const r1 = radius - (isMajor ? 12 : 6);
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+                    ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+                    ctx.lineWidth = isMajor ? 1.6 : 0.8;
+                    ctx.stroke();
+                }
+
+                // Sweeping mechanical second hand
+                ctx.save();
+                ctx.rotate(sweepAngle);
+                ctx.strokeStyle = 'rgba(217, 119, 6, 0.78)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(-radius * 0.22, 0);
+                ctx.lineTo(radius * 0.88, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.arc(0, 0, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                ctx.restore();
+            }
+
+            let baseAngle = 0;
+            function renderFrame() {
+                if (document.hidden) {
+                    requestAnimationFrame(renderFrame);
+                    return;
+                }
+                ctx.clearRect(0, 0, width, height);
+
+                smoothMouseX += (mouseX - smoothMouseX) * 0.05;
+                smoothMouseY += (mouseY - smoothMouseY) * 0.05;
+                scrollBoost *= 0.92;
+
+                const px = (smoothMouseX - 0.5) * 28;
+                const py = (smoothMouseY - 0.5) * 22;
+                const scrollOffset = ((window.scrollY || 0) * 0.04) % 180;
+
+                if (!reducedMotion) {
+                    baseAngle += 0.0022 + scrollBoost;
+                }
+
+                // 1. Primary Tourbillon Assembly (Top-Right)
+                const g1x = width * 0.86 - px * 0.8;
+                const g1y = height * 0.24 - py * 0.8 - scrollOffset * 0.35;
+                const mainR = isMobile ? 92 : 145;
+                drawChronographRing(g1x, g1y, mainR + 26, baseAngle * 2.8);
+                drawGear(g1x, g1y, mainR, mainR - 14, 24, baseAngle, 'rgba(180, 120, 20, 0.65)', 1.25);
+
+                // Meshing pinion gear (ratio 24:12 = -2x)
+                const pinionR = mainR * 0.52;
+                const meshDist = mainR + pinionR - 13;
+                const g2x = g1x - Math.cos(0.55) * meshDist;
+                const g2y = g1y + Math.sin(0.55) * meshDist;
+                drawGear(g2x, g2y, pinionR, pinionR - 10, 12, -baseAngle * 2 + 0.25, 'rgba(15, 23, 42, 0.5)', 1.1);
+
+                // 2. Balance Wheel Assembly (Bottom-Left)
+                const g3x = width * 0.12 + px * 0.65;
+                const g3y = height * 0.78 + py * 0.65 - scrollOffset * 0.25;
+                const balR = isMobile ? 74 : 118;
+                drawGear(g3x, g3y, balR, balR - 12, 20, -baseAngle * 1.15, 'rgba(212, 175, 55, 0.6)', 1.15);
+                drawGear(g3x + balR * 0.96, g3y - balR * 0.78, balR * 0.45, balR * 0.36, 10, baseAngle * 2.3, 'rgba(15, 23, 42, 0.45)', 1);
+
+                // 3. Champagne Gold Dust Particles
+                particles.forEach(pt => {
+                    if (!reducedMotion) {
+                        pt.x += pt.vx;
+                        pt.y += pt.vy;
+                        if (pt.y < -10) { pt.y = height + 10; pt.x = Math.random() * width; }
+                        if (pt.x < -10) pt.x = width + 10;
+                        if (pt.x > width + 10) pt.x = -10;
+                    }
+                    ctx.fillStyle = `rgba(212, 175, 55, ${pt.a})`;
+                    ctx.beginPath();
+                    ctx.arc(pt.x + px * 0.3, pt.y + py * 0.3, pt.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                if (!reducedMotion) {
+                    requestAnimationFrame(renderFrame);
+                }
+            }
+            requestAnimationFrame(renderFrame);
+        }
+
+        function initCursorSpotlight() {
+            const spotlight = document.getElementById('ws-cursor-spotlight');
+            if (!spotlight || window.innerWidth < 992 || window.matchMedia('(hover: none)').matches) return;
+
+            let rafId = null;
+            let tx = -999, ty = -999;
+            document.addEventListener('mousemove', (e) => {
+                tx = e.clientX - 230;
+                ty = e.clientY - 230;
+                if (!rafId) {
+                    rafId = requestAnimationFrame(() => {
+                        spotlight.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+                        spotlight.style.opacity = '1';
+                        rafId = null;
+                    });
+                }
+            }, { passive: true });
+            document.addEventListener('mouseleave', () => {
+                spotlight.style.opacity = '0';
+            });
+        }
+
+        /* Global Watch Capsule Fly-to-Target Animation (Cart & Compare) */
+        window.wsFlyToTarget = function(sourceElement, targetSelector, mode = 'cart') {
+            try {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+                // 1. Tìm ảnh đồng hồ nguồn từ sourceElement
+                let sourceImg = null;
+                if (sourceElement && sourceElement.tagName === 'IMG') {
+                    sourceImg = sourceElement;
+                } else if (sourceElement && typeof sourceElement.closest === 'function') {
+                    const card = sourceElement.closest('.ws-product-card, .product-card, .ws-compare-pedestal, #detailHeroRow, #wsStickyBuyBar');
+                    if (card) {
+                        sourceImg = card.querySelector('.ws-product-img-box img, #wsMainWatchImg, img');
+                    }
+                }
+                if (!sourceImg) {
+                    sourceImg = document.getElementById('wsMainWatchImg');
+                }
+
+                // 2. Xác định đích đến đang hiển thị trên màn hình (tránh tuyệt đối khung #compareExpandedBar đang dùng translateX(-50%))
+                const isVisibleTarget = (el) => {
+                    if (!el || el.classList.contains('d-none')) return false;
+                    const r = el.getBoundingClientRect();
+                    return r.width > 4 && r.height > 4;
+                };
+
+                let targetEl = null;
+                if (mode === 'compare') {
+                    const collapsedBadge = document.getElementById('compareCollapsedBadge');
+                    const goToCompareBtn = document.getElementById('btnGoToCompare');
+                    const navCompare = document.querySelector(targetSelector || '#navbarCompareTarget');
+                    if (isVisibleTarget(collapsedBadge)) {
+                        targetEl = collapsedBadge;
+                    } else if (isVisibleTarget(goToCompareBtn)) {
+                        targetEl = goToCompareBtn;
+                    } else if (isVisibleTarget(navCompare)) {
+                        targetEl = navCompare;
+                    }
+                } else {
+                    const scrolledCart = document.getElementById('navbarScrolledCartTarget');
+                    const primaryCart = document.querySelector(targetSelector || '#navbarCartTarget');
+                    if (isVisibleTarget(scrolledCart)) {
+                        targetEl = scrolledCart;
+                    } else if (isVisibleTarget(primaryCart)) {
+                        targetEl = primaryCart;
+                    }
+                }
+                if (!targetEl) return;
+
+                const sourceRect = (sourceImg || sourceElement || targetEl).getBoundingClientRect();
+                const targetRect = targetEl.getBoundingClientRect();
+                if (targetRect.width === 0 && targetRect.height === 0) return;
+
+                const startX = sourceRect.left + sourceRect.width / 2;
+                const startY = sourceRect.top + sourceRect.height / 2;
+                const endX = targetRect.left + targetRect.width / 2;
+                const endY = targetRect.top + targetRect.height / 2;
+
+                // 3. Tạo hộp tròn ánh kim bọc ảnh đồng hồ (ws-fly-capsule)
+                const capsule = document.createElement('div');
+                capsule.className = 'ws-fly-capsule';
+                const imgSrc = sourceImg ? (sourceImg.currentSrc || sourceImg.src) : '';
+                if (imgSrc) {
+                    const cloneImg = document.createElement('img');
+                    cloneImg.src = imgSrc;
+                    cloneImg.alt = '';
+                    capsule.appendChild(cloneImg);
+                } else {
+                    capsule.innerHTML = '<i class="bi bi-watch fs-4" style="color: #b45309;"></i>';
+                }
+                document.body.appendChild(capsule);
+
+                // Điểm điều khiển đường cong Bezier parabol mềm mại
+                const ctrlX = (startX + endX) * 0.5 + (startX < endX ? -40 : 40);
+                const ctrlY = Math.min(startY, endY) - Math.min(150, Math.max(70, Math.abs(endX - startX) * 0.28));
+
+                const duration = 620;
+                const startTime = performance.now();
+
+                function animateArc(now) {
+                    const elapsed = now - startTime;
+                    const tRaw = Math.min(1, elapsed / duration);
+                    // Ease-out quintic mượt mà
+                    const t = 1 - Math.pow(1 - tRaw, 3);
+                    const inv = 1 - t;
+
+                    const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * endX;
+                    const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * endY;
+                    const scale = 1 - t * 0.72;
+                    const rotate = t * (mode === 'compare' ? -24 : 24);
+                    const opacity = tRaw > 0.85 ? Math.max(0.15, 1 - (tRaw - 0.85) / 0.15) : 1;
+
+                    capsule.style.transform = `translate3d(${(x - 32).toFixed(1)}px, ${(y - 32).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${rotate.toFixed(1)}deg)`;
+                    capsule.style.opacity = opacity.toFixed(2);
+
+                    if (tRaw < 1) {
+                        requestAnimationFrame(animateArc);
+                    } else {
+                        capsule.remove();
+                        // 4. Hiệu ứng nảy nhịp + vòng hào quang vàng tại đích (không bao giờ áp dụng lên #compareExpandedBar)
+                        if (targetEl.id !== 'compareExpandedBar') {
+                            targetEl.classList.remove('ws-target-bounce');
+                            void targetEl.offsetWidth;
+                            targetEl.classList.add('ws-target-bounce');
+                            setTimeout(() => targetEl.classList.remove('ws-target-bounce'), 680);
+                        }
+
+                        const badgeIds = mode === 'compare'
+                            ? ['navbarCompareBadge', 'compareCollapsedCount']
+                            : ['navbarScrolledCartBadge', 'navbarCartBadge'];
+                        badgeIds.forEach(bid => {
+                            const badgeEl = document.getElementById(bid);
+                            if (badgeEl && isVisibleTarget(badgeEl)) {
+                                badgeEl.classList.remove('ws-target-bounce');
+                                void badgeEl.offsetWidth;
+                                badgeEl.classList.add('ws-target-bounce');
+                                setTimeout(() => badgeEl.classList.remove('ws-target-bounce'), 680);
+                            }
+                        });
+                    }
+                }
+
+                requestAnimationFrame(animateArc);
+            } catch (e) {
+                console.warn('wsFlyToTarget skipped:', e);
+            }
+        };
+
+        function resolveShowcaseTransition(url, linkEl = null) {
+            const path = url.pathname || '';
+
+            // 1. Giỏ hàng (/cart) -> PRIVATE VAULT • GIỎ HÀNG
+            if (path === '/cart' || path === '/cart/') {
+                return {
+                    themeClass: 'ws-veil-vault',
+                    title: 'PRIVATE VAULT • GIỎ HÀNG',
+                    subtitle: 'WATCH STORE • HORLOGERIE'
+                };
+            }
+
+            // 2. Trang chi tiết đồng hồ (/products/{id}) -> SAVOIR-FAIRE
+            if (/^\/products\/\d+$/.test(path)) {
+                return {
+                    themeClass: 'ws-veil-detail',
+                    title: 'SAVOIR-FAIRE',
+                    subtitle: 'HAUTE HORLOGERIE'
+                };
+            }
+
+            // 3. Loại trừ các trang chức năng / tiện ích khác
+            const excludedPrefixes = [
+                '/checkout', '/orders', '/profile', '/login', '/register',
+                '/size-guide', '/contact', '/compare', '/tracking', '/about', '/admin', '/logout'
+            ];
+            if (excludedPrefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'))) {
+                return null;
+            }
+
+            // 4. Bộ sưu tập Đồng hồ Nam / Nữ (gender=Nam / gender=Nữ / gender=N%E1%BB%AF)
+            const genderParam = (url.searchParams.get('gender') || '').trim().toLowerCase();
+            if (genderParam === 'nam') {
+                return {
+                    themeClass: 'ws-veil-men',
+                    title: 'GENTLEMAN CHRONOGRAPH',
+                    subtitle: 'MEN’S COLLECTION'
+                };
+            }
+            if (genderParam === 'nữ' || genderParam === 'nu') {
+                return {
+                    themeClass: 'ws-veil-women',
+                    title: "L'ÉLÉGANCE FÉMININE",
+                    subtitle: 'LADIES’ COLLECTION'
+                };
+            }
+
+            // 5. Trang Thương hiệu (/brands, brandId=, brand=, hoặc link đánh dấu data-veil-theme="heritage")
+            const brandIdParam = (url.searchParams.get('brandId') || '').trim();
+            const brandParam = (url.searchParams.get('brand') || '').trim();
+            if (path.includes('/brands') || brandIdParam.length > 0 || brandParam.length > 0 || (linkEl && linkEl.dataset && linkEl.dataset.veilTheme === 'heritage')) {
+                return {
+                    themeClass: 'ws-veil-heritage',
+                    title: 'MAISON HERITAGE',
+                    subtitle: 'OFFICIAL MAISON'
+                };
+            }
+
+            return null;
+        }
+
+        function initPageTransitions() {
+            const curtain = document.getElementById('ws-page-curtain');
+            if (!curtain) return;
+
+            const titleEl = document.getElementById('wsVeilTitle');
+            const subtitleEl = document.getElementById('wsVeilSubtitle');
+            const themeClasses = ['ws-veil-men', 'ws-veil-women', 'ws-veil-heritage', 'ws-veil-detail', 'ws-veil-vault', 'ws-veil-welcome'];
+            let veilNavTimer = null;
+            let veilSafetyTimer = null;
+
+            const hideVeil = () => {
+                if (veilNavTimer) { clearTimeout(veilNavTimer); veilNavTimer = null; }
+                if (veilSafetyTimer) { clearTimeout(veilSafetyTimer); veilSafetyTimer = null; }
+                window.__wsWelcomeVeilActive = false;
+                curtain.classList.remove('active', ...themeClasses);
+                curtain.style.transition = '';
+                curtain.style.opacity = '';
+                curtain.style.visibility = '';
+                const emblem = curtain.querySelector('.ws-veil-emblem');
+                if (emblem) {
+                    emblem.style.transition = '';
+                    emblem.style.opacity = '';
+                    emblem.style.transform = '';
+                }
+            };
+
+            window.addEventListener('pageshow', (ev) => {
+                if (ev && ev.persisted) hideVeil();
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && !veilNavTimer && !window.__wsWelcomeVeilActive) hideVeil();
+            });
+
+            // Nếu inline Frame-0 script không kích hoạt chào mừng đăng nhập thì đảm bảo veil đóng sạch
+            if (!window.__wsWelcomeVeilActive) {
+                hideVeil();
+                window.addEventListener('load', () => {
+                    if (!window.__wsWelcomeVeilActive) hideVeil();
+                });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+                const link = e.target.closest('a[href]');
+                if (!link) return;
+                if (link.target === '_blank' || link.hasAttribute('download') || link.hasAttribute('data-bs-toggle')) return;
+
+                const rawHref = link.getAttribute('href') || '';
+                if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+                // Không can thiệp các link lọc AJAX và phân trang trên trang /products
+                if (link.closest('#filterAccordion') || link.closest('.pagination') || link.classList.contains('ws-filter-reset-link')) return;
+
+                try {
+                    const url = new URL(link.href, window.location.origin);
+                    if (url.origin !== window.location.origin) return;
+                    if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+
+                    // Chỉ kích hoạt cho các trang trưng bày / trải nghiệm đặc biệt
+                    const showcase = resolveShowcaseTransition(url, link);
+                    if (!showcase) return;
+
+                    e.preventDefault();
+                    curtain.classList.remove(...themeClasses);
+                    curtain.classList.add(showcase.themeClass);
+                    if (titleEl) titleEl.textContent = showcase.title;
+                    if (subtitleEl) subtitleEl.textContent = showcase.subtitle;
+
+                    curtain.classList.add('active');
+                    veilNavTimer = setTimeout(() => {
+                        window.location.href = link.href;
+                    }, 350);
+                    // Safety net nếu người dùng hủy tải trang bằng ESC
+                    veilSafetyTimer = setTimeout(hideVeil, 2500);
+                } catch (_) {}
+            });
         }
 
         function wsScrollToSection(selector) {
             const target = document.querySelector(selector);
             if (!target) return;
-            const headerOffset = 115;
+            const headerOffset = 92;
             const y = target.getBoundingClientRect().top + window.pageYOffset - headerOffset;
             window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
         }
 
+        /* Zero Layout-Shift Sticky Nav Observer: quan sát #wsHeaderTopRow, tuyệt đối không đổi chiều cao trang */
+        function initStickyNavbarObserver() {
+            const topRow = document.getElementById('wsHeaderTopRow');
+            const stickyNav = document.getElementById('wsStickyNavbar');
+            if (!topRow || !stickyNav) return;
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        stickyNav.classList.toggle('ws-nav-pinned', !entry.isIntersecting);
+                    });
+                }, {
+                    root: null,
+                    threshold: 0
+                });
+                observer.observe(topRow);
+            } else {
+                const onFallbackScroll = () => {
+                    const rect = topRow.getBoundingClientRect();
+                    stickyNav.classList.toggle('ws-nav-pinned', rect.bottom <= 0);
+                };
+                window.addEventListener('scroll', onFallbackScroll, { passive: true });
+                onFallbackScroll();
+            }
+        }
+
         function updateWsScrollProgressAndNav() {
-            const bar = document.getElementById('wsScrollProgress');
+            const topPowerBar = document.getElementById('ws-power-reserve-bar');
             const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-            if (bar) {
-                const docEl = document.documentElement;
-                const scrollHeight = Math.max(1, docEl.scrollHeight - window.innerHeight);
-                const pct = Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100));
-                bar.style.width = pct.toFixed(2) + '%';
+            const docEl = document.documentElement;
+            const scrollableHeight = Math.max(0, docEl.scrollHeight - window.innerHeight);
+            const pct = scrollableHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollableHeight) * 100)) : 0;
+
+            if (topPowerBar) {
+                topPowerBar.style.width = pct.toFixed(2) + '%';
             }
 
             const scrollTopBtn = document.getElementById('wsScrollTopBtn');
@@ -2632,6 +4054,11 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             initWsReveal();
+            initWs3dCards();
+            initHorologyCanvas();
+            initCursorSpotlight();
+            initPageTransitions();
+            initStickyNavbarObserver();
             updateWsScrollProgressAndNav();
             window.addEventListener('scroll', updateWsScrollProgressAndNav, { passive: true });
 

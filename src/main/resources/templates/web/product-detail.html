@@ -5,10 +5,14 @@
     <header th:replace="~{fragments/web-layout :: navbar}"></header>
 
     <style>
+        .ws-dial-stage-wrap {
+            perspective: 1150px;
+        }
         .ws-detail-gallery {
-            background: #f1f5f9;
+            background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
             border-radius: 24px;
-            border: 1px solid var(--ws-border);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
             position: relative;
             aspect-ratio: 1 / 1;
             display: flex;
@@ -16,16 +20,121 @@
             justify-content: center;
             padding: 2.5rem;
             overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            cursor: crosshair;
+        }
+        .ws-detail-gallery:hover {
+            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(212, 175, 55, 0.5);
         }
         .ws-detail-gallery img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
             mix-blend-mode: multiply;
+            user-select: none;
+            -webkit-user-drag: none;
         }
-        .ws-detail-gallery:hover img {
-            transform: scale(1.06);
+        .ws-dial-studio-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .ws-detail-gallery:hover .ws-dial-studio-glare {
+            opacity: 1;
+        }
+        /* Swiss Watchmaker Magnifier Loupe */
+        .ws-watch-loupe {
+            position: absolute;
+            width: 162px;
+            height: 162px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 8;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            background-color: #ffffff;
+            background-repeat: no-repeat;
+            border: 3px solid #d4af37;
+            box-shadow:
+                0 0 0 2px #0f172a,
+                0 0 0 4px rgba(212, 175, 55, 0.65),
+                0 18px 38px rgba(15, 23, 42, 0.42),
+                inset 0 0 18px rgba(255, 255, 255, 0.65);
+        }
+        .ws-watch-loupe::after {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            border: 1px dashed rgba(212, 175, 55, 0.45);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 45%);
+            pointer-events: none;
+        }
+        .ws-watch-loupe.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .ws-loupe-hint {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(8px);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .ws-detail-gallery:hover .ws-loupe-hint {
+            opacity: 0;
+        }
+        /* Sticky Quick-Buy Conversion Bar (leaves room for bottom-right AI Chatbot) */
+        .ws-sticky-buy-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1040;
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(212, 175, 55, 0.38);
+            box-shadow: 0 -10px 32px rgba(9, 14, 26, 0.32);
+            padding: 0.7rem 5.75rem 0.7rem 1.25rem;
+            transform: translateY(115%);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+        .ws-sticky-buy-bar.visible {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        @media (max-width: 767.98px) {
+            .ws-detail-gallery {
+                cursor: default;
+                padding: 1.5rem;
+            }
+            .ws-watch-loupe,
+            .ws-loupe-hint {
+                display: none !important;
+            }
+            .ws-sticky-buy-bar {
+                padding: 0.6rem 4.8rem 0.6rem 0.85rem;
+            }
         }
         .ws-price-box {
             background: linear-gradient(135deg, #fffbeb 0%, #fef2f2 100%);
@@ -118,21 +227,36 @@
         </nav>
 
         <!-- Product Main Info Row -->
-        <div class="row g-4 g-lg-5 mb-5">
-            <!-- Left: Product Gallery -->
+        <div class="row g-4 g-lg-5 mb-5" id="detailHeroRow">
+            <!-- Left: Watchmaker Loupe & 3D Dial Inspector -->
             <div class="col-lg-5">
-                <div class="ws-detail-gallery product-image-wrapper position-relative shadow-sm">
-                    <span class="position-absolute top-0 start-0 m-3 ws-badge-sale" style="z-index: 2;"><i class="bi bi-tag-fill me-1"></i>GIẢM 15%</span>
-                    <span th:if="${product.stock <= 0}" class="position-absolute top-0 end-0 m-3 badge bg-dark rounded-2 px-3 py-1.5" style="z-index: 2;">Hết hàng</span>
-                    <span th:if="${product.stock > 0}" class="position-absolute top-0 end-0 m-3 ws-badge-auth" style="z-index: 2;"><i class="bi bi-patch-check-fill text-warning me-1"></i>100% Chính hãng</span>
+                <div class="ws-dial-stage-wrap">
+                    <div class="ws-detail-gallery product-image-wrapper position-relative shadow-sm" id="wsDialInspector">
+                        <div class="ws-dial-studio-glare" id="wsDialGlare"></div>
+                        <div class="ws-watch-loupe" id="wsWatchLoupe" aria-hidden="true"></div>
 
-                    <img th:if="${product.image != null and !product.image.isEmpty()}" 
-                         th:src="${product.image}" 
-                         th:alt="${product.name}"
-                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop&q=80';">
-                    <img th:unless="${product.image != null and !product.image.isEmpty()}" 
-                         src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop&q=80" 
-                         th:alt="${product.name}">
+                        <span th:if="${product.stock > 0 and product.stock <= 5}"
+                              class="position-absolute top-0 start-0 m-3 ws-badge-scarcity"
+                              th:text="'🔥 Chỉ còn ' + ${product.stock} + ' chiếc'">🔥 Chỉ còn 3 chiếc</span>
+                        <span th:unless="${product.stock > 0 and product.stock <= 5}"
+                              class="position-absolute top-0 start-0 m-3 ws-badge-sale" style="z-index: 3;"><i class="bi bi-tag-fill me-1"></i>GIẢM 15%</span>
+                        <span th:if="${product.stock <= 0}" class="position-absolute top-0 end-0 m-3 badge bg-dark rounded-2 px-3 py-1.5" style="z-index: 3;">Hết hàng</span>
+                        <span th:if="${product.stock > 0}" class="position-absolute top-0 end-0 m-3 ws-badge-auth" style="z-index: 3;"><i class="bi bi-patch-check-fill text-warning me-1"></i>100% Chính hãng</span>
+
+                        <img id="wsMainWatchImg"
+                             th:if="${product.image != null and !product.image.isEmpty()}" 
+                             th:src="${product.image}" 
+                             th:alt="${product.name}"
+                             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop&q=80';">
+                        <img id="wsMainWatchImg"
+                             th:unless="${product.image != null and !product.image.isEmpty()}" 
+                             src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop&q=80" 
+                             th:alt="${product.name}">
+
+                        <span class="ws-loupe-hint d-none d-md-inline-flex align-items-center gap-1.5">
+                            <i class="bi bi-search"></i> Rê chuột để soi kính lúp 2.3x
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Quick Spec Pills under gallery -->
@@ -207,7 +331,7 @@
                 </div>
 
                 <!-- Action Form (Add to Cart & Buy Now) -->
-                <form th:action="@{/cart/add}" method="post" class="mb-4" th:if="${product.stock > 0}">
+                <form id="detailPurchaseForm" th:action="@{/cart/add}" method="post" class="mb-4" th:if="${product.stock > 0}">
                     <input type="hidden" name="productId" th:value="${product.id}">
                     <div class="d-flex align-items-center gap-3 mb-4">
                         <label for="quantity" class="form-label mb-0 fw-bold text-dark">Số lượng:</label>
@@ -220,13 +344,13 @@
                     </div>
 
                     <div class="d-flex flex-wrap gap-3">
-                        <button type="button" class="btn ws-btn-cart btn-lg rounded-pill px-4 flex-grow-1 fw-bold"
+                        <button type="button" class="btn ws-btn-cart ws-btn-shimmer btn-lg rounded-pill px-4 flex-grow-1 fw-bold"
                                 style="font-size: 0.98rem; padding-top: 0.8rem; padding-bottom: 0.8rem;"
-                                th:onclick="'addToCartFromDetail(' + ${product.id} + ')'">
+                                th:onclick="'addToCartFromDetail(' + ${product.id} + ', this)'">
                             <i class="bi bi-bag-plus-fill me-2"></i>Thêm vào giỏ hàng
                         </button>
-                        <button type="submit" th:formaction="@{/cart/buy-now}"
-                                class="btn ws-btn-gold btn-lg rounded-pill px-4 flex-grow-1 fw-bold"
+                        <button type="submit" id="detailBuyNowBtn" th:formaction="@{/cart/buy-now}"
+                                class="btn ws-btn-gold ws-btn-shimmer btn-lg rounded-pill px-4 flex-grow-1 fw-bold"
                                 style="font-size: 0.98rem; padding-top: 0.8rem; padding-bottom: 0.8rem;">
                             <i class="bi bi-lightning-charge-fill me-1"></i>Mua ngay (Giao nhanh 2H)
                         </button>
@@ -271,9 +395,10 @@
                         qtyInput.value = val;
                         return val;
                     }
-                    function addToCartFromDetail(productId) {
+                    function addToCartFromDetail(productId, triggerEl = null) {
                         const qty = validateDetailQtyInput();
-                        addToCartAjax(productId, qty);
+                        const sourceEl = triggerEl || document.getElementById('wsMainWatchImg');
+                        addToCartAjax(productId, qty, null, sourceEl);
                     }
                 </script>
 
@@ -587,11 +712,11 @@
 
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
                 <div class="col ws-reveal" th:each="rel, iterStat : ${relatedProducts}" th:style="'transition-delay:' + (${iterStat.index % 4} * 80) + 'ms'">
-                    <div class="card h-100 product-card ws-product-card position-relative d-flex flex-column">
-                        <!-- Clickable Image & Content Area -->
-                        <a th:href="@{/products/{id}(id=${rel.id})}" class="card-link text-decoration-none flex-grow-1 d-flex flex-column">
-                            <!-- 1:1 Pearl Gray Image Box -->
-                            <div class="ws-product-img-box product-image-wrapper position-relative">
+                    <div class="card h-100 product-card ws-product-card ws-tilt-card position-relative d-flex flex-column">
+                        <!-- 1:1 Pearl Gray Image Box with Quick Actions Drawer -->
+                        <div class="ws-product-img-box product-image-wrapper position-relative">
+                            <div class="ws-sapphire-sheen"></div>
+                            <a th:href="@{/products/{id}(id=${rel.id})}" class="d-flex align-items-center justify-content-center w-100 h-100 text-decoration-none">
                                 <img th:if="${rel.image != null and !rel.image.isEmpty()}" 
                                      th:src="${rel.image}" 
                                      th:alt="${rel.name}" 
@@ -601,20 +726,43 @@
                                     <i class="bi bi-watch fs-1 mb-1"></i>
                                     <span class="small">Chưa có ảnh</span>
                                 </div>
+                            </a>
 
-                                <!-- Left Badge: GIẢM 15% Wine Red -->
-                                <span class="position-absolute top-0 start-0 m-2 ws-badge-sale" style="margin: 12px; z-index: 2;">
-                                    <i class="bi bi-tag-fill me-1"></i>GIẢM 15%
-                                </span>
+                            <!-- Left Badge: Scarcity / GIẢM 15% -->
+                            <span th:if="${rel.stock > 0 and rel.stock <= 5}"
+                                  class="position-absolute top-0 start-0 ws-badge-scarcity" style="margin: 12px;"
+                                  th:text="'🔥 Chỉ còn ' + ${rel.stock} + ' chiếc'">🔥 Chỉ còn 3 chiếc</span>
+                            <span th:unless="${rel.stock > 0 and rel.stock <= 5}"
+                                  class="position-absolute top-0 start-0 ws-badge-sale" style="margin: 12px; z-index: 3;">
+                                <i class="bi bi-tag-fill me-1"></i>GIẢM 15%
+                            </span>
 
-                                <!-- Right Badge: Chính hãng / Hết hàng -->
-                                <span th:if="${rel.stock <= 0}" class="position-absolute top-0 end-0 m-2 badge bg-dark rounded-2 px-2 py-1" style="margin: 12px; z-index: 2;">Hết hàng</span>
-                                <span th:if="${rel.stock > 0}" class="position-absolute top-0 end-0 m-2 ws-badge-auth" style="margin: 12px; z-index: 2;">
-                                    <i class="bi bi-patch-check-fill me-1"></i>Chính hãng
-                                </span>
+                            <!-- Right Badge: Chính hãng / Hết hàng -->
+                            <span th:if="${rel.stock <= 0}" class="position-absolute top-0 end-0 badge bg-dark rounded-2 px-2 py-1" style="margin: 12px; z-index: 3;">Hết hàng</span>
+                            <span th:if="${rel.stock > 0}" class="position-absolute top-0 end-0 ws-badge-auth" style="margin: 12px; z-index: 3;">
+                                <i class="bi bi-patch-check-fill me-1"></i>Chính hãng
+                            </span>
+
+                            <!-- Hover Slide-Up Quick Actions Drawer (Always visible on mobile/touch) -->
+                            <div class="ws-quick-drawer">
+                                <button type="button" class="ws-quick-drawer-btn primary-gold"
+                                        th:onclick="'addToCartAjax(' + ${rel.id} + ', 1, event, this);'"
+                                        th:disabled="${rel.stock <= 0}" title="Thêm vào giỏ">
+                                    <i class="bi bi-bag-plus-fill"></i><span th:text="${rel.stock > 0 ? 'Giỏ' : 'Hết'}">Giỏ</span>
+                                </button>
+                                <button type="button" class="ws-quick-drawer-btn"
+                                        th:attr="data-compare-id=${rel.id}"
+                                        th:onclick="'toggleCompareProduct(' + ${rel.id} + ', this);'" title="So sánh">
+                                    <i class="bi bi-arrow-left-right"></i><span>So sánh</span>
+                                </button>
+                                <a th:href="@{/products/{id}(id=${rel.id})}" class="ws-quick-drawer-btn" title="Xem chi tiết">
+                                    <i class="bi bi-eye-fill"></i><span>Chi tiết</span>
+                                </a>
                             </div>
+                        </div>
 
-                            <!-- Card Body -->
+                        <!-- Clickable Card Body -->
+                        <a th:href="@{/products/{id}(id=${rel.id})}" class="card-link text-decoration-none flex-grow-1 d-flex flex-column">
                             <div class="card-body p-3 d-flex flex-column flex-grow-1">
                                 <!-- Brand & Gender -->
                                 <div class="d-flex align-items-center justify-content-between mb-1">
@@ -628,12 +776,20 @@
                                     th:text="${rel.name}" th:title="${rel.name}">Tên sản phẩm</h6>
 
                                 <!-- Compact Tech Specs Pills (Diameter, Movement, Water Resistance) -->
-                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                <div class="d-flex flex-wrap gap-1 mb-2.5">
                                     <span class="ws-spec-tag">
                                         <i class="bi bi-circle me-1 text-secondary" style="font-size: 9px;"></i><span th:text="${rel.gender == 'Nữ' ? '34mm' : '40mm'}">40mm</span>
                                     </span>
                                     <span class="ws-spec-tag" th:text="${rel.movement != null and !#strings.isEmpty(rel.movement) ? (#strings.length(rel.movement) > 14 ? #strings.substring(rel.movement, 0, 14) : rel.movement) : 'Automatic'}">Automatic</span>
                                     <span class="ws-spec-tag" th:text="${rel.waterResistance != null and !#strings.isEmpty(rel.waterResistance) ? (#strings.length(rel.waterResistance) > 10 ? #strings.substring(rel.waterResistance, 0, 10) : rel.waterResistance) : '50M'}">50M</span>
+                                </div>
+
+                                <!-- Micro-Trust & Gold Stars -->
+                                <div class="ws-micro-trust">
+                                    <span class="text-warning text-nowrap">
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                    </span>
+                                    <span class="text-truncate">Freeship • BH 2 năm</span>
                                 </div>
 
                                 <!-- Pricing Block (Current Price + Strikethrough Original Price) -->
@@ -646,41 +802,140 @@
                                 </div>
                             </div>
                         </a>
-
-                        <!-- Card Footer Actions -->
-                        <div class="card-footer bg-white border-top-0 px-3 pb-3 pt-0">
-                            <div class="row g-2">
-                                <div class="col-8">
-                                    <button type="button"
-                                            class="btn btn-sm ws-btn-cart w-100 rounded-pill py-2 d-flex align-items-center justify-content-center gap-1"
-                                            th:onclick="'addToCartAjax(' + ${rel.id} + ', 1, event);'"
-                                            th:disabled="${rel.stock <= 0}"
-                                            title="Thêm vào giỏ hàng">
-                                        <i class="bi bi-cart-plus-fill"></i>
-                                        <span th:text="${rel.stock > 0 ? 'Thêm vào giỏ' : 'Tạm hết hàng'}">Thêm vào giỏ</span>
-                                    </button>
-                                </div>
-                                <div class="col-4">
-                                    <button type="button"
-                                            class="btn btn-sm btn-outline-secondary w-100 rounded-pill py-2 d-flex align-items-center justify-content-center gap-1"
-                                            style="font-size: 0.78rem; font-weight: 600;"
-                                            th:attr="data-compare-id=${rel.id}"
-                                            th:onclick="'toggleCompareProduct(' + ${rel.id} + ', this);'"
-                                            title="So sánh đồng hồ">
-                                        <i class="bi bi-arrow-left-right"></i>
-                                        <span>So sánh</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- User Tracking Script for AI Chatbot Context & Behavior Profiling -->
+        <!-- Sticky Quick-Buy Conversion Bar (hiện mượt khi cuộn xuống thông số/đánh giá) -->
+        <div id="wsStickyBuyBar" class="ws-sticky-buy-bar" th:if="${product != null}">
+            <div class="container">
+                <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3">
+                    <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+                        <img th:src="${product.image != null and !product.image.isEmpty() ? product.image : 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=120&auto=format&fit=crop&q=80'}"
+                             th:alt="${product.name}"
+                             class="rounded-3 bg-white p-1 flex-shrink-0 border"
+                             style="width: 44px; height: 44px; object-fit: contain;">
+                        <div class="overflow-hidden">
+                            <div class="fw-bold text-white text-truncate small" th:text="${product.name}">Tên đồng hồ</div>
+                            <div class="fw-extrabold text-warning small"
+                                 th:text="${product.price != null ? #numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">0 ₫</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0" th:if="${product.stock > 0}">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-light rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1"
+                                style="border-color: rgba(212, 175, 55, 0.5); color: #fde68a;"
+                                th:onclick="'addToCartFromDetail(' + ${product.id} + ', this)'">
+                            <i class="bi bi-bag-plus-fill"></i>
+                            <span class="d-none d-sm-inline">Thêm vào giỏ</span>
+                        </button>
+                        <button type="button"
+                                class="btn btn-sm ws-btn-gold ws-btn-shimmer rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1"
+                                onclick="triggerStickyBuyNow()">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                            <span>Mua ngay</span>
+                        </button>
+                    </div>
+                    <div th:unless="${product.stock > 0}" class="flex-shrink-0">
+                        <span class="badge bg-secondary rounded-pill px-3 py-2">Tạm hết hàng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Tracking + Watchmaker 3D Loupe + Sticky Conversion Bar Script -->
         <script th:inline="javascript">
+            function triggerStickyBuyNow() {
+                const buyBtn = document.getElementById('detailBuyNowBtn');
+                if (buyBtn) {
+                    buyBtn.click();
+                } else {
+                    const form = document.getElementById('detailPurchaseForm');
+                    if (form) form.submit();
+                }
+            }
+
+            function initWatchmakerLoupe() {
+                const stage = document.getElementById('wsDialInspector');
+                const img = document.getElementById('wsMainWatchImg');
+                const loupe = document.getElementById('wsWatchLoupe');
+                const glare = document.getElementById('wsDialGlare');
+                if (!stage || !img || !loupe) return;
+                if (window.innerWidth < 768 || window.matchMedia('(hover: none)').matches) return;
+
+                const zoom = 2.3;
+                const loupeSize = 162;
+                const half = loupeSize / 2;
+
+                stage.addEventListener('mouseenter', () => {
+                    const src = img.currentSrc || img.src;
+                    if (src) {
+                        loupe.style.backgroundImage = `url("${src}")`;
+                    }
+                });
+
+                stage.addEventListener('mousemove', (e) => {
+                    const stageRect = stage.getBoundingClientRect();
+                    const imgRect = img.getBoundingClientRect();
+
+                    // 1. 3D subtle studio tilt
+                    const nx = (e.clientX - stageRect.left) / stageRect.width - 0.5;
+                    const ny = (e.clientY - stageRect.top) / stageRect.height - 0.5;
+                    stage.style.transform = `rotateX(${(-ny * 10).toFixed(2)}deg) rotateY(${(nx * 10).toFixed(2)}deg)`;
+
+                    // 2. Studio spotlight glare
+                    if (glare) {
+                        const gx = ((e.clientX - stageRect.left) / stageRect.width * 100).toFixed(1);
+                        const gy = ((e.clientY - stageRect.top) / stageRect.height * 100).toFixed(1);
+                        glare.style.background = `radial-gradient(circle at ${gx}% ${gy}%, rgba(253,230,138,0.28) 0%, rgba(255,255,255,0.08) 28%, transparent 62%)`;
+                    }
+
+                    // 3. Magnifier Loupe positioned cleanly on dial
+                    const relX = e.clientX - stageRect.left;
+                    const relY = e.clientY - stageRect.top;
+                    const imgX = e.clientX - imgRect.left;
+                    const imgY = e.clientY - imgRect.top;
+
+                    if (imgX >= 0 && imgX <= imgRect.width && imgY >= 0 && imgY <= imgRect.height) {
+                        loupe.style.left = (relX - half) + 'px';
+                        loupe.style.top = (relY - half) + 'px';
+                        loupe.style.backgroundSize = `${(imgRect.width * zoom).toFixed(1)}px ${(imgRect.height * zoom).toFixed(1)}px`;
+                        loupe.style.backgroundPosition = `${(-(imgX * zoom - half)).toFixed(1)}px ${(-(imgY * zoom - half)).toFixed(1)}px`;
+                        loupe.classList.add('active');
+                    } else {
+                        loupe.classList.remove('active');
+                    }
+                });
+
+                stage.addEventListener('mouseleave', () => {
+                    stage.style.transform = '';
+                    loupe.classList.remove('active');
+                });
+            }
+
+            function initStickyBuyBar() {
+                const heroRow = document.getElementById('detailHeroRow');
+                const stickyBar = document.getElementById('wsStickyBuyBar');
+                if (!heroRow || !stickyBar) return;
+
+                if ('IntersectionObserver' in window) {
+                    const obs = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            stickyBar.classList.toggle('visible', !entry.isIntersecting);
+                        });
+                    }, { threshold: 0.08 });
+                    obs.observe(heroRow);
+                } else {
+                    window.addEventListener('scroll', () => {
+                        stickyBar.classList.toggle('visible', window.scrollY > 520);
+                    }, { passive: true });
+                }
+            }
+
             document.addEventListener('DOMContentLoaded', function() {
+                initWatchmakerLoupe();
+                initStickyBuyBar();
                 try {
                     const pid = /*[[${product.id}]]*/ null;
                     const pname = /*[[${product.name}]]*/ '';

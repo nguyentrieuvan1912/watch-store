@@ -4,23 +4,188 @@
 <body>
     <header th:replace="~{fragments/web-layout :: navbar}"></header>
 
-    <main class="container my-5">
-        <div class="d-flex align-items-center justify-content-between mb-4">
-            <h2 class="fw-bold mb-0"><i class="bi bi-cart3 text-primary me-2"></i>Giỏ hàng của bạn</h2>
-            <a th:href="@{/products}" class="btn btn-outline-secondary btn-sm rounded-pill">
-                <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
-            </a>
+    <style>
+        .ws-cart-row-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: nowrap;
+            width: 100%;
+        }
+        .ws-cart-item-main {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            flex: 1 1 auto;
+            min-width: 180px;
+        }
+        .ws-cart-item-meta {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .ws-cart-item-title {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 0.97rem;
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-decoration: none;
+            margin-bottom: 0.3rem;
+        }
+        .ws-cart-item-title:hover {
+            color: #b45309;
+        }
+        .ws-cart-item-controls {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+        .ws-cart-subtotal-wrap {
+            min-width: 120px;
+            text-align: right;
+            white-space: nowrap;
+        }
+        @media (max-width: 767.98px) {
+            .ws-cart-row-inner {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.85rem;
+            }
+            .ws-cart-item-main {
+                min-width: 0;
+                width: 100%;
+            }
+            .ws-cart-item-controls {
+                width: 100%;
+                justify-content: space-between;
+                padding-top: 0.75rem;
+                border-top: 1px dashed rgba(15, 23, 42, 0.12);
+                gap: 0.65rem;
+            }
+            .ws-cart-subtotal-wrap {
+                min-width: 0;
+                flex: 1 1 auto;
+            }
+        }
+        .ws-cart-stepper {
+            display: inline-flex;
+            align-items: center;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 999px;
+            background: #ffffff;
+            overflow: hidden;
+            height: 36px;
+            flex-shrink: 0;
+        }
+        .ws-cart-stepper button {
+            border: 0;
+            background: transparent;
+            width: 32px;
+            height: 100%;
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .ws-cart-stepper button:hover {
+            background: #fffbeb;
+            color: #b45309;
+        }
+        .ws-cart-stepper input.qty-input {
+            width: 40px;
+            border: 0;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #0f172a;
+            background: transparent;
+            box-shadow: none !important;
+            padding: 0;
+            -moz-appearance: textfield;
+        }
+        .ws-cart-stepper input.qty-input::-webkit-outer-spin-button,
+        .ws-cart-stepper input.qty-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .ws-cart-thumb-box {
+            width: 76px;
+            height: 76px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid rgba(15, 23, 42, 0.09);
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: border-color 0.22s ease, transform 0.22s ease;
+        }
+        .ws-floating-row:hover .ws-cart-thumb-box {
+            border-color: rgba(180, 83, 9, 0.4);
+            transform: scale(1.03);
+        }
+        .ws-cart-remove-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(225, 29, 72, 0.24);
+            background: #fff1f2;
+            color: #be123c;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .ws-cart-remove-btn:hover {
+            background: #be123c;
+            color: #ffffff;
+            transform: scale(1.06);
+        }
+        .ws-cart-row-removing {
+            opacity: 0 !important;
+            transform: translateX(24px) scale(0.98) !important;
+            pointer-events: none;
+        }
+    </style>
+
+    <main class="container my-4 my-md-5">
+        <!-- Obsidian Vault Hero Banner -->
+        <div class="ws-luxury-page-hero p-4 p-md-5 mb-4 ws-reveal">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <span class="ws-eyebrow d-inline-block mb-1" style="color: #fbbf24;">
+                        <i class="bi bi-gem me-1"></i>PRIVATE VAULT • COLLECTION BAG
+                    </span>
+                    <h1 class="h2 fw-bold ws-serif-display text-white mb-1">Giỏ Hàng Của Bạn</h1>
+                    <p class="small mb-0" style="color: #cbd5e1;">Kiểm tra số lượng và chọn những tuyệt tác bạn muốn hoàn tất thanh toán ngay hôm nay.</p>
+                </div>
+                <a th:href="@{/products}" class="btn btn-outline-light btn-sm rounded-pill px-4 py-2 fw-semibold" style="border-color: rgba(212, 175, 55, 0.5); color: #fde68a;">
+                    <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
+                </a>
+            </div>
         </div>
         
         <div th:replace="~{fragments/web-layout :: alerts}"></div>
         
         <!-- Empty Cart State -->
-        <div id="emptyCartView" th:class="${#lists.isEmpty(cartItems)} ? 'card border-0 shadow-sm text-center py-5 rounded-4' : 'd-none card border-0 shadow-sm text-center py-5 rounded-4'">
-            <div class="card-body py-5">
-                <i class="bi bi-cart-x text-muted display-3 mb-3"></i>
-                <h4 class="fw-bold text-secondary mb-2">Giỏ hàng của bạn đang trống</h4>
-                <p class="text-muted mb-4">Hãy dạo một vòng và chọn cho mình chiếc đồng hồ ưng ý nhé!</p>
-                <a th:href="@{/products}" class="btn ws-btn-gold btn-lg px-4 rounded-pill shadow-sm">
+        <div id="emptyCartView" th:class="${#lists.isEmpty(cartItems)} ? 'ws-luxury-panel text-center py-5 px-4 ws-reveal' : 'd-none ws-luxury-panel text-center py-5 px-4 ws-reveal'">
+            <div class="py-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width: 82px; height: 82px; background: radial-gradient(circle, rgba(212,175,55,0.22), rgba(15,23,42,0.06)); border: 1px solid rgba(212,175,55,0.4);">
+                    <i class="bi bi-bag-x fs-1" style="color: #d97706;"></i>
+                </div>
+                <h3 class="fw-bold ws-serif-display text-dark mb-2">Giỏ hàng của bạn đang trống</h3>
+                <p class="text-muted mb-4">Hãy dạo một vòng bộ sưu tập Haute Horlogerie và chọn cho mình chiếc đồng hồ ưng ý nhé!</p>
+                <a th:href="@{/products}" class="btn ws-btn-gold ws-btn-shimmer btn-lg px-5 rounded-pill shadow-sm fw-bold">
                     <i class="bi bi-compass me-2"></i>Khám phá bộ sưu tập <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -28,149 +193,150 @@
         
         <!-- Active Cart Content -->
         <form id="cartCheckoutForm" th:action="@{/cart/select-for-checkout}" method="post" th:unless="${#lists.isEmpty(cartItems)}">
-            <div class="row g-4" id="cartContentRow">
+            <div class="row g-4 align-items-start" id="cartContentRow">
+                <!-- Left: Floating Glass Item Rows -->
                 <div class="col-lg-8">
-                    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0" id="cartTable">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th scope="col" style="width: 45px;" class="ps-3 text-center">
-                                                <input type="checkbox" id="selectAllCheckbox" class="form-check-input" checked title="Chọn tất cả">
-                                            </th>
-                                            <th scope="col" colspan="2">Sản phẩm</th>
-                                            <th scope="col" class="text-center">Đơn giá</th>
-                                            <th scope="col" class="text-center" style="width: 150px;">Số lượng</th>
-                                            <th scope="col" class="text-center">Thành tiền</th>
-                                            <th scope="col" class="text-center" style="width: 60px;">Xóa</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="cartTableBody">
-                                        <tr th:each="item : ${cartItems}" th:id="'cartRow_' + ${item.productId}" class="cart-item-row">
-                                            <!-- Checkbox Selection -->
-                                            <td class="ps-3 text-center">
-                                                <input type="checkbox" 
-                                                       name="selectedItems" 
-                                                       class="form-check-input item-select-cb" 
-                                                       th:value="${item.productId}" 
-                                                       th:id="'cb_' + ${item.productId}"
-                                                       th:data-product-id="${item.productId}"
-                                                       th:data-price="${item.price}"
-                                                       checked>
-                                            </td>
-                                            
-                                            <!-- Image -->
-                                            <td style="width: 80px;">
-                                                <a th:href="@{/products/{id}(id=${item.productId})}">
-                                                    <img th:if="${item.image != null}" th:src="${item.image}" alt="Ảnh sản phẩm" class="img-fluid rounded-3 border bg-white" style="height: 65px; width: 65px; object-fit: contain;">
-                                                    <div th:unless="${item.image != null}" class="bg-secondary text-white rounded-3 d-flex align-items-center justify-content-center" style="height: 65px; width: 65px; font-size: 11px;">
-                                                        <span>Không ảnh</span>
-                                                    </div>
-                                                </a>
-                                            </td>
-                                            
-                                            <!-- Name -->
-                                            <td>
-                                                <a th:href="@{/products/{id}(id=${item.productId})}" class="text-decoration-none text-dark fw-bold hover-primary text-truncate d-block" style="max-width: 230px;" th:text="${item.productName}">Tên sản phẩm</a>
-                                                <small class="text-muted" th:if="${item.stock != null}">
-                                                    Còn lại trong kho: <span class="fw-semibold text-dark" th:id="'stockDisplay_' + ${item.productId}" th:text="${item.stock}">10</span>
-                                                </small>
-                                            </td>
-                                            
-                                            <!-- Unit Price -->
-                                            <td class="text-center fw-semibold" 
-                                                th:id="'unitPrice_' + ${item.productId}" 
-                                                th:data-price="${item.price}"
-                                                th:text="${item.price != null ? #numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</td>
-                                            
-                                            <!-- Realtime Interactive Quantity [-] [input] [+] -->
-                                            <td class="text-center">
-                                                <div class="input-group input-group-sm justify-content-center">
-                                                    <button class="btn btn-outline-secondary" type="button" 
-                                                            th:onclick="'adjustCartItemQty(' + ${item.productId} + ', -1)'"
-                                                            title="Giảm số lượng">
-                                                        <i class="bi bi-dash"></i>
-                                                    </button>
-                                                    <input type="number" 
-                                                           class="form-control text-center fw-bold qty-input" 
-                                                           style="max-width: 55px;"
-                                                           th:id="'qtyInput_' + ${item.productId}" 
-                                                           th:data-product-id="${item.productId}"
-                                                           th:data-stock="${item.stock != null ? item.stock : 999}"
-                                                           th:data-prev-val="${item.quantity}"
-                                                           th:value="${item.quantity}" 
-                                                           min="1" 
-                                                           th:max="${item.stock != null ? item.stock : 999}"
-                                                           th:onchange="'onQtyChange(' + ${item.productId} + ')'">
-                                                    <button class="btn btn-outline-secondary" type="button" 
-                                                            th:onclick="'adjustCartItemQty(' + ${item.productId} + ', 1)'"
-                                                            title="Tăng số lượng">
-                                                        <i class="bi bi-plus"></i>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                            
-                                            <!-- Subtotal -->
-                                            <td class="text-center fw-bold text-danger item-subtotal-cell" 
-                                                th:id="'subtotal_' + ${item.productId}" 
-                                                th:data-subtotal="${item.price * item.quantity}"
-                                                th:text="${item.price != null ? #numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</td>
-                                            
-                                            <!-- Remove Action -->
-                                            <td class="text-center">
-                                                <button type="button" 
-                                                        class="btn btn-sm btn-outline-danger border-0 rounded-circle" 
-                                                        th:onclick="'removeCartItemAjax(' + ${item.productId} + ')'"
-                                                        title="Xóa khỏi giỏ hàng">
-                                                    <i class="bi bi-trash3"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                    <!-- Select All Glass Toolbar -->
+                    <div class="ws-luxury-panel px-4 py-3 mb-3 d-flex align-items-center justify-content-between ws-reveal">
+                        <label for="selectAllCheckbox" class="d-flex align-items-center gap-2.5 mb-0 fw-bold text-dark" style="cursor: pointer;">
+                            <input type="checkbox" id="selectAllCheckbox" class="form-check-input m-0" style="width: 1.15rem; height: 1.15rem;" checked title="Chọn tất cả">
+                            <span>Chọn tất cả sản phẩm</span>
+                        </label>
+                        <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background: rgba(15, 23, 42, 0.08); color: #0f172a;">
+                            <i class="bi bi-watch text-warning me-1"></i><span th:text="${#lists.size(cartItems)} + ' mẫu đồng hồ'">0 mẫu</span>
+                        </span>
+                    </div>
+
+                    <!-- Floating Cart Item Rows -->
+                    <div id="cartTableBody" class="d-flex flex-column gap-3">
+                        <div th:each="item, iterStat : ${cartItems}"
+                             th:id="'cartRow_' + ${item.productId}"
+                             class="ws-floating-row cart-item-row p-3 p-md-3.5 ws-reveal"
+                             th:style="'transition-delay:' + (${iterStat.index % 5} * 65) + 'ms'">
+                            <div class="ws-cart-row-inner">
+                                <!-- Checkbox + Thumb + Info (min-width: 180px, hiển thị đầy đủ tối đa 2 dòng) -->
+                                <div class="ws-cart-item-main">
+                                    <input type="checkbox" 
+                                           name="selectedItems" 
+                                           class="form-check-input item-select-cb flex-shrink-0 m-0" 
+                                           style="width: 1.15rem; height: 1.15rem;"
+                                           th:value="${item.productId}" 
+                                           th:id="'cb_' + ${item.productId}"
+                                           th:data-product-id="${item.productId}"
+                                           th:data-price="${item.price}"
+                                           checked>
+
+                                    <a th:href="@{/products/{id}(id=${item.productId})}" class="ws-cart-thumb-box text-decoration-none">
+                                        <img th:if="${item.image != null}" th:src="${item.image}" alt="Ảnh sản phẩm" class="img-fluid" style="max-height: 64px; max-width: 64px; object-fit: contain;">
+                                        <i th:unless="${item.image != null}" class="bi bi-watch fs-3 text-secondary"></i>
+                                    </a>
+
+                                    <div class="ws-cart-item-meta">
+                                        <a th:href="@{/products/{id}(id=${item.productId})}"
+                                           class="ws-cart-item-title"
+                                           th:text="${item.productName}" th:title="${item.productName}">Tên sản phẩm</a>
+                                        <div class="d-flex flex-wrap align-items-center gap-2 small" style="color: #475569;">
+                                            <span>Đơn giá:
+                                                <strong style="color: #0f172a;"
+                                                        th:id="'unitPrice_' + ${item.productId}"
+                                                        th:data-price="${item.price}"
+                                                        th:text="${item.price != null ? #numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</strong>
+                                            </span>
+                                            <span th:if="${item.stock != null}">• Kho:
+                                                <strong class="text-success" th:id="'stockDisplay_' + ${item.productId}" th:text="${item.stock}">10</strong>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right Controls: Stepper + Subtotal + Delete (gọn trong khung, không tràn) -->
+                                <div class="ws-cart-item-controls">
+                                    <div class="ws-cart-stepper">
+                                        <button type="button"
+                                                th:onclick="'adjustCartItemQty(' + ${item.productId} + ', -1)'"
+                                                title="Giảm số lượng">
+                                            <i class="bi bi-dash"></i>
+                                        </button>
+                                        <input type="number" 
+                                               class="form-control qty-input" 
+                                               th:id="'qtyInput_' + ${item.productId}" 
+                                               th:data-product-id="${item.productId}"
+                                               th:data-stock="${item.stock != null ? item.stock : 999}"
+                                               th:data-prev-val="${item.quantity}"
+                                               th:value="${item.quantity}" 
+                                               min="1" 
+                                               th:max="${item.stock != null ? item.stock : 999}"
+                                               th:onchange="'onQtyChange(' + ${item.productId} + ')'">
+                                        <button type="button"
+                                                th:onclick="'adjustCartItemQty(' + ${item.productId} + ', 1)'"
+                                                title="Tăng số lượng">
+                                            <i class="bi bi-plus"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="ws-cart-subtotal-wrap">
+                                        <div class="fw-extrabold item-subtotal-cell"
+                                             style="color: #be123c; font-size: 1rem;"
+                                             th:id="'subtotal_' + ${item.productId}" 
+                                             th:data-subtotal="${item.price * item.quantity}"
+                                             th:text="${item.price != null ? #numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</div>
+                                    </div>
+
+                                    <button type="button"
+                                            class="ws-cart-remove-btn"
+                                            th:onclick="'removeCartItemAjax(' + ${item.productId} + ')'"
+                                            title="Xóa khỏi giỏ hàng">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 
-                <!-- Right: Summary & Order Button -->
-                <div class="col-lg-4">
-                    <div class="card shadow-sm border-0 rounded-4 sticky-top" style="top: 80px;">
-                        <div class="card-header bg-dark text-white py-3">
-                            <h5 class="mb-0 fw-bold"><i class="bi bi-receipt me-2 text-warning"></i>Tóm tắt đơn hàng</h5>
+                <!-- Right: High-Contrast Pearl White Luxury Summary Card (không tilt lắc) -->
+                <div class="col-lg-4 ws-reveal" style="transition-delay: 100ms;">
+                    <div class="card ws-luxury-panel ws-card-hover border-0 overflow-hidden sticky-top" style="top: 76px;">
+                        <div class="card-header ws-obsidian-header py-3.5 px-4">
+                            <span class="ws-eyebrow d-block mb-0.5" style="color: #e5c158; font-size: 0.66rem;">ORDER SUMMARY</span>
+                            <h5 class="mb-0 fw-bold ws-serif-display text-white"><i class="bi bi-receipt me-2 text-warning"></i>Tóm Tắt Đơn Hàng</h5>
                         </div>
                         <div class="card-body p-4">
-                            <div class="d-flex justify-content-between mb-3 text-secondary">
+                            <div class="d-flex justify-content-between align-items-center mb-3" style="color: #475569;">
                                 <span>Mặt hàng được chọn:</span>
-                                <span class="fw-bold text-dark" id="selectedCountDisplay">0 sản phẩm</span>
+                                <span class="fw-bold" style="color: #0f172a;" id="selectedCountDisplay">0 sản phẩm</span>
                             </div>
-                            <div class="d-flex justify-content-between mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3" style="color: #475569;">
                                 <span>Tạm tính:</span>
-                                <span class="fw-bold text-dark" id="selectedSubtotalDisplay">0 đ</span>
+                                <span class="fw-bold" style="color: #0f172a;" id="selectedSubtotalDisplay">0 đ</span>
                             </div>
-                            <div class="d-flex justify-content-between mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3" style="color: #475569;">
                                 <span>Phí vận chuyển:</span>
-                                <span class="text-success fw-bold">Miễn phí</span>
+                                <span class="fw-bold text-success"><i class="bi bi-truck me-1"></i>Miễn phí</span>
                             </div>
-                            <hr class="my-3">
-                            <div class="d-flex justify-content-between mb-4 fs-5">
-                                <span class="fw-bold">Tổng thanh toán:</span>
-                                <span class="fw-bold text-danger fs-4" id="selectedTotalDisplay">0 đ</span>
+                            <hr class="ws-gold-divider my-3">
+                            <div class="d-flex justify-content-between align-items-baseline mb-4">
+                                <span class="fw-bold" style="color: #0f172a; font-size: 1.02rem;">Tổng thanh toán:</span>
+                                <span class="fw-extrabold fs-4" style="color: #b45309;" id="selectedTotalDisplay">0 đ</span>
                             </div>
                             
-                            <button type="submit" id="btnCheckout" class="btn btn-success w-100 btn-lg fw-bold py-3 shadow-sm mb-2 d-flex align-items-center justify-content-center gap-2">
-                                <i class="bi bi-credit-card fs-5"></i>
+                            <button type="submit" id="btnCheckout" class="btn ws-btn-gold ws-btn-shimmer w-100 btn-lg rounded-pill fw-bold py-3 shadow-sm mb-3 d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-shield-lock-fill fs-5"></i>
                                 <span>Tiến hành đặt hàng (<span id="btnCheckoutCount">0</span>)</span>
                             </button>
 
-                            <div id="checkoutNotice" class="text-danger small text-center d-none mb-2">
+                            <div id="checkoutNotice" class="small text-center d-none mb-3 px-3 py-2 rounded-3" style="background: #fff1f2; color: #be123c; border: 1px solid #fecdd3;">
                                 <i class="bi bi-exclamation-circle me-1"></i>Vui lòng chọn ít nhất 1 sản phẩm để thanh toán.
                             </div>
 
-                            <a th:href="@{/products}" class="btn btn-outline-secondary w-100 rounded-pill">
+                            <a th:href="@{/products}" class="btn ws-btn-outline-gold w-100 rounded-pill py-2">
                                 <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua hàng
                             </a>
+
+                            <div class="mt-4 pt-3 d-flex flex-column gap-1.5 small" style="border-top: 1px dashed rgba(15, 23, 42, 0.12); color: #475569;">
+                                <span><i class="bi bi-patch-check-fill me-2" style="color: #b45309;"></i>100% Đồng hồ chính hãng • Hộp sổ thẻ đầy đủ</span>
+                                <span><i class="bi bi-qr-code me-2" style="color: #b45309;"></i>Hỗ trợ Mã giảm giá Voucher &amp; VietQR 24/7</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -355,13 +521,13 @@
                 if (data.success) {
                     const row = document.getElementById('cartRow_' + productId);
                     if (row) {
-                        row.classList.add('table-danger');
+                        row.classList.add('ws-cart-row-removing');
                         setTimeout(() => {
                             row.remove();
                             recalculateCart();
                             updateNavbarCartBadge(data.totalCartItems);
                             showCompareToast('Đã xóa sản phẩm khỏi giỏ hàng.', true);
-                        }, 250);
+                        }, 240);
                     }
                 } else {
                     showCompareToast(data.message || 'Không thể xóa sản phẩm!', false);

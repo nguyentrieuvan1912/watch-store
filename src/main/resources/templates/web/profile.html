@@ -4,27 +4,20 @@
 <body>
     <header th:replace="~{fragments/web-layout :: navbar}"></header>
 
-    <main class="container my-5">
-        <div class="d-flex align-items-center gap-2 mb-4">
-            <h2 class="fw-bold mb-0"><i class="bi bi-person-bounding-box text-primary me-2"></i>Hồ sơ cá nhân</h2>
+    <main class="container my-4 my-md-5">
+        <!-- Obsidian Member Hero -->
+        <div class="ws-luxury-page-hero p-4 p-md-5 mb-4 ws-reveal">
+            <span class="ws-eyebrow d-inline-block mb-1" style="color: #fbbf24;">
+                <i class="bi bi-person-badge me-1"></i>MEMBER CONCIERGE PROFILE
+            </span>
+            <h1 class="h2 fw-bold ws-serif-display text-white mb-1">Hồ Sơ Cá Nhân</h1>
+            <p class="small mb-0" style="color: #cbd5e1;">Quản lý thông tin định danh, ảnh đại diện và địa chỉ giao hàng mặc định cho các đơn đặt đồng hồ.</p>
         </div>
 
         <div th:replace="~{fragments/web-layout :: alerts}"></div>
+        <div id="profileSuccessMarker" class="d-none" th:if="${success != null}" th:attr="data-msg=${success}"></div>
 
-        <!-- Toast Notification for Profile Update -->
-        <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
-            <div id="profileSuccessToast" class="toast align-items-center text-bg-success border-0 shadow-lg rounded-3" role="alert" aria-live="assertive" aria-atomic="true" th:if="${success != null}">
-                <div class="d-flex">
-                    <div class="toast-body d-flex align-items-center gap-2">
-                        <i class="bi bi-check-circle-fill fs-5"></i>
-                        <span th:text="${success}">Cập nhật hồ sơ cá nhân thành công!</span>
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-            </div>
-        </div>
-
-        <div class="row g-4">
+        <div class="row g-4 align-items-start">
             <style>
                 .avatar-camera-btn {
                     position: absolute;
@@ -32,72 +25,77 @@
                     right: 4px;
                     width: 38px;
                     height: 38px;
-                    background-color: #ffffff;
-                    border: 2px solid #e2e8f0;
+                    background-color: #0f172a;
+                    border: 2px solid #d4af37;
                     border-radius: 50%;
                     cursor: pointer;
                     transition: all 0.2s ease;
-                    color: var(--ws-accent-gold);
+                    color: #fbbf24;
                     z-index: 2;
                 }
                 .avatar-camera-btn:hover {
                     background-color: var(--ws-accent-gold) !important;
                     color: #ffffff !important;
-                    border-color: var(--ws-accent-gold);
+                    border-color: #fde68a;
                     transform: scale(1.08);
                 }
             </style>
-            <!-- Left: Profile Summary Card -->
-            <div class="col-lg-4">
-                <div class="card shadow-sm border-0 rounded-4 text-center p-4 h-100">
-                    <div class="position-relative d-inline-block mx-auto mb-3" style="width: 136px; height: 136px;">
-                        <img th:src="${user?.avatar != null and !#strings.isEmpty(user?.avatar) ? user?.avatar : 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200'}" 
-                             id="avatarPreview"
-                             alt="Avatar" 
-                             class="rounded-circle border border-3 border-primary shadow-sm object-fit-cover" 
-                             style="width: 136px; height: 136px; object-fit: cover;"
-                             onerror="this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200';">
-                        <!-- Camera Upload Button Badge at 4-5 o'clock position -->
-                        <label for="avatarUpload" 
-                               class="avatar-camera-btn shadow-sm d-flex align-items-center justify-content-center" 
-                               title="Thay đổi ảnh đại diện">
-                            <i class="bi bi-camera-fill fs-6"></i>
-                        </label>
+            <!-- Left: High-Contrast Pearl White Member Summary Card (không tilt lắc) -->
+            <div class="col-lg-4 ws-reveal">
+                <div class="card ws-luxury-panel ws-card-hover border-0 overflow-hidden text-center h-100">
+                    <div class="card-header ws-obsidian-header py-3 px-4">
+                        <span class="ws-eyebrow d-block mb-0" style="color: #e5c158; font-size: 0.68rem;">MEMBER IDENTITY</span>
                     </div>
-                    <div id="avatarChangeActions" class="mb-2 d-none">
-                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small"><i class="bi bi-check-circle me-1"></i>Đã chọn ảnh mới</span>
-                        <br>
-                        <button type="button" class="btn btn-link btn-sm text-danger p-0 mt-1 text-decoration-none" id="resetAvatarBtn" onclick="resetAvatarPreview()" style="font-size: 11px;">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i>Hủy ảnh
-                        </button>
-                    </div>
-                    <h5 class="fw-bold text-dark mb-1" th:text="${user?.fullName != null ? user?.fullName : 'Người dùng'}">Tên người dùng</h5>
-                    <p class="text-muted small mb-2" th:text="${user?.email != null ? user?.email : ''}">user@example.com</p>
-                    <div class="mb-3">
-                        <span class="badge bg-primary-subtle text-primary border border-primary px-3 py-1 rounded-pill" th:text="${user?.role != null ? user?.role : 'CUSTOMER'}">CUSTOMER</span>
-                    </div>
+                    <div class="card-body p-4">
+                        <div class="position-relative d-inline-block mx-auto mb-3" style="width: 136px; height: 136px;">
+                            <img th:src="${user?.avatar != null and !#strings.isEmpty(user?.avatar) ? user?.avatar : 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200'}" 
+                                 id="avatarPreview"
+                                 alt="Avatar" 
+                                 class="rounded-circle shadow-sm object-fit-cover" 
+                                 style="width: 136px; height: 136px; object-fit: cover; border: 3px solid #b45309; box-shadow: 0 8px 24px rgba(180, 83, 9, 0.2);"
+                                 onerror="this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200';">
+                            <!-- Camera Upload Button Badge at 4-5 o'clock position -->
+                            <label for="avatarUpload" 
+                                   class="avatar-camera-btn shadow-sm d-flex align-items-center justify-content-center" 
+                                   title="Thay đổi ảnh đại diện">
+                                <i class="bi bi-camera-fill fs-6"></i>
+                            </label>
+                        </div>
+                        <div id="avatarChangeActions" class="mb-2 d-none">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small px-3 py-1"><i class="bi bi-check-circle me-1"></i>Đã chọn ảnh mới</span>
+                            <br>
+                            <button type="button" class="btn btn-link btn-sm text-danger p-0 mt-1 text-decoration-none" id="resetAvatarBtn" onclick="resetAvatarPreview()" style="font-size: 11px;">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>Hủy ảnh
+                            </button>
+                        </div>
+                        <h5 class="fw-bold ws-serif-display mb-1" style="color: #0f172a;" th:text="${user?.fullName != null ? user?.fullName : 'Người dùng'}">Tên người dùng</h5>
+                        <p class="small mb-2" style="color: #475569;" th:text="${user?.email != null ? user?.email : ''}">user@example.com</p>
+                        <div class="mb-3">
+                            <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: #fffbeb; color: #92400e; border: 1px solid rgba(180, 83, 9, 0.35);" th:text="${user?.role != null ? user?.role : 'CUSTOMER'}">CUSTOMER</span>
+                        </div>
 
-                    <hr class="my-3">
+                        <hr class="ws-gold-divider my-3">
 
-                    <div class="d-grid gap-2 text-start">
-                        <a th:href="@{/orders}" class="btn btn-outline-secondary btn-sm py-2 rounded-3 text-start">
-                            <i class="bi bi-bag-check me-2 text-primary"></i>Đơn hàng của tôi
-                        </a>
-                        <a th:href="@{/cart}" class="btn btn-outline-secondary btn-sm py-2 rounded-3 text-start">
-                            <i class="bi bi-cart3 me-2 text-danger"></i>Giỏ hàng hiện tại
-                        </a>
-                        <a th:href="@{/products}" class="btn btn-outline-secondary btn-sm py-2 rounded-3 text-start">
-                            <i class="bi bi-grid me-2 text-success"></i>Mua sắm đồng hồ
-                        </a>
+                        <div class="d-grid gap-2 text-start">
+                            <a th:href="@{/orders}" class="btn btn-outline-secondary btn-sm py-2 rounded-pill text-start px-3 fw-semibold" style="color: #0f172a; border-color: rgba(15, 23, 42, 0.14);">
+                                <i class="bi bi-bag-check me-2" style="color: #b45309;"></i>Đơn hàng của tôi
+                            </a>
+                            <a th:href="@{/cart}" class="btn btn-outline-secondary btn-sm py-2 rounded-pill text-start px-3 fw-semibold" style="color: #0f172a; border-color: rgba(15, 23, 42, 0.14);">
+                                <i class="bi bi-cart3 me-2" style="color: #be123c;"></i>Giỏ hàng hiện tại
+                            </a>
+                            <a th:href="@{/products}" class="btn btn-outline-secondary btn-sm py-2 rounded-pill text-start px-3 fw-semibold" style="color: #0f172a; border-color: rgba(15, 23, 42, 0.14);">
+                                <i class="bi bi-grid me-2" style="color: #b45309;"></i>Mua sắm đồng hồ
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Right: Edit Profile Form -->
-            <div class="col-lg-8">
-                <div class="card shadow-sm border-0 rounded-4">
-                    <div class="card-header bg-dark text-white py-3">
-                        <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2 text-warning"></i>Cập nhật thông tin</h5>
+            <div class="col-lg-8 ws-reveal" style="transition-delay: 90ms;">
+                <div class="card ws-luxury-panel border-0 overflow-hidden">
+                    <div class="card-header ws-obsidian-header py-3.5 px-4">
+                        <h5 class="mb-0 fw-bold ws-serif-display text-white"><i class="bi bi-pencil-square me-2 text-warning"></i>Cập Nhật Thông Tin Thành Viên</h5>
                     </div>
                     <div class="card-body p-4 p-md-5">
                         <form th:action="@{/profile/update}" method="post" enctype="multipart/form-data">
@@ -134,8 +132,8 @@
                             <input type="hidden" id="avatar" name="avatar" th:value="${user?.avatar}">
 
                             <!-- Hierarchical Address Fields (2-Column Grid for 4 Address Levels) -->
-                            <div class="p-4 bg-light rounded-4 border mt-4 mb-4 shadow-sm">
-                                <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="p-4 bg-light rounded-4 border mt-4 mb-4">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                                     <h6 class="fw-bold text-dark mb-0"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>Địa chỉ nhận hàng (Phân cấp hành chính)</h6>
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill small px-3 py-1">Giao hàng tận nơi</span>
                                 </div>
@@ -183,7 +181,7 @@
 
                             <div class="d-flex justify-content-end gap-2">
                                 <a th:href="@{/}" class="btn btn-outline-secondary px-4 rounded-pill">Hủy bỏ</a>
-                                <button type="submit" class="btn btn-primary px-4 fw-bold rounded-pill shadow-sm d-flex align-items-center gap-2">
+                                <button type="submit" class="btn ws-btn-gold ws-btn-shimmer px-4 fw-bold rounded-pill shadow-sm d-flex align-items-center gap-2">
                                     <i class="bi bi-check2-circle fs-5"></i>
                                     <span>Lưu thay đổi</span>
                                 </button>
@@ -378,10 +376,9 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             populateProvinces();
-            const toastEl = document.getElementById('profileSuccessToast');
-            if (toastEl) {
-                const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
-                toast.show();
+            const marker = document.getElementById('profileSuccessMarker');
+            if (marker && typeof window.showLuxuryToast === 'function') {
+                window.showLuxuryToast(marker.getAttribute('data-msg') || 'Cập nhật hồ sơ thành công!', true);
             }
         });
     </script>

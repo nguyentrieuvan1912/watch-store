@@ -85,6 +85,24 @@ public class DataInitializer implements CommandLineRunner {
         public void run(String... args) {
                 log.info("Checking and running data initializer...");
 
+                // 0. Backfill an toàn cho dữ liệu cũ trên Production DB (tránh lỗi @Version null hoặc handledByAi null)
+                try {
+                        int patchedVersions = jdbcTemplate.update("UPDATE products SET version = 0 WHERE version IS NULL");
+                        if (patchedVersions > 0) {
+                                log.info("Backfilled version=0 for {} legacy products.", patchedVersions);
+                        }
+                } catch (Exception e) {
+                        log.debug("Skipped products.version backfill: {}", e.getMessage());
+                }
+                try {
+                        int patchedTickets = jdbcTemplate.update("UPDATE support_tickets SET handled_by_ai = false WHERE handled_by_ai IS NULL");
+                        if (patchedTickets > 0) {
+                                log.info("Backfilled handled_by_ai=false for {} legacy support tickets.", patchedTickets);
+                        }
+                } catch (Exception e) {
+                        log.debug("Skipped support_tickets.handled_by_ai backfill: {}", e.getMessage());
+                }
+
                 // 1. Seed Users (Admin & Customer)
                 if (userRepository.count() == 0) {
                         log.info("Seeding Users...");
@@ -2042,6 +2060,9 @@ public class DataInitializer implements CommandLineRunner {
                                 existing.setWarranty(seed.getWarranty());
                                 existing.setDescription(seed.getDescription());
                                 existing.setStatus(true);
+                                if (existing.getVersion() == null) {
+                                        existing.setVersion(0L);
+                                }
                                 productRepository.save(existing);
                                 updatedCount++;
                         }

@@ -4,69 +4,247 @@
 <body>
     <header th:replace="~{fragments/web-layout :: navbar}"></header>
 
-    <main class="container my-5">
+    <style>
+        .ws-dial-stage {
+            position: relative;
+            min-height: 350px;
+            border-radius: 20px;
+            background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.16) 0%, rgba(15, 23, 42, 0.96) 66%, #070a12 100%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 1.5rem;
+        }
+        .ws-wrist-band {
+            position: relative;
+            width: 82%;
+            max-width: 390px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(214, 180, 148, 0.22) 0%, rgba(186, 146, 114, 0.34) 50%, rgba(120, 90, 68, 0.24) 100%);
+            border: 1px dashed rgba(212, 175, 55, 0.38);
+            box-shadow: inset 0 10px 24px rgba(255, 255, 255, 0.06), 0 18px 42px rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ws-watch-strap-h {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 96%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #1e293b 0%, #334155 25%, #0f172a 50%, #334155 75%, #1e293b 100%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ws-watch-model {
+            position: relative;
+            z-index: 3;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, #1e293b 0%, #0b0f19 72%, #020617 100%);
+            border: 5px solid #d4af37;
+            box-shadow: 0 0 0 2px rgba(254, 240, 138, 0.45), 0 16px 38px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(212, 175, 55, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ws-watch-crown {
+            position: absolute;
+            right: -11px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 22px;
+            border-radius: 3px;
+            background: linear-gradient(180deg, #fde68a 0%, #b45309 100%);
+            border: 1px solid #fbbf24;
+        }
+        .ws-size-pill-btn {
+            border: 1px solid rgba(212, 175, 55, 0.34);
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+            border-radius: 999px;
+            padding: 0.42rem 1rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: all 0.22s ease;
+        }
+        .ws-size-pill-btn:hover {
+            border-color: #fbbf24;
+            color: #fef3c7;
+            background: rgba(212, 175, 55, 0.16);
+        }
+        .ws-size-pill-btn.active {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            border-color: #fde68a;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.42);
+        }
+        .ws-wrist-slider {
+            accent-color: #d97706;
+        }
+        @keyframes wsDemoSecondSweep {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .ws-demo-second-hand {
+            transform-origin: 50px 50px;
+            animation: wsDemoSecondSweep 18s linear infinite;
+        }
+    </style>
+
+    <main class="container my-4 my-md-5">
         <div th:replace="~{fragments/web-layout :: alerts}"></div>
 
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="mb-4">
-            <ol class="breadcrumb bg-light p-3 rounded-pill shadow-sm">
-                <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none"><i class="bi bi-house-door me-1"></i>Trang chủ</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Hướng dẫn chọn size</li>
-            </ol>
-        </nav>
-
-        <!-- Hero Section -->
-        <div class="row align-items-center mb-5 pb-3">
-            <div class="col-lg-6 mb-4 mb-lg-0">
-                <div class="pe-lg-4">
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold mb-3">
-                        <i class="bi bi-rulers me-1"></i> Cẩm nang chọn đồng hồ
+        <!-- Obsidian Hero Header -->
+        <div class="ws-luxury-page-hero p-4 p-md-5 mb-5 ws-reveal">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="ws-eyebrow d-inline-block mb-2" style="color: #fbbf24;">
+                        <i class="bi bi-rulers me-1"></i>HOROLOGY FIT STUDIO • TỶ LỆ VÀNG
                     </span>
-                    <h1 class="display-5 fw-bold text-dark mb-3">Hướng dẫn chọn Size Đồng Hồ chuẩn xác</h1>
-                    <p class="lead text-secondary mb-4">
-                        Một chiếc đồng hồ vừa vặn không chỉ mang lại cảm giác thoải mái khi đeo suốt ngày dài mà còn tôn vinh đẳng cấp, phong cách lịch lãm của bạn.
+                    <h1 class="display-6 fw-bold ws-serif-display text-white mb-3">Hướng Dẫn Chọn Size Đồng Hồ Chuẩn Xác</h1>
+                    <p class="mb-4" style="color: #cbd5e1; line-height: 1.7;">
+                        Một chiếc đồng hồ vừa vặn không chỉ mang lại cảm giác êm ái suốt ngày dài mà còn tôn vinh khí chất và tỷ lệ cổ tay hoàn hảo của chủ nhân.
                     </p>
-                    <div class="d-flex flex-wrap gap-3">
-                        <a href="#size-chart" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm fw-semibold">
-                            <i class="bi bi-table me-2"></i>Xem bảng size chuẩn
+                    <div class="d-flex flex-wrap gap-2.5">
+                        <a href="#ws-dial-simulator" class="btn ws-btn-gold ws-btn-shimmer rounded-pill px-4 py-2 fw-bold">
+                            <i class="bi bi-sliders me-2"></i>Thử mô hình đo trực quan
                         </a>
-                        <a th:href="@{/products}" class="btn btn-outline-secondary btn-lg rounded-pill px-4 fw-semibold">
-                            <i class="bi bi-watch me-2"></i>Khám phá bộ sưu tập
+                        <a href="#size-chart" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold" style="border-color: rgba(212,175,55,0.45); color: #fde68a;">
+                            <i class="bi bi-table me-2"></i>Bảng size quốc tế
                         </a>
                     </div>
                 </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="position-relative">
-                    <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d" 
-                         alt="Hướng dẫn đo size đồng hồ" 
-                         class="img-fluid rounded-4 shadow-lg w-100" 
-                         style="max-height: 420px; object-fit: cover;">
-                    <div class="position-absolute bottom-0 start-0 m-4 p-3 bg-white bg-opacity-95 rounded-3 shadow border d-flex align-items-center gap-3">
-                        <div class="badge bg-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                            <i class="bi bi-check2-all fs-4 text-white"></i>
-                        </div>
-                        <div>
-                            <div class="fw-bold text-dark mb-0">Đo nhanh trong 1 phút</div>
-                            <small class="text-muted">Áp dụng công thức vàng tỷ lệ vàng</small>
-                        </div>
-                    </div>
+                <div class="col-lg-5 d-none d-lg-block">
+                    <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=900&q=80"
+                         alt="Hướng dẫn đo size đồng hồ"
+                         class="img-fluid rounded-4 shadow-lg w-100"
+                         style="max-height: 290px; object-fit: cover; border: 1px solid rgba(212, 175, 55, 0.35);">
                 </div>
             </div>
         </div>
 
+        <!-- Interactive Live mm Watch Dial Simulator -->
+        <section id="ws-dial-simulator" class="ws-obsidian-card p-4 p-md-5 mb-5 ws-reveal">
+            <div class="row g-4 align-items-center">
+                <!-- Left: Wrist Input & Case Size Controls -->
+                <div class="col-lg-6">
+                    <span class="ws-eyebrow d-inline-block mb-1" style="color: #fbbf24;">INTERACTIVE WRIST CALIBRATOR</span>
+                    <h3 class="ws-serif-display fw-bold text-white mb-2">Mô Phỏng Kích Thước Mặt Theo Cổ Tay</h3>
+                    <p class="small mb-4" style="color: #94a3b8;">
+                        Kéo thanh đo hoặc nhập chu vi cổ tay (cm) để hệ thống tự tính kích thước đề xuất, sau đó chọn nhanh các cỡ mặt <strong class="text-warning">36mm · 40mm · 42mm · 44mm</strong> để quan sát tỷ lệ thực tế.
+                    </p>
+
+                    <!-- Wrist Circumference Slider + Input -->
+                    <div class="p-3.5 rounded-4 mb-4" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(212,175,55,0.22);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="wsWristRange" class="fw-semibold text-white small mb-0">Chu vi cổ tay của bạn:</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="number" id="wsWristNumber" min="13" max="22" step="0.5" value="16.5"
+                                       class="form-control form-control-sm text-center fw-bold text-warning bg-dark border-warning"
+                                       style="width: 74px; border-color: rgba(212,175,55,0.5) !important;">
+                                <span class="small text-white-50 fw-semibold">cm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="wsWristRange" class="form-range ws-wrist-slider" min="13" max="21.5" step="0.5" value="16.5">
+                        <div class="d-flex justify-content-between small mt-1" style="color: #94a3b8; font-size: 0.72rem;">
+                            <span>13.0 cm (Nhỏ)</span>
+                            <span>16.5 cm (Chuẩn)</span>
+                            <span>19.0 cm</span>
+                            <span>21.5 cm (Lớn)</span>
+                        </div>
+                        <!-- Quick Wrist Presets -->
+                        <div class="d-flex flex-wrap gap-1.5 mt-3">
+                            <button type="button" class="btn btn-sm rounded-pill px-2.5 py-1 text-white-50 border" style="border-color: rgba(255,255,255,0.18) !important; font-size: 0.74rem;" onclick="setWristPreset(14.5)">14.5 cm</button>
+                            <button type="button" class="btn btn-sm rounded-pill px-2.5 py-1 text-white-50 border" style="border-color: rgba(255,255,255,0.18) !important; font-size: 0.74rem;" onclick="setWristPreset(16.5)">16.5 cm</button>
+                            <button type="button" class="btn btn-sm rounded-pill px-2.5 py-1 text-white-50 border" style="border-color: rgba(255,255,255,0.18) !important; font-size: 0.74rem;" onclick="setWristPreset(18.0)">18.0 cm</button>
+                            <button type="button" class="btn btn-sm rounded-pill px-2.5 py-1 text-white-50 border" style="border-color: rgba(255,255,255,0.18) !important; font-size: 0.74rem;" onclick="setWristPreset(20.0)">20.0 cm</button>
+                        </div>
+                    </div>
+
+                    <!-- Case Size mm Selector -->
+                    <div class="mb-4">
+                        <div class="small fw-semibold text-white mb-2">Chọn cỡ mặt đồng hồ minh họa (mm):</div>
+                        <div class="d-flex flex-wrap gap-2" id="wsCaseSizeButtons">
+                            <button type="button" class="ws-size-pill-btn" data-mm="36" onclick="selectWatchSizeMm(36)">36mm</button>
+                            <button type="button" class="ws-size-pill-btn active" data-mm="40" onclick="selectWatchSizeMm(40)">40mm</button>
+                            <button type="button" class="ws-size-pill-btn" data-mm="42" onclick="selectWatchSizeMm(42)">42mm</button>
+                            <button type="button" class="ws-size-pill-btn" data-mm="44" onclick="selectWatchSizeMm(44)">44mm</button>
+                        </div>
+                    </div>
+
+                    <!-- Live Fit Verdict Box -->
+                    <div class="p-3.5 rounded-4" style="background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.35);">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                            <span class="fw-bold text-warning small" id="wsFitBadge"><i class="bi bi-stars me-1"></i>TỶ LỆ VÀNG HOÀN HẢO</span>
+                            <span class="badge rounded-pill bg-dark text-warning border border-warning" id="wsRecommendedRange">Đề xuất: 39mm – 41mm</span>
+                        </div>
+                        <p class="small mb-2" style="color: #e2e8f0;" id="wsFitDesc">
+                            Mặt 40mm ôm gọn trên cổ tay 16.5cm với tỷ lệ Lug-to-Lug cân đối, dễ dàng phối cả sơ mi công sở lẫn trang phục thường ngày.
+                        </p>
+                        <a th:href="@{/products}" class="small fw-bold text-warning text-decoration-none">
+                            Xem đồng hồ phù hợp cỡ tay này <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right: Scaled Watch Dial Preview on Wrist -->
+                <div class="col-lg-6">
+                    <div class="ws-dial-stage">
+                        <div class="d-flex justify-content-between w-100 mb-3 small" style="color: #94a3b8;">
+                            <span><i class="bi bi-arrows-expand text-warning me-1"></i>Đường kính: <strong class="text-white" id="wsLiveMmLabel">40mm</strong></span>
+                            <span>Lug-to-Lug: <strong class="text-warning" id="wsLiveLugLabel">~47mm</strong></span>
+                        </div>
+
+                        <div id="wsWristBand" class="ws-wrist-band" style="height: 174px;">
+                            <div id="wsStrapBar" class="ws-watch-strap-h" style="height: 62px;"></div>
+                            <div id="wsWatchModel" class="ws-watch-model" style="width: 152px; height: 152px;">
+                                <span class="ws-watch-crown"></span>
+                                <svg viewBox="0 0 100 100" class="w-100 h-100 p-1">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(212,175,55,0.42)" stroke-width="0.9" stroke-dasharray="2 3.2"/>
+                                    <line x1="50" y1="8" x2="50" y2="15" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+                                    <line x1="50" y1="85" x2="50" y2="92" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+                                    <line x1="8" y1="50" x2="15" y2="50" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+                                    <line x1="85" y1="50" x2="92" y2="50" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+                                    <text x="50" y="32" text-anchor="middle" fill="#fde68a" font-size="6.2" font-family="Playfair Display, serif" letter-spacing="1.6">WATCH STORE</text>
+                                    <text id="wsDialSvgMm" x="50" y="72" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="700">40 MM</text>
+                                    <!-- Hour & Minute Hands -->
+                                    <line x1="50" y1="50" x2="36" y2="34" stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round"/>
+                                    <line x1="50" y1="50" x2="68" y2="32" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
+                                    <line class="ws-demo-second-hand" x1="50" y1="58" x2="50" y2="17" stroke="#f59e0b" stroke-width="1" stroke-linecap="round"/>
+                                    <circle cx="50" cy="50" r="2.8" fill="#fbbf24"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 text-center small" style="color: #94a3b8;">
+                            <span id="wsWristScaleCaption">Tỷ lệ hiển thị trực quan mặt <strong class="text-warning">40mm</strong> trên bề rộng cổ tay <strong class="text-white">16.5 cm</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- 3 Steps Measurement Section -->
         <div class="mb-5">
-            <div class="text-center mb-4">
-                <h3 class="fw-bold text-dark">3 Bước đo chu vi cổ tay tại nhà</h3>
+            <div class="text-center mb-4 ws-reveal">
+                <span class="ws-eyebrow">MEASUREMENT GUIDE</span>
+                <h3 class="fw-bold ws-serif-display text-dark mt-1">3 Bước Đo Chu Vi Cổ Tay Tại Nhà</h3>
                 <p class="text-muted">Đơn giản, chính xác chỉ với một dải giấy hoặc thước dây mềm</p>
             </div>
 
             <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
-                        <div class="bg-primary-subtle text-primary rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
-                            <span class="fs-3 fw-bold">1</span>
+                <div class="col-md-4 ws-reveal">
+                    <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-4 text-center">
+                        <div class="bg-primary-subtle text-primary rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; border: 1px solid rgba(212,175,55,0.4);">
+                            <span class="fs-3 fw-bold ws-serif-display">1</span>
                         </div>
                         <h5 class="fw-bold mb-2">Quấn dải đo</h5>
                         <p class="text-muted small mb-0">
@@ -75,22 +253,22 @@
                     </div>
                 </div>
 
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
-                        <div class="bg-primary-subtle text-primary rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
-                            <span class="fs-3 fw-bold">2</span>
+                <div class="col-md-4 ws-reveal" style="transition-delay: 80ms;">
+                    <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-4 text-center">
+                        <div class="bg-primary-subtle text-primary rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; border: 1px solid rgba(212,175,55,0.4);">
+                            <span class="fs-3 fw-bold ws-serif-display">2</span>
                         </div>
-                        <h5 class="fw-bold mb-2">Đánh dấu & Đo chiều dài</h5>
+                        <h5 class="fw-bold mb-2">Đánh dấu &amp; Đo chiều dài</h5>
                         <p class="text-muted small mb-0">
                             Đánh dấu điểm giao nhau rồi trải thẳng dải giấy lên thước kẻ để đọc kết quả chu vi cổ tay (tính bằng cm).
                         </p>
                     </div>
                 </div>
 
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
-                        <div class="bg-primary-subtle text-primary rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
-                            <span class="fs-3 fw-bold">3</span>
+                <div class="col-md-4 ws-reveal" style="transition-delay: 160ms;">
+                    <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-4 text-center">
+                        <div class="bg-primary-subtle text-primary rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; border: 1px solid rgba(212,175,55,0.4);">
+                            <span class="fs-3 fw-bold ws-serif-display">3</span>
                         </div>
                         <h5 class="fw-bold mb-2">Áp dụng công thức vàng</h5>
                         <p class="text-muted small mb-0">
@@ -103,10 +281,10 @@
         </div>
 
         <!-- Size Chart Section -->
-        <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-5" id="size-chart">
-            <div class="card-header bg-dark text-white py-3 px-4 d-flex align-items-center justify-content-between">
-                <h5 class="mb-0 fw-bold"><i class="bi bi-table me-2 text-warning"></i>Bảng tra cứu kích thước mặt đồng hồ (Case Size)</h5>
-                <span class="badge bg-primary px-3 py-1 rounded-pill">Tiêu chuẩn quốc tế</span>
+        <div class="card ws-luxury-panel border-0 overflow-hidden mb-5 ws-reveal" id="size-chart">
+            <div class="card-header ws-obsidian-header py-3.5 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h5 class="mb-0 fw-bold ws-serif-display text-white"><i class="bi bi-table me-2 text-warning"></i>Bảng Tra Cứu Kích Thước Mặt Đồng Hồ (Case Size)</h5>
+                <span class="badge rounded-pill px-3 py-1.5" style="background: rgba(212,175,55,0.2); color: #fde68a; border: 1px solid rgba(212,175,55,0.45);">Bấm vào dòng để thử trên mô hình</span>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -121,7 +299,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
+                            <tr style="cursor: pointer;" onclick="applyChartRow(14.5, 36)">
                                 <td class="py-3 px-4 text-start fw-semibold">
                                     <span class="badge bg-secondary-subtle text-secondary me-2">Nhỏ</span> Cổ tay nhỏ
                                 </td>
@@ -130,7 +308,7 @@
                                 <td>Nữ giới hoặc Nam tay thanh mảnh</td>
                                 <td class="py-3 px-4 text-end text-muted small">Dress Watch mỏng nhẹ, dây da thanh lịch</td>
                             </tr>
-                            <tr class="table-primary bg-opacity-25">
+                            <tr class="table-warning bg-opacity-25" style="cursor: pointer;" onclick="applyChartRow(16.5, 40)">
                                 <td class="py-3 px-4 text-start fw-semibold text-primary">
                                     <span class="badge bg-primary me-2">Vàng</span> Cổ tay trung bình
                                 </td>
@@ -139,7 +317,7 @@
                                 <td class="fw-semibold">Đa số nam giới Việt Nam</td>
                                 <td class="py-3 px-4 text-end text-primary small fw-semibold">Cực kỳ dễ đeo, phù hợp mọi dòng đồng hồ</td>
                             </tr>
-                            <tr>
+                            <tr style="cursor: pointer;" onclick="applyChartRow(18.0, 42)">
                                 <td class="py-3 px-4 text-start fw-semibold">
                                     <span class="badge bg-success-subtle text-success me-2">Khá to</span> Cổ tay lớn
                                 </td>
@@ -148,7 +326,7 @@
                                 <td>Nam giới thể thao, cổ tay nở nang</td>
                                 <td class="py-3 px-4 text-end text-muted small">Chronograph, Diver thể thao, dây kim loại</td>
                             </tr>
-                            <tr>
+                            <tr style="cursor: pointer;" onclick="applyChartRow(20.0, 44)">
                                 <td class="py-3 px-4 text-start fw-semibold">
                                     <span class="badge bg-danger-subtle text-danger me-2">Rất to</span> Cổ tay ngoại cỡ
                                 </td>
@@ -169,8 +347,8 @@
 
         <!-- 3 Essential Factors Checklist -->
         <div class="row g-4 mb-5">
-            <div class="col-lg-4">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+            <div class="col-lg-4 ws-reveal">
+                <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-4">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="badge bg-warning-subtle text-warning p-3 rounded-circle">
                             <i class="bi bi-arrows-expand fs-4"></i>
@@ -183,8 +361,8 @@
                 </div>
             </div>
 
-            <div class="col-lg-4">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+            <div class="col-lg-4 ws-reveal" style="transition-delay: 80ms;">
+                <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-4">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="badge bg-info-subtle text-info p-3 rounded-circle">
                             <i class="bi bi-layers fs-4"></i>
@@ -197,8 +375,8 @@
                 </div>
             </div>
 
-            <div class="col-lg-4">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+            <div class="col-lg-4 ws-reveal" style="transition-delay: 160ms;">
+                <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-4">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="badge bg-success-subtle text-success p-3 rounded-circle">
                             <i class="bi bi-slash-circle fs-4"></i>
@@ -212,22 +390,127 @@
             </div>
         </div>
 
-        <!-- CTA Callout Banner -->
-        <div class="bg-primary text-white rounded-4 p-5 text-center shadow-lg position-relative overflow-hidden">
+        <!-- Obsidian CTA Callout Banner -->
+        <div class="ws-luxury-page-hero p-5 text-center ws-reveal">
             <div class="position-relative z-1">
-                <h3 class="fw-bold mb-3">Bạn đã biết kích thước cổ tay của mình?</h3>
-                <p class="lead mb-4 opacity-75">Khám phá ngay hàng trăm mẫu đồng hồ chính hãng với kích cỡ chuẩn xác tại Watch Store</p>
+                <span class="ws-eyebrow d-inline-block mb-2" style="color: #fbbf24;">FIND YOUR PERFECT TIMEPIECE</span>
+                <h3 class="fw-bold ws-serif-display text-white mb-3">Bạn Đã Biết Kích Thước Cổ Tay Của Mình?</h3>
+                <p class="mb-4" style="color: #cbd5e1;">Khám phá ngay hàng trăm mẫu đồng hồ chính hãng với kích cỡ chuẩn xác tại Watch Store</p>
                 <div class="d-flex flex-wrap justify-content-center gap-3">
-                    <a th:href="@{/products}" class="btn btn-light btn-lg rounded-pill px-4 fw-bold text-primary shadow">
+                    <a th:href="@{/products}" class="btn ws-btn-gold ws-btn-shimmer btn-lg rounded-pill px-4 fw-bold shadow">
                         <i class="bi bi-grid me-2"></i>Xem tất cả sản phẩm
                     </a>
-                    <a th:href="@{/contact}" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-semibold">
+                    <a th:href="@{/contact}" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-semibold" style="border-color: rgba(212,175,55,0.45); color: #fde68a;">
                         <i class="bi bi-chat-dots me-2"></i>Cần tư vấn trực tiếp
                     </a>
                 </div>
             </div>
         </div>
     </main>
+
+    <script>
+        let currentWatchMm = 40;
+        let currentWristCm = 16.5;
+
+        function getRecommendedMmForWrist(wristCm) {
+            if (wristCm < 15.0) return { best: 36, range: '34mm – 38mm' };
+            if (wristCm <= 17.0) return { best: 40, range: '39mm – 41mm' };
+            if (wristCm <= 19.0) return { best: 42, range: '42mm – 43mm' };
+            return { best: 44, range: '44mm+' };
+        }
+
+        function renderWatchDialPreview() {
+            const watchEl = document.getElementById('wsWatchModel');
+            const wristEl = document.getElementById('wsWristBand');
+            const strapEl = document.getElementById('wsStrapBar');
+            const mmLabel = document.getElementById('wsLiveMmLabel');
+            const lugLabel = document.getElementById('wsLiveLugLabel');
+            const svgMm = document.getElementById('wsDialSvgMm');
+            const fitBadge = document.getElementById('wsFitBadge');
+            const recRange = document.getElementById('wsRecommendedRange');
+            const fitDesc = document.getElementById('wsFitDesc');
+            const caption = document.getElementById('wsWristScaleCaption');
+
+            // Tỷ lệ px chính xác theo kích thước mm thực (3.8px mỗi mm) & bề ngang cổ tay theo cm
+            const pxPerMm = 3.8;
+            const dialPx = Math.round(currentWatchMm * pxPerMm);
+            const wristWidthMm = Math.min(72, Math.max(46, currentWristCm * 3.35));
+            const wristPx = Math.round(wristWidthMm * 3.15);
+            const lugMm = Math.round(currentWatchMm + 6.5);
+
+            if (watchEl) {
+                watchEl.style.width = dialPx + 'px';
+                watchEl.style.height = dialPx + 'px';
+            }
+            if (wristEl) wristEl.style.height = wristPx + 'px';
+            if (strapEl) strapEl.style.height = Math.round(dialPx * 0.42) + 'px';
+            if (mmLabel) mmLabel.textContent = currentWatchMm + 'mm';
+            if (lugLabel) lugLabel.textContent = '~' + lugMm + 'mm';
+            if (svgMm) svgMm.textContent = currentWatchMm + ' MM';
+            if (caption) {
+                caption.innerHTML = `Tỷ lệ hiển thị trực quan mặt <strong class="text-warning">${currentWatchMm}mm</strong> trên bề rộng cổ tay <strong class="text-white">${currentWristCm.toFixed(1)} cm</strong>`;
+            }
+
+            const rec = getRecommendedMmForWrist(currentWristCm);
+            if (recRange) recRange.textContent = 'Đề xuất: ' + rec.range;
+
+            const diff = currentWatchMm - rec.best;
+            if (Math.abs(diff) <= 1) {
+                if (fitBadge) fitBadge.innerHTML = '<i class="bi bi-stars me-1"></i>TỶ LỆ VÀNG HOÀN HẢO';
+                if (fitDesc) fitDesc.textContent = `Mặt ${currentWatchMm}mm ôm khít cân đối trên cổ tay ${currentWristCm.toFixed(1)}cm, phù hợp từ Dress Watch công sở đến phong cách hằng ngày.`;
+            } else if (diff < -1) {
+                if (fitBadge) fitBadge.innerHTML = '<i class="bi bi-gem me-1"></i>PHONG CÁCH CỔ ĐIỂN THANH LỊCH';
+                if (fitDesc) fitDesc.textContent = `Mặt ${currentWatchMm}mm tạo cảm giác gọn gàng, cổ điển (Vintage Dress) và cực kỳ nhẹ nhàng trên cổ tay ${currentWristCm.toFixed(1)}cm.`;
+            } else if (diff <= 3) {
+                if (fitBadge) fitBadge.innerHTML = '<i class="bi bi-lightning-charge-fill me-1"></i>PHONG CÁCH THỂ THAO NỔI BẬT';
+                if (fitDesc) fitDesc.textContent = `Mặt ${currentWatchMm}mm mang lại diện mạo khỏe khoắn, nam tính (Chronograph/Diver) rất ấn tượng trên cổ tay ${currentWristCm.toFixed(1)}cm.`;
+            } else {
+                if (fitBadge) fitBadge.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i>KÍCH THƯỚC KHÁ LỚN SO VỚI CỔ TAY';
+                if (fitDesc) fitDesc.textContent = `Mặt ${currentWatchMm}mm có thể hơi rộng so với cổ tay ${currentWristCm.toFixed(1)}cm. Bạn nên cân nhắc cỡ ${rec.best}mm để đeo ôm tay hơn.`;
+            }
+
+            document.querySelectorAll('#wsCaseSizeButtons .ws-size-pill-btn').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.getAttribute('data-mm')) === currentWatchMm);
+            });
+        }
+
+        function selectWatchSizeMm(mm) {
+            currentWatchMm = mm;
+            renderWatchDialPreview();
+        }
+
+        function setWristPreset(cm, forceMm = null) {
+            currentWristCm = Math.min(22, Math.max(13, parseFloat(cm) || 16.5));
+            const rangeEl = document.getElementById('wsWristRange');
+            const numEl = document.getElementById('wsWristNumber');
+            if (rangeEl) rangeEl.value = Math.min(21.5, currentWristCm);
+            if (numEl) numEl.value = currentWristCm.toFixed(1);
+            currentWatchMm = forceMm || getRecommendedMmForWrist(currentWristCm).best;
+            renderWatchDialPreview();
+        }
+
+        function applyChartRow(cm, mm) {
+            setWristPreset(cm, mm);
+            const sim = document.getElementById('ws-dial-simulator');
+            if (sim) sim.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const rangeEl = document.getElementById('wsWristRange');
+            const numEl = document.getElementById('wsWristNumber');
+            if (rangeEl) {
+                rangeEl.addEventListener('input', function() {
+                    setWristPreset(parseFloat(this.value));
+                });
+            }
+            if (numEl) {
+                numEl.addEventListener('change', function() {
+                    setWristPreset(parseFloat(this.value));
+                });
+            }
+            renderWatchDialPreview();
+        });
+    </script>
 
     <footer th:replace="~{fragments/web-layout :: footer}"></footer>
 </body>

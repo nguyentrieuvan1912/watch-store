@@ -4,176 +4,331 @@
 <body>
     <header th:replace="~{fragments/web-layout :: navbar}"></header>
 
-    <main class="container my-5">
+    <style>
+        .ws-compare-pedestal {
+            position: relative;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(15, 23, 42, 0.09);
+            border-radius: 20px;
+            padding: 1.5rem !important;
+            overflow: hidden;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+        }
+        .ws-compare-pedestal:hover {
+            border-color: rgba(180, 83, 9, 0.38);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1), 0 4px 14px rgba(180, 83, 9, 0.08);
+            transform: translateY(-2px);
+        }
+        .ws-compare-img-stage {
+            height: 200px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+        .ws-compare-img-stage img {
+            max-height: 170px;
+            max-width: 100%;
+            object-fit: contain;
+            transition: transform 0.35s ease;
+        }
+        .ws-compare-pedestal:hover .ws-compare-img-stage img {
+            transform: scale(1.05);
+        }
+        .ws-compare-title {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1.02rem;
+            line-height: 1.38;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 2.76em;
+            margin-bottom: 0.45rem;
+        }
+        .ws-compare-title:hover {
+            color: #b45309;
+        }
+        .ws-compare-actions-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+        .ws-compare-actions-row .ws-compare-add-btn {
+            flex: 1 1 auto;
+            min-width: 0;
+            white-space: nowrap;
+            padding: 0.46rem 0.85rem;
+            font-size: 0.84rem;
+        }
+        .ws-compare-actions-row .ws-compare-detail-btn {
+            flex-shrink: 0;
+            white-space: nowrap;
+            padding: 0.46rem 0.9rem;
+            font-size: 0.84rem;
+            border-color: rgba(15, 23, 42, 0.18);
+            color: #334155;
+            font-weight: 600;
+        }
+        .ws-compare-actions-row .ws-compare-detail-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        .ws-spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+        }
+        @media (min-width: 768px) {
+            .ws-spec-table {
+                table-layout: fixed;
+            }
+        }
+        .ws-spec-table th,
+        .ws-spec-table td {
+            padding: 1rem 1.25rem !important;
+            border-color: rgba(15, 23, 42, 0.08) !important;
+            vertical-align: middle;
+        }
+        .ws-spec-table thead th {
+            background: #f8fafc;
+            color: #0f172a;
+            font-weight: 700;
+            border-bottom: 2px solid rgba(180, 83, 9, 0.22) !important;
+        }
+        .ws-spec-table tbody th.ws-spec-label {
+            width: 220px;
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+        .ws-spec-table tbody td {
+            color: #1e293b;
+            font-size: 0.92rem;
+            background: #ffffff;
+        }
+        .ws-spec-table tbody tr:hover td {
+            background: rgba(255, 251, 235, 0.45);
+        }
+        .ws-compare-winner {
+            background: linear-gradient(180deg, rgba(254, 243, 199, 0.5) 0%, rgba(255, 251, 235, 0.35) 100%) !important;
+            color: #92400e !important;
+            font-weight: 700 !important;
+            position: relative;
+        }
+        .ws-winner-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.35px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            color: #fef3c7;
+            margin-top: 6px;
+            box-shadow: 0 3px 10px rgba(180, 83, 9, 0.22);
+        }
+    </style>
+
+    <main class="container my-4 my-md-5">
         <div th:replace="~{fragments/web-layout :: alerts}"></div>
 
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="mb-4">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
-                <li class="breadcrumb-item"><a th:href="@{/products}">Sản phẩm</a></li>
-                <li class="breadcrumb-item active" aria-current="page">So sánh sản phẩm</li>
-            </ol>
-        </nav>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-            <div>
-                <h2 class="fw-bold mb-1"><i class="bi bi-arrow-left-right text-primary me-2"></i>So sánh thông số kỹ thuật</h2>
-                <p class="text-muted mb-0" th:if="${!#lists.isEmpty(products)}" 
-                   th:text="'Đang so sánh ' + ${#lists.size(products)} + '/3 sản phẩm được chọn.'">
-                   Đang so sánh 0/3 sản phẩm
-                </p>
-            </div>
-            <div class="d-flex gap-2" th:if="${!#lists.isEmpty(products)}">
-                <a th:if="${#lists.size(products) < 3}" th:href="@{/products}" class="btn btn-outline-primary">
-                    <i class="bi bi-plus-circle me-1"></i> Chọn thêm sản phẩm
-                </a>
-                <a th:href="@{/compare/clear}" class="btn btn-outline-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa toàn bộ danh sách so sánh?');">
-                    <i class="bi bi-trash me-1"></i> Xóa tất cả
-                </a>
+        <!-- Obsidian Hero Header -->
+        <div class="ws-luxury-page-hero p-4 p-md-5 mb-4 ws-reveal">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="ws-eyebrow d-inline-block mb-1" style="color: #fbbf24;">
+                        <i class="bi bi-arrow-left-right me-1"></i>SIDE-BY-SIDE HOROLOGY COMPARISON
+                    </span>
+                    <h1 class="h2 fw-bold ws-serif-display text-white mb-1">So Sánh Thông Số Kỹ Thuật</h1>
+                    <p class="small mb-0" style="color: #cbd5e1;" th:if="${!#lists.isEmpty(products)}"
+                       th:text="'Đang trưng bày &amp; đối chiếu ' + ${#lists.size(products)} + '/3 tuyệt tác đồng hồ — tự động đánh dấu thông số vượt trội bằng ánh vàng Champagne.'">
+                       Đang so sánh 0/3 sản phẩm
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2" th:if="${!#lists.isEmpty(products)}">
+                    <a th:if="${#lists.size(products) < 3}" th:href="@{/products}" class="btn ws-btn-gold btn-sm rounded-pill px-4 py-2 fw-bold">
+                        <i class="bi bi-plus-circle me-1"></i> Chọn thêm sản phẩm
+                    </a>
+                    <a th:href="@{/compare/clear}" class="btn btn-outline-light btn-sm rounded-pill px-4 py-2" style="border-color: rgba(244,63,94,0.55); color: #fda4af;" onclick="return confirm('Bạn có chắc chắn muốn xóa toàn bộ danh sách so sánh?');">
+                        <i class="bi bi-trash me-1"></i> Xóa tất cả
+                    </a>
+                </div>
             </div>
         </div>
 
         <!-- Empty State -->
-        <div th:if="${#lists.isEmpty(products)}" class="card border-0 shadow-sm rounded-4 text-center py-5">
-            <div class="card-body py-5">
-                <i class="bi bi-arrow-left-right text-muted display-3 mb-3"></i>
-                <h4 class="fw-bold text-secondary mb-2">Chưa có sản phẩm nào trong danh sách so sánh</h4>
+        <div th:if="${#lists.isEmpty(products)}" class="ws-luxury-panel text-center py-5 px-4 ws-reveal">
+            <div class="py-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width: 82px; height: 82px; background: radial-gradient(circle, rgba(212,175,55,0.22), rgba(15,23,42,0.06)); border: 1px solid rgba(212,175,55,0.4);">
+                    <i class="bi bi-arrow-left-right fs-1" style="color: #d97706;"></i>
+                </div>
+                <h3 class="fw-bold ws-serif-display text-dark mb-2">Chưa có sản phẩm nào trong danh sách so sánh</h3>
                 <p class="text-muted mb-4">Bạn có thể chọn tối đa 3 sản phẩm để so sánh đối chiếu chi tiết thông số kỹ thuật.</p>
-                <a th:href="@{/products}" class="btn ws-btn-gold btn-lg px-4 rounded-pill shadow-sm">
+                <a th:href="@{/products}" class="btn ws-btn-gold ws-btn-shimmer btn-lg px-5 rounded-pill shadow-sm fw-bold">
                     <i class="bi bi-grid me-2"></i>Khám phá danh sách sản phẩm <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
         </div>
 
-        <!-- Comparison Table -->
-        <div th:unless="${#lists.isEmpty(products)}" class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <!-- Watch Comparison Pedestals Row (padding rộng rãi 1.5rem, cụm nút cân đối bên trong khung) -->
+        <div th:unless="${#lists.isEmpty(products)}" class="row g-4 mb-4">
+            <div th:each="product, iterStat : ${products}"
+                 class="col-md-4 ws-reveal"
+                 th:classappend="${#lists.size(products) == 2 ? 'col-md-6' : (#lists.size(products) == 1 ? 'col-md-6 mx-auto' : 'col-md-4')}"
+                 th:style="'transition-delay:' + (${iterStat.index} * 90) + 'ms'">
+                <div class="ws-compare-pedestal h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge rounded-pill px-3 py-1 fw-bold" style="background: #fffbeb; color: #92400e; border: 1px solid rgba(180, 83, 9, 0.35); font-size: 0.72rem; letter-spacing: 0.4px;"
+                              th:text="${product.brand != null ? product.brand.name : 'LUXURY WATCH'}">THƯƠNG HIỆU</span>
+                        <a th:href="@{/compare/remove/{id}(id=${product.id})}"
+                           class="btn btn-sm btn-outline-secondary rounded-circle d-inline-flex align-items-center justify-content-center"
+                           style="width: 32px; height: 32px; border-color: rgba(15, 23, 42, 0.16); color: #475569;"
+                           title="Xóa khỏi so sánh">
+                            <i class="bi bi-x-lg" style="font-size: 0.75rem;"></i>
+                        </a>
+                    </div>
+
+                    <a th:href="@{/products/{id}(id=${product.id})}" class="ws-compare-img-stage ws-product-img-box text-decoration-none mb-3">
+                        <img th:if="${product.image != null}" th:src="${product.image}" th:alt="${product.name}">
+                        <i th:unless="${product.image != null}" class="bi bi-watch fs-1 text-secondary"></i>
+                    </a>
+
+                    <a th:href="@{/products/{id}(id=${product.id})}" class="text-decoration-none">
+                        <h5 class="ws-compare-title" th:text="${product.name}" th:title="${product.name}">Tên sản phẩm</h5>
+                    </a>
+                    <div class="fs-5 fw-extrabold mb-3" style="color: #b45309;"
+                         th:text="${product.price != null ? #numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</div>
+
+                    <div class="mt-auto d-flex flex-column gap-2 pt-2" th:if="${product.stock > 0}">
+                        <form th:action="@{/cart/buy-now}" method="post" class="m-0">
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn ws-btn-gold ws-btn-shimmer rounded-pill w-100 py-2 fw-bold">
+                                <i class="bi bi-lightning-fill me-1"></i> Mua ngay
+                            </button>
+                        </form>
+                        <div class="ws-compare-actions-row">
+                            <button type="button"
+                                    class="btn ws-btn-outline-gold rounded-pill ws-compare-add-btn"
+                                    th:onclick="'addToCartAjax(' + ${product.id} + ', 1, event, this);'">
+                                <i class="bi bi-bag-plus-fill me-1"></i> Thêm giỏ
+                            </button>
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline-secondary rounded-pill ws-compare-detail-btn" title="Xem chi tiết">
+                                <i class="bi bi-eye me-1"></i>Chi tiết
+                            </a>
+                        </div>
+                    </div>
+                    <div class="mt-auto pt-2" th:unless="${product.stock > 0}">
+                        <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline-secondary rounded-pill w-100 py-2 fw-semibold">
+                            <i class="bi bi-eye me-1"></i> Xem chi tiết (Tạm hết hàng)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Spec Matrix Table -->
+        <div th:unless="${#lists.isEmpty(products)}" class="card ws-luxury-panel border-0 overflow-hidden ws-reveal" style="transition-delay: 140ms;">
+            <div class="card-header ws-obsidian-header py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="mb-0 fw-bold ws-serif-display text-white"><i class="bi bi-sliders me-2 text-warning"></i>Bảng Đối Chiếu Chi Tiết Thông Số</h5>
+                <span class="small" style="color: #e5c158;"><i class="bi bi-stars me-1"></i>Thông số vượt trội nổi bật ánh vàng Champagne</span>
+            </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover align-middle mb-0 text-center">
-                        <thead class="table-dark">
+                    <table class="table table-bordered align-middle mb-0 text-center ws-spec-table" id="wsCompareSpecTable">
+                        <thead>
                             <tr>
-                                <th style="width: 220px;" class="text-start ps-3 align-middle">Thông số kỹ thuật</th>
-                                <th th:each="product : ${products}" style="min-width: 250px;" class="position-relative p-3">
-                                    <div class="d-flex justify-content-end mb-2">
-                                        <a th:href="@{/compare/remove/{id}(id=${product.id})}" 
-                                           class="btn btn-sm btn-outline-light rounded-circle" 
-                                           title="Xóa khỏi so sánh">
-                                            <i class="bi bi-x-lg"></i>
-                                        </a>
-                                    </div>
-                                    <a th:href="@{/products/{id}(id=${product.id})}" class="text-white text-decoration-none">
-                                        <img th:if="${product.image != null}" th:src="${product.image}" 
-                                             class="rounded bg-white p-2 mb-2 shadow-sm" alt="Ảnh sản phẩm" 
-                                             style="height: 180px; width: 100%; object-fit: contain;">
-                                        <div th:unless="${product.image != null}" class="bg-secondary text-white rounded d-flex align-items-center justify-content-center mb-2" style="height: 180px;">
-                                            <span>Không có ảnh</span>
-                                        </div>
-                                        <h6 class="fw-bold text-truncate mb-1" th:text="${product.name}" th:title="${product.name}">Tên sản phẩm</h6>
-                                    </a>
-                                </th>
+                                <th style="width: 220px;" class="text-start">Thông số kỹ thuật</th>
+                                <th th:each="product : ${products}" style="min-width: 200px;" th:text="${product.name}">Tên sản phẩm</th>
                             </tr>
                         </thead>
                         <tbody>
                             <!-- Giá bán -->
-                            <tr>
-                                <th class="text-start ps-3 table-light">Giá bán</th>
-                                <td th:each="product : ${products}" class="fw-bold text-danger fs-5">
+                            <tr data-spec-row="price">
+                                <th class="ws-spec-label">Giá bán</th>
+                                <td th:each="product : ${products}" class="fw-bold fs-5" style="color: #be123c;" th:attr="data-price=${product.price != null ? product.price : 0}">
                                     <span th:text="${product.price != null ? #numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</span>
                                 </td>
                             </tr>
                             <!-- Thương hiệu -->
                             <tr>
-                                <th class="text-start ps-3 table-light">Thương hiệu</th>
-                                <td th:each="product : ${products}" class="fw-semibold text-primary" 
+                                <th class="ws-spec-label">Thương hiệu</th>
+                                <td th:each="product : ${products}" class="fw-bold" style="color: #b45309;"
                                     th:text="${product.brand != null ? product.brand.name : '-'}">
                                 </td>
                             </tr>
                             <!-- Danh mục -->
                             <tr>
-                                <th class="text-start ps-3 table-light">Danh mục</th>
-                                <td th:each="product : ${products}" 
+                                <th class="ws-spec-label">Danh mục</th>
+                                <td th:each="product : ${products}"
                                     th:text="${product.category != null ? product.category.name : '-'}">
                                 </td>
                             </tr>
                             <!-- Mã Model -->
                             <tr>
-                                <th class="text-start ps-3 table-light">Mã Model</th>
-                                <td th:each="product : ${products}" class="fw-mono" th:text="${product.model}"></td>
+                                <th class="ws-spec-label">Mã Model</th>
+                                <td th:each="product : ${products}" class="font-monospace small" th:text="${product.model != null ? product.model : 'WS-' + product.id}"></td>
                             </tr>
                             <!-- Giới tính -->
                             <tr>
-                                <th class="text-start ps-3 table-light">Giới tính</th>
+                                <th class="ws-spec-label">Giới tính</th>
                                 <td th:each="product : ${products}" th:text="${product.gender != null ? product.gender : '-'}"></td>
                             </tr>
                             <!-- Loại máy -->
-                            <tr>
-                                <th class="text-start ps-3 table-light">Loại máy (Movement)</th>
-                                <td th:each="product : ${products}" class="fw-semibold" th:text="${product.movement != null ? product.movement : '-'}"></td>
+                            <tr data-spec-row="movement">
+                                <th class="ws-spec-label">Loại máy (Movement)</th>
+                                <td th:each="product : ${products}" class="fw-semibold" th:attr="data-movement=${product.movement != null ? product.movement : ''}">
+                                    <span th:text="${product.movement != null ? product.movement : '-'}">-</span>
+                                </td>
                             </tr>
                             <!-- Chất liệu vỏ -->
-                            <tr>
-                                <th class="text-start ps-3 table-light">Chất liệu vỏ</th>
+                            <tr data-spec-row="case">
+                                <th class="ws-spec-label">Chất liệu vỏ</th>
                                 <td th:each="product : ${products}" th:text="${product.caseMaterial != null ? product.caseMaterial : '-'}"></td>
                             </tr>
                             <!-- Chất liệu dây -->
                             <tr>
-                                <th class="text-start ps-3 table-light">Chất liệu dây</th>
+                                <th class="ws-spec-label">Chất liệu dây</th>
                                 <td th:each="product : ${products}" th:text="${product.strapMaterial != null ? product.strapMaterial : '-'}"></td>
                             </tr>
                             <!-- Độ chống nước -->
-                            <tr>
-                                <th class="text-start ps-3 table-light">Độ chống nước</th>
-                                <td th:each="product : ${products}">
-                                    <span class="badge bg-info-subtle text-info-emphasis border border-info px-2 py-1" 
+                            <tr data-spec-row="water">
+                                <th class="ws-spec-label">Độ chống nước</th>
+                                <td th:each="product : ${products}" th:attr="data-water=${product.waterResistance != null ? product.waterResistance : ''}">
+                                    <span class="badge bg-info-subtle text-info-emphasis border border-info px-3 py-1 rounded-pill"
                                           th:text="${product.waterResistance != null ? product.waterResistance : '-'}">-</span>
                                 </td>
                             </tr>
                             <!-- Bảo hành -->
                             <tr>
-                                <th class="text-start ps-3 table-light">Chế độ bảo hành</th>
+                                <th class="ws-spec-label">Chế độ bảo hành</th>
                                 <td th:each="product : ${products}" th:text="${product.warranty != null ? product.warranty : '12 tháng chính hãng'}"></td>
                             </tr>
                             <!-- Tình trạng hàng -->
                             <tr>
-                                <th class="text-start ps-3 table-light">Tình trạng tồn kho</th>
+                                <th class="ws-spec-label">Tình trạng tồn kho</th>
                                 <td th:each="product : ${products}">
-                                    <span th:if="${product.stock > 0}" class="badge bg-success-subtle text-success border border-success px-2 py-1">
+                                    <span th:if="${product.stock > 0}" class="badge bg-success-subtle text-success border border-success px-3 py-1 rounded-pill">
                                         <i class="bi bi-check-circle-fill me-1"></i> Còn hàng (<span th:text="${product.stock}"></span>)
                                     </span>
-                                    <span th:unless="${product.stock > 0}" class="badge bg-danger-subtle text-danger border border-danger px-2 py-1">
+                                    <span th:unless="${product.stock > 0}" class="badge bg-danger-subtle text-danger border border-danger px-3 py-1 rounded-pill">
                                         <i class="bi bi-x-circle-fill me-1"></i> Hết hàng
                                     </span>
-                                </td>
-                            </tr>
-                            <!-- Thao tác mua hàng -->
-                            <tr>
-                                <th class="text-start ps-3 table-light">Thao tác</th>
-                                <td th:each="product : ${products}" class="p-3">
-                                    <div class="d-flex flex-column gap-2" th:if="${product.stock > 0}">
-                                        <form th:action="@{/cart/buy-now}" method="post">
-                                            <input type="hidden" name="productId" th:value="${product.id}">
-                                            <input type="hidden" name="quantity" value="1">
-                                            <button type="submit" class="btn ws-btn-gold btn-sm rounded-pill w-100 fw-bold">
-                                                <i class="bi bi-lightning-fill me-1"></i> Mua ngay
-                                            </button>
-                                        </form>
-                                        <form th:action="@{/cart/add}" method="post">
-                                            <input type="hidden" name="productId" th:value="${product.id}">
-                                            <input type="hidden" name="quantity" value="1">
-                                            <button type="submit" class="btn ws-btn-cart btn-sm rounded-pill w-100 fw-semibold">
-                                                <i class="bi bi-cart-plus me-1"></i> Thêm giỏ hàng
-                                            </button>
-                                        </form>
-                                        <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline-secondary btn-sm rounded-pill w-100">
-                                            <i class="bi bi-eye me-1"></i> Xem chi tiết
-                                        </a>
-                                    </div>
-                                    <div th:unless="${product.stock > 0}">
-                                        <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline-secondary btn-sm rounded-pill w-100">
-                                            <i class="bi bi-eye me-1"></i> Xem chi tiết
-                                        </a>
-                                    </div>
                                 </td>
                             </tr>
                         </tbody>
@@ -182,6 +337,71 @@
             </div>
         </div>
     </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const table = document.getElementById('wsCompareSpecTable');
+            if (!table) return;
+
+            const addWinnerChip = (cell, label) => {
+                cell.classList.add('ws-compare-winner');
+                const div = document.createElement('div');
+                div.innerHTML = `<span class="ws-winner-chip"><i class="bi bi-stars"></i>${label}</span>`;
+                cell.appendChild(div);
+            };
+
+            // 1. Highlight giá tối ưu nhất (nếu có >= 2 mức giá khác nhau)
+            const priceCells = Array.from(table.querySelectorAll('tr[data-spec-row="price"] td'));
+            if (priceCells.length >= 2) {
+                const prices = priceCells.map(td => parseFloat(td.getAttribute('data-price')) || Infinity);
+                const minPrice = Math.min(...prices);
+                const maxPrice = Math.max(...prices.filter(p => isFinite(p)));
+                if (isFinite(minPrice) && minPrice < maxPrice) {
+                    priceCells.forEach((td, i) => {
+                        if (prices[i] === minPrice) addWinnerChip(td, 'Giá tốt nhất');
+                    });
+                }
+            }
+
+            // 2. Highlight bộ máy cơ cao cấp (Automatic / Mechanical / Eco-Drive)
+            const movCells = Array.from(table.querySelectorAll('tr[data-spec-row="movement"] td'));
+            if (movCells.length >= 2) {
+                const scores = movCells.map(td => {
+                    const txt = (td.getAttribute('data-movement') || '').toLowerCase();
+                    if (txt.includes('automatic') || txt.includes('cơ') || txt.includes('mechanical')) return 3;
+                    if (txt.includes('eco-drive') || txt.includes('solar')) return 2;
+                    return 1;
+                });
+                const maxScore = Math.max(...scores);
+                const minScore = Math.min(...scores);
+                if (maxScore > minScore && maxScore >= 2) {
+                    movCells.forEach((td, i) => {
+                        if (scores[i] === maxScore) addWinnerChip(td, maxScore === 3 ? 'Máy cơ cao cấp' : 'Năng lượng ánh sáng');
+                    });
+                }
+            }
+
+            // 3. Highlight chống nước vượt trội (quy đổi ATM / BAR -> mét)
+            const waterCells = Array.from(table.querySelectorAll('tr[data-spec-row="water"] td'));
+            if (waterCells.length >= 2) {
+                const meters = waterCells.map(td => {
+                    const txt = (td.getAttribute('data-water') || '').toUpperCase();
+                    const match = txt.match(/(\d+(?:\.\d+)?)/);
+                    if (!match) return 0;
+                    const val = parseFloat(match[1]);
+                    if (txt.includes('ATM') || txt.includes('BAR')) return val * 10;
+                    return val;
+                });
+                const maxM = Math.max(...meters);
+                const minM = Math.min(...meters);
+                if (maxM > minM && maxM > 0) {
+                    waterCells.forEach((td, i) => {
+                        if (meters[i] === maxM) addWinnerChip(td, 'Chống nước vượt trội');
+                    });
+                }
+            }
+        });
+    </script>
 
     <footer th:replace="~{fragments/web-layout :: footer}"></footer>
 </body>

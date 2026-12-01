@@ -4,40 +4,50 @@
 <body>
     <header th:replace="~{fragments/web-layout :: navbar}"></header>
 
-    <main class="container my-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-            <div>
-                <h2 class="fw-bold mb-0">Chi tiết đơn hàng #<span th:text="${order != null ? order.id : ''}"></span></h2>
-                <small class="text-muted" th:if="${order != null}">Đặt lúc: <span th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm')}"></span></small>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <a th:if="${order != null and order.status.name() == 'PENDING' and order.payment != null and order.payment.method != null and order.payment.method.name() == 'ONLINE' and order.payment.status != null and order.payment.status.name() == 'PENDING'}"
-                   th:href="@{/checkout/payment-qr/{id}(id=${order.id})}"
-                   class="btn btn-success fw-semibold">
-                    <i class="bi bi-qr-code-scan me-1"></i> Thanh toán VietQR
-                </a>
-                <form th:if="${order != null and order.status.name() == 'PENDING'}"
-                      th:action="@{/orders/cancel/{id}(id=${order.id})}" method="post" class="d-inline"
-                      onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này? Số lượng sản phẩm sẽ được hoàn lại vào kho.');">
-                    <button type="submit" class="btn btn-outline-danger">
-                        <i class="bi bi-x-circle me-1"></i> Hủy đơn hàng
-                    </button>
-                </form>
-                <a th:href="@{/orders}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Quay lại đơn hàng</a>
+    <main class="container my-4 my-md-5">
+        <!-- Obsidian Hero Header -->
+        <div class="ws-luxury-page-hero p-4 p-md-5 mb-4 ws-reveal">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="ws-eyebrow d-inline-block mb-1" style="color: #fbbf24;">
+                        <i class="bi bi-receipt-cutoff me-1"></i>ORDER DOSSIER
+                    </span>
+                    <h1 class="h2 fw-bold ws-serif-display text-white mb-1">Chi Tiết Đơn Hàng #<span th:text="${order != null ? order.id : ''}"></span></h1>
+                    <small style="color: #cbd5e1;" th:if="${order != null}">
+                        <i class="bi bi-clock me-1 text-warning"></i>Đặt lúc: <span th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm')}"></span>
+                    </small>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:if="${order != null and order.status.name() == 'PENDING' and order.payment != null and order.payment.method != null and order.payment.method.name() == 'ONLINE' and order.payment.status != null and order.payment.status.name() == 'PENDING'}"
+                       th:href="@{/checkout/payment-qr/{id}(id=${order.id})}"
+                       class="btn ws-btn-gold ws-btn-shimmer rounded-pill px-4 fw-bold">
+                        <i class="bi bi-qr-code-scan me-1"></i> Thanh toán VietQR
+                    </a>
+                    <form th:if="${order != null and order.status.name() == 'PENDING'}"
+                          th:action="@{/orders/cancel/{id}(id=${order.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này? Số lượng sản phẩm sẽ được hoàn lại vào kho.');">
+                        <button type="submit" class="btn btn-outline-light rounded-pill px-3" style="border-color: rgba(244,63,94,0.55); color: #fda4af;">
+                            <i class="bi bi-x-circle me-1"></i> Hủy đơn hàng
+                        </button>
+                    </form>
+                    <a th:href="@{/orders}" class="btn btn-outline-light rounded-pill px-3.5" style="border-color: rgba(212,175,55,0.45); color: #fde68a;">
+                        <i class="bi bi-arrow-left me-1"></i> Quay lại đơn hàng
+                    </a>
+                </div>
             </div>
         </div>
         <div th:replace="~{fragments/web-layout :: alerts}"></div>
 
-        <div th:if="${order == null}" class="alert alert-danger">
+        <div th:if="${order == null}" class="alert alert-danger rounded-4">
             Không tìm thấy thông tin đơn hàng hoặc bạn không có quyền xem đơn hàng này.
         </div>
         
         <div th:if="${order != null}">
             <!-- Stepper Timeline Card (Visual Progress Stepper) -->
-            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="card ws-luxury-panel border-0 p-4 mb-4 ws-reveal">
                 <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4 gap-2">
                     <div>
-                        <h4 class="fw-bold mb-1 text-dark">
+                        <h4 class="fw-bold ws-serif-display mb-1 text-dark">
                             Tiến độ đơn hàng #<span th:text="${order.id}">1</span>
                             <span class="badge ms-2 fs-6 rounded-pill"
                                   th:classappend="${order.status.name() == 'PENDING' ? 'bg-warning text-dark' : (order.status.name() == 'COMPLETED' ? 'bg-success' : (order.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-primary'))}"
@@ -99,33 +109,33 @@
             </div>
 
             <div class="row g-4 mb-4">
-                <div class="col-md-6">
-                    <div class="card shadow-sm border-0 h-100">
-                        <div class="card-header bg-dark text-white py-3">
-                            <h5 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Thông tin đơn hàng</h5>
+                <div class="col-md-6 ws-reveal" style="transition-delay: 80ms;">
+                    <div class="card ws-luxury-panel border-0 overflow-hidden h-100">
+                        <div class="card-header ws-obsidian-header py-3 px-4">
+                            <h5 class="mb-0 fw-bold ws-serif-display text-white"><i class="bi bi-info-circle me-2 text-warning"></i>Thông Tin Đơn Hàng</h5>
                         </div>
                         <div class="card-body p-4">
                             <p class="mb-2"><strong>Mã đơn hàng:</strong> #<span th:text="${order.id}"></span></p>
                             <p class="mb-2"><strong>Thời gian:</strong> <span th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm')}"></span></p>
                             <p class="mb-2"><strong>Trạng thái:</strong> 
-                                <span class="badge fs-6" 
+                                <span class="badge fs-6 rounded-pill" 
                                     th:classappend="${order.status.name() == 'PENDING' ? 'bg-warning text-dark' : (order.status.name() == 'CONFIRMED' ? 'bg-info text-dark' : (order.status.name() == 'COMPLETED' ? 'bg-success' : (order.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-primary')))}"
                                     th:text="${order.status.name() == 'PENDING' ? 'Chờ xác nhận' : (order.status.name() == 'CONFIRMED' ? 'Đã xác nhận' : (order.status.name() == 'PROCESSING' ? 'Đang đóng gói' : (order.status.name() == 'SHIPPED' ? 'Đang giao hàng' : (order.status.name() == 'COMPLETED' ? 'Hoàn thành' : (order.status.name() == 'CANCELLED' ? 'Đã hủy' : order.status)))))}">
                                     Trạng thái
                                 </span>
                             </p>
                             <p class="mb-2"><strong>Phương thức thanh toán:</strong>
-                                <span class="badge bg-secondary"
+                                <span class="badge bg-dark text-warning rounded-pill"
                                       th:text="${order.payment != null and order.payment.method != null ? (order.payment.method.name() == 'ONLINE' ? 'Chuyển khoản Online / VietQR' : 'Thanh toán khi nhận hàng (COD)') : 'Thanh toán khi nhận hàng (COD)'}">COD</span>
                             </p>
                             <p class="mb-2"><strong>Trạng thái thanh toán:</strong> 
-                                <span class="badge"
+                                <span class="badge rounded-pill"
                                       th:if="${order.payment != null and order.payment.status != null}"
                                       th:classappend="${order.payment.status.name() == 'PAID' ? 'bg-success' : (order.payment.status.name() == 'FAILED' ? 'bg-danger' : (order.payment.status.name() == 'REFUNDED' ? 'bg-info text-dark' : 'bg-warning text-dark'))}"
                                       th:text="${order.payment.status.name() == 'PAID' ? 'Đã thanh toán' : (order.payment.status.name() == 'FAILED' ? 'Thanh toán thất bại' : (order.payment.status.name() == 'REFUNDED' ? 'Đã hoàn tiền' : 'Chờ thanh toán'))}">
                                       Chờ thanh toán
                                 </span>
-                                <span class="badge bg-warning text-dark" th:unless="${order.payment != null and order.payment.status != null}">Chờ thanh toán</span>
+                                <span class="badge bg-warning text-dark rounded-pill" th:unless="${order.payment != null and order.payment.status != null}">Chờ thanh toán</span>
                             </p>
                             <p class="mb-2" th:if="${order.voucherCode != null and !#strings.isEmpty(order.voucherCode)}">
                                 <strong>Mã giảm giá:</strong>
@@ -134,7 +144,7 @@
                                       class="text-success fw-bold ms-2"
                                       th:text="'-' + ${#numbers.formatDecimal(order.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">-0 đ</span>
                             </p>
-                            <hr>
+                            <hr class="ws-gold-divider my-3">
                             <p class="mb-0 fs-5"><strong>Tổng tiền thanh toán:</strong> 
                                 <span class="text-danger fw-bold fs-4 ms-2" th:text="${order.totalAmount != null ? #numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</span>
                             </p>
@@ -142,10 +152,10 @@
                     </div>
                 </div>
                 
-                <div class="col-md-6">
-                    <div class="card shadow-sm border-0 h-100">
-                        <div class="card-header bg-dark text-white py-3">
-                            <h5 class="mb-0 fw-bold"><i class="bi bi-geo-alt me-2"></i>Thông tin người nhận</h5>
+                <div class="col-md-6 ws-reveal" style="transition-delay: 140ms;">
+                    <div class="card ws-luxury-panel border-0 overflow-hidden h-100">
+                        <div class="card-header ws-obsidian-header py-3 px-4">
+                            <h5 class="mb-0 fw-bold ws-serif-display text-white"><i class="bi bi-geo-alt me-2 text-warning"></i>Thông Tin Người Nhận</h5>
                         </div>
                         <div class="card-body p-4">
                             <p class="mb-2"><strong>Người nhận:</strong> <span class="fw-semibold" th:text="${order.receiverName}"></span></p>
@@ -157,21 +167,21 @@
                 </div>
             </div>
             
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-light py-3 border-bottom">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-list-check me-2"></i>Danh sách sản phẩm</h5>
+            <div class="card ws-luxury-panel border-0 overflow-hidden ws-reveal" style="transition-delay: 180ms;">
+                <div class="card-header ws-obsidian-header py-3 px-4">
+                    <h5 class="mb-0 fw-bold ws-serif-display text-white"><i class="bi bi-list-check me-2 text-warning"></i>Danh Sách Sản Phẩm</h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="ps-3" style="width: 80px;">Ảnh</th>
+                                    <th class="ps-4" style="width: 80px;">Ảnh</th>
                                     <th>Tên sản phẩm</th>
                                     <th class="text-center">Số lượng</th>
                                     <th class="text-center">Đơn giá</th>
                                     <th class="text-end pe-4">Thành tiền</th>
-                                    <th th:if="${order.status.name() == 'COMPLETED'}" class="text-center pe-3">Đánh giá</th>
+                                    <th th:if="${order.status.name() == 'COMPLETED'}" class="text-center pe-4">Đánh giá</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -179,9 +189,9 @@
                                     <td th:attr="colspan=${order.status.name() == 'COMPLETED' ? 6 : 5}" class="text-center py-4 text-muted">Không có thông tin chi tiết sản phẩm.</td>
                                 </tr>
                                 <tr th:each="detail : ${orderDetails}">
-                                    <td class="ps-3">
-                                        <img th:if="${detail.product != null and detail.product.image != null}" th:src="${detail.product.image}" alt="Ảnh" class="img-fluid rounded border" style="height: 50px; width: 50px; object-fit: cover;">
-                                        <div th:unless="${detail.product != null and detail.product.image != null}" class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" style="height: 50px; width: 50px; font-size: 9px;">Ảnh</div>
+                                    <td class="ps-4">
+                                        <img th:if="${detail.product != null and detail.product.image != null}" th:src="${detail.product.image}" alt="Ảnh" class="img-fluid rounded-3 border bg-white p-1" style="height: 54px; width: 54px; object-fit: contain;">
+                                        <div th:unless="${detail.product != null and detail.product.image != null}" class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" style="height: 54px; width: 54px; font-size: 9px;">Ảnh</div>
                                     </td>
                                     <td>
                                         <a th:if="${detail.product != null}" th:href="@{/products/{id}(id=${detail.product.id})}" class="text-decoration-none text-dark fw-semibold" th:text="${detail.product.name}">Tên sản phẩm</a>
@@ -190,10 +200,10 @@
                                     <td class="text-center fw-bold" th:text="${detail.quantity}">1</td>
                                     <td class="text-center" th:text="${detail.unitPrice != null ? #numbers.formatDecimal(detail.unitPrice, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</td>
                                     <td class="text-end pe-4 fw-bold text-danger" th:text="${detail.subtotal != null ? #numbers.formatDecimal(detail.subtotal, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</td>
-                                    <td th:if="${order.status.name() == 'COMPLETED'}" class="text-center pe-3">
+                                    <td th:if="${order.status.name() == 'COMPLETED'}" class="text-center pe-4">
                                         <a th:if="${detail.product != null and (reviewedProductIds == null or !reviewedProductIds.contains(detail.product.id))}"
                                            th:href="@{/products/{id}#reviews(id=${detail.product.id})}"
-                                           class="btn btn-sm btn-warning text-dark rounded-pill px-3 fw-semibold">
+                                           class="btn btn-sm ws-btn-gold rounded-pill px-3 fw-semibold">
                                             <i class="bi bi-star-fill me-1"></i>Đánh giá
                                         </a>
                                         <a th:if="${detail.product != null and reviewedProductIds != null and reviewedProductIds.contains(detail.product.id)}"
