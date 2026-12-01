@@ -303,9 +303,11 @@
         // Call REST API POST /cart/api/update
         function updateCartItemQtyApi(productId, quantity, inputEl) {
             const prevVal = inputEl ? inputEl.getAttribute('data-prev-val') : quantity;
+            const csrfHeaders = typeof getCsrfHeaders === 'function' ? getCsrfHeaders() : {};
 
             fetch(`/cart/api/update?productId=${productId}&quantity=${quantity}`, {
-                method: 'POST'
+                method: 'POST',
+                headers: csrfHeaders
             })
             .then(res => res.json())
             .then(data => {
@@ -343,8 +345,10 @@
 
         // Remove item from cart via AJAX
         function removeCartItemAjax(productId) {
+            const csrfHeaders = typeof getCsrfHeaders === 'function' ? getCsrfHeaders() : {};
             fetch(`/cart/api/remove?productId=${productId}`, {
-                method: 'POST'
+                method: 'POST',
+                headers: csrfHeaders
             })
             .then(res => res.json())
             .then(data => {

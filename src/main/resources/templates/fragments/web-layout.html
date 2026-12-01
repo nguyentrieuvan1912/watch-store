@@ -1083,8 +1083,66 @@
                     </form>
                 </div>
 
-                <!-- Cột Phải (col-md-3): Cụm Tài khoản & Giỏ hàng -->
-                <div class="col-6 col-md-3 order-2 order-md-3 d-flex flex-nowrap align-items-center justify-content-end gap-2 gap-lg-3">
+                <!-- Cột Phải (col-md-3): Cụm Thông báo, Tài khoản & Giỏ hàng -->
+                <div class="col-6 col-md-3 order-2 order-md-3 d-flex flex-nowrap align-items-center justify-content-end gap-2">
+                    <!-- Chuông Thông Báo In-App (chỉ hiện khi đã đăng nhập) -->
+                    <div class="dropdown" sec:authorize="isAuthenticated()">
+                        <a class="ws-header-action-btn position-relative px-2.5" href="#" role="button"
+                           data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                           title="Thông báo của bạn">
+                            <i class="bi bi-bell-fill fs-5" style="color: #d97706;"></i>
+                            <span id="headerNotifBadge"
+                                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-white"
+                                  style="background-color: var(--ws-sale-wine) !important; font-size: 0.65rem;"
+                                  th:classappend="${unreadNotificationsCount == null or unreadNotificationsCount == 0} ? 'd-none' : ''"
+                                  th:text="${unreadNotificationsCount != null ? (unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount) : 0}">0</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow-lg border rounded-4 mt-2 p-0 overflow-hidden"
+                             style="border-color: #e2e8f0 !important; width: 340px; max-width: 92vw;">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2.5 text-white"
+                                 style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-bottom: 2px solid #d97706;">
+                                <span class="fw-bold small d-flex align-items-center gap-1.5">
+                                    <i class="bi bi-bell-fill text-warning"></i> Thông báo của tôi
+                                </span>
+                                <button type="button" id="btnMarkAllNotifRead"
+                                        class="btn btn-link btn-sm text-warning text-decoration-none p-0 fw-semibold"
+                                        style="font-size: 0.74rem;"
+                                        onclick="markAllNotificationsRead()">
+                                    Đánh dấu đã đọc
+                                </button>
+                            </div>
+                            <div id="headerNotifList" style="max-height: 330px; overflow-y: auto;">
+                                <div th:if="${headerNotifications == null or #lists.isEmpty(headerNotifications)}"
+                                     class="text-center py-4 px-3 text-muted small">
+                                    <i class="bi bi-bell-slash fs-3 d-block mb-1 opacity-50"></i>
+                                    Bạn chưa có thông báo nào.
+                                </div>
+                                <a th:each="notif : ${headerNotifications}"
+                                   th:href="${notif.link != null and !#strings.isEmpty(notif.link) ? notif.link : '/'}"
+                                   class="dropdown-item px-3 py-2.5 border-bottom text-wrap d-flex align-items-start gap-2.5 notif-item"
+                                   th:classappend="${notif.isRead == null or !notif.isRead ? 'bg-warning-subtle bg-opacity-25' : ''}"
+                                   th:attr="data-notif-id=${notif.id}"
+                                   onclick="handleNotificationClick(event, this)">
+                                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 mt-0.5"
+                                          style="width: 32px; height: 32px; background: #fffbeb; color: #d97706; border: 1px solid #fde68a;">
+                                        <i class="bi"
+                                           th:classappend="${notif.type != null and notif.type.name() == 'ORDER' ? 'bi-box-seam-fill' : (notif.type != null and notif.type.name() == 'SUPPORT' ? 'bi-headset' : 'bi-stars')}"></i>
+                                    </span>
+                                    <div class="flex-grow-1 overflow-hidden">
+                                        <div class="d-flex justify-content-between align-items-center gap-1">
+                                            <span class="fw-bold text-dark small text-truncate" th:text="${notif.title}">Tiêu đề</span>
+                                            <span th:if="${notif.isRead == null or !notif.isRead}"
+                                                  class="rounded-circle bg-warning flex-shrink-0 notif-unread-dot"
+                                                  style="width: 8px; height: 8px;"></span>
+                                        </div>
+                                        <div class="text-muted mt-0.5" style="font-size: 0.78rem; line-height: 1.35;" th:text="${notif.content}">Nội dung</div>
+                                        <small class="text-secondary d-block mt-1" style="font-size: 0.68rem;"
+                                               th:text="${notif.createdAt != null ? #temporals.format(notif.createdAt, 'dd/MM/yyyy HH:mm') : ''}"></small>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                     <!-- Tài khoản (Chưa đăng nhập) -->
                     <div class="dropdown" sec:authorize="isAnonymous()">
                         <a class="ws-header-action-btn dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -1141,7 +1199,7 @@
                         <span id="navbarCartBadge" class="badge rounded-pill cart-badge-animate ms-1 text-white flex-shrink-0"
                               style="background-color: var(--ws-sale-wine) !important;"
                               th:classappend="${session.CART_SESSION == null or #lists.isEmpty(session.CART_SESSION)} ? 'd-none' : ''"
-                              th:text="${session.CART_SESSION != null ? #aggregates.sum(session.CART_SESSION.![quantity]) : 0}">0</span>
+                              th:text="${session.CART_SESSION != null and !#lists.isEmpty(session.CART_SESSION) ? #aggregates.sum(session.CART_SESSION.![quantity]) : 0}">0</span>
                     </a>
                 </div>
             </div>
@@ -1433,14 +1491,23 @@
                 </div>
             </div>
 
-            <!-- Live Chat Staff Waiting Banner (Shown in STAFF Mode) -->
+            <!-- Live Chat Staff Support Ticket Banner (Shown in STAFF Mode) -->
             <div id="liveChatStaffNotice" class="px-3 py-1.5 d-none align-items-center justify-content-between border-bottom"
                  style="background-color: #ecfdf5; color: #065f46; font-size: 11.5px;">
                 <div class="d-flex align-items-center gap-1.5">
                     <span class="spinner-grow spinner-grow-sm text-success" style="width: 8px; height: 8px;" role="status"></span>
-                    <span class="fw-semibold">Chế độ kết nối Tư vấn viên trực tuyến</span>
+                    <span class="fw-semibold">Hộp thư Hỗ trợ CSKH (Lưu trực tiếp)</span>
                 </div>
-                <span class="badge rounded-pill" style="background-color: #10b981; color: #fff; font-size: 10px;">Live CSKH</span>
+                <div class="d-flex align-items-center gap-1.5">
+                    <button type="button" id="btnRefreshStaffTickets"
+                            sec:authorize="isAuthenticated()"
+                            onclick="loadStaffSupportTickets(true)"
+                            class="btn btn-sm py-0 px-2 rounded-pill border bg-white text-success fw-semibold"
+                            style="font-size: 10.5px;" title="Tải phản hồi mới từ nhân viên">
+                        <i class="bi bi-arrow-clockwise"></i> Làm mới
+                    </button>
+                    <span class="badge rounded-pill" style="background-color: #10b981; color: #fff; font-size: 10px;">CSKH</span>
+                </div>
             </div>
 
             <!-- Context Banner (Current viewing product) -->
@@ -1501,6 +1568,21 @@
                 <button type="button" class="ws-quick-chip" onclick="sendAiQuickPrompt('Tra cứu đơn hàng')">
                     <i class="bi bi-box-seam text-primary"></i> Tra cứu đơn hàng
                 </button>
+            </div>
+
+            <!-- Guest Contact Bar (Shown only in STAFF Mode when user is NOT logged in) -->
+            <div id="staffGuestContactBar" sec:authorize="isAnonymous()"
+                 class="px-3 py-2 bg-light border-top d-none">
+                <div class="row g-1.5">
+                    <div class="col-6">
+                        <input type="text" id="staffGuestName" class="form-control form-control-sm rounded-3"
+                               style="font-size: 12px;" placeholder="Tên của bạn *" maxlength="80">
+                    </div>
+                    <div class="col-6">
+                        <input type="text" id="staffGuestContact" class="form-control form-control-sm rounded-3"
+                               style="font-size: 12px;" placeholder="SĐT hoặc Email *" maxlength="100">
+                    </div>
+                </div>
             </div>
 
             <!-- Input Form -->
@@ -1618,6 +1700,16 @@
             }
         }
 
+        function getCsrfHeaders(extraHeaders = {}) {
+            const headers = { ...extraHeaders };
+            const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+            if (csrfToken && csrfHeader) {
+                headers[csrfHeader] = csrfToken;
+            }
+            return headers;
+        }
+
         function addToCartAjax(productId, quantity = 1, event = null) {
             if (event) {
                 event.preventDefault();
@@ -1635,6 +1727,7 @@
 
             fetch('/cart/api/add', {
                 method: 'POST',
+                headers: getCsrfHeaders(),
                 body: formData
             })
             .then(res => res.json())
@@ -1901,6 +1994,8 @@
             const headerIcon = document.getElementById('aiChatHeaderIcon');
             const headerAvatarBadge = document.getElementById('aiChatHeaderAvatarBadge');
             const staffNotice = document.getElementById('liveChatStaffNotice');
+            const quickBar = document.getElementById('aiQuickQuestionsBar');
+            const guestContactBar = document.getElementById('staffGuestContactBar');
             const input = document.getElementById('aiChatInput');
             const aiContainer = document.getElementById('aiChatMessages');
             const staffContainer = document.getElementById('staffChatMessages');
@@ -1910,13 +2005,15 @@
                 if (tabStaff) tabStaff.classList.add('active');
                 if (header) header.classList.add('staff-mode');
                 if (headerTitle) headerTitle.textContent = 'Nhân viên CSKH';
-                if (headerSubtitle) headerSubtitle.textContent = 'Hỗ trợ trực tuyến (8:00 - 21:30)';
+                if (headerSubtitle) headerSubtitle.textContent = 'Hộp thư hỗ trợ trực tiếp (8:00 - 21:30)';
                 if (headerIcon) headerIcon.className = 'bi bi-headset fs-5';
                 if (headerAvatarBadge) headerAvatarBadge.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
                 if (staffNotice) {
                     staffNotice.classList.remove('d-none');
                     staffNotice.classList.add('d-flex');
                 }
+                if (quickBar) quickBar.classList.add('d-none');
+                if (guestContactBar) guestContactBar.classList.remove('d-none');
                 if (aiContainer) {
                     aiContainer.classList.add('d-none');
                     aiContainer.classList.remove('d-flex');
@@ -1925,7 +2022,8 @@
                     staffContainer.classList.remove('d-none');
                     staffContainer.classList.add('d-flex');
                 }
-                if (input) input.placeholder = 'Nhập nội dung cần nhân viên tư vấn hỗ trợ...';
+                if (input) input.placeholder = 'Nhập yêu cầu cần nhân viên CSKH hỗ trợ...';
+                loadStaffSupportTickets(false);
             } else {
                 if (tabStaff) tabStaff.classList.remove('active');
                 if (tabAI) tabAI.classList.add('active');
@@ -1938,6 +2036,8 @@
                     staffNotice.classList.add('d-none');
                     staffNotice.classList.remove('d-flex');
                 }
+                if (quickBar) quickBar.classList.remove('d-none');
+                if (guestContactBar) guestContactBar.classList.add('d-none');
                 if (staffContainer) {
                     staffContainer.classList.add('d-none');
                     staffContainer.classList.remove('d-flex');
@@ -2007,15 +2107,10 @@
             }
         }
 
-        /* ===== CHAT HISTORY (SESSION STORAGE - 2 KHÓA ĐỘC LẬP) ===== */
+        /* ===== AI CHAT HISTORY (SESSION STORAGE) & REAL STAFF SUPPORT TICKETS (DB API) ===== */
         const WS_CHAT_AI_KEY = 'ws_chat_ai';
-        const WS_CHAT_STAFF_KEY = 'ws_chat_staff';
         const WS_CHAT_HISTORY_MAX = 50;
         let aiChatIsSending = false;
-
-        function getHistoryKeyByMode(mode) {
-            return mode === 'STAFF' ? WS_CHAT_STAFF_KEY : WS_CHAT_AI_KEY;
-        }
 
         function buildChatBubble(role, message) {
             const row = document.createElement('div');
@@ -2066,14 +2161,13 @@
             }
         }
 
-        function saveChatToSession(role, message, mode = currentChatMode) {
-            if ((role !== 'user' && role !== 'bot' && role !== 'staff') || !message) return;
-            const storageKey = getHistoryKeyByMode(mode);
+        function saveChatToSession(role, message) {
+            if ((role !== 'user' && role !== 'bot') || !message) return;
             try {
-                const history = readChatHistory(storageKey);
+                const history = readChatHistory(WS_CHAT_AI_KEY);
                 history.push({ role: role, message: message, ts: Date.now() });
                 while (history.length > WS_CHAT_HISTORY_MAX) history.shift();
-                sessionStorage.setItem(storageKey, JSON.stringify(history));
+                sessionStorage.setItem(WS_CHAT_AI_KEY, JSON.stringify(history));
             } catch (e) {
                 console.warn('Cannot save chat history:', e);
             }
@@ -2088,16 +2182,83 @@
                     }
                 });
             }
-
-            const staffContainer = document.getElementById('staffChatMessages');
-            if (staffContainer) {
-                readChatHistory(WS_CHAT_STAFF_KEY).forEach(item => {
-                    if (item && (item.role === 'user' || item.role === 'staff') && typeof item.message === 'string') {
-                        staffContainer.appendChild(buildChatBubble(item.role, item.message));
-                    }
-                });
-            }
             scrollAiChatToBottom();
+        }
+
+        function loadStaffSupportTickets(showFeedback = false) {
+            const staffContainer = document.getElementById('staffChatMessages');
+            if (!staffContainer) return;
+
+            fetch('/api/support-tickets/my', { credentials: 'same-origin' })
+                .then(res => res.json())
+                .then(data => {
+                    if (!data || !data.authenticated) return;
+
+                    // Xóa các bubble cũ do API render trước đó, giữ lại lời chào mặc định đầu tiên
+                    staffContainer.querySelectorAll('.ws-staff-ticket-node').forEach(el => el.remove());
+
+                    const tickets = Array.isArray(data.tickets) ? data.tickets : [];
+                    tickets.forEach(t => {
+                        const statusLabel = t.status === 'REPLIED'
+                            ? '<span class="badge bg-success-subtle text-success border ms-1" style="font-size: 9.5px;">Đã phản hồi</span>'
+                            : (t.status === 'CLOSED'
+                                ? '<span class="badge bg-secondary-subtle text-secondary border ms-1" style="font-size: 9.5px;">Đã đóng</span>'
+                                : '<span class="badge bg-warning-subtle text-warning-emphasis border ms-1" style="font-size: 9.5px;">Chờ xử lý</span>');
+
+                        const userRow = document.createElement('div');
+                        userRow.className = 'ws-chat-row row-user ws-staff-ticket-node';
+                        userRow.innerHTML = `
+                            <div class="ai-chat-bubble-user shadow-sm">
+                                <div>${escapeHtml(t.message || '')}</div>
+                                <div class="mt-1 d-flex align-items-center justify-content-end gap-1" style="font-size: 10px; opacity: 0.85;">
+                                    <span>#${t.id} • ${escapeHtml(t.createdAt || '')}</span>
+                                    ${statusLabel}
+                                </div>
+                            </div>
+                            <div class="ws-chat-avatar avatar-user"><i class="bi bi-person-fill"></i></div>
+                        `;
+                        staffContainer.appendChild(userRow);
+
+                        if (t.adminReply) {
+                            const isAiReply = t.handledByAi === true;
+                            const replyRow = document.createElement('div');
+                            replyRow.className = 'ws-chat-row row-bot ws-staff-ticket-node';
+                            replyRow.innerHTML = `
+                                <div class="ws-chat-avatar ${isAiReply ? 'avatar-bot' : 'avatar-staff'}">
+                                    <i class="bi ${isAiReply ? 'bi-robot' : 'bi-headset'}"></i>
+                                </div>
+                                <div class="ai-chat-bubble-bot">
+                                    <div class="d-flex align-items-center gap-1.5 mb-1">
+                                        <span class="badge rounded-pill ${isAiReply ? 'bg-dark text-warning' : 'bg-success text-white'}" style="font-size: 9.5px;">
+                                            <i class="bi ${isAiReply ? 'bi-robot' : 'bi-patch-check-fill'} me-1"></i>${isAiReply ? 'Trợ lý AI' : 'Nhân viên CSKH'}
+                                        </span>
+                                        <span class="text-muted" style="font-size: 10px;">#${t.id}</span>
+                                    </div>
+                                    <div style="white-space: pre-wrap;">${escapeHtml(t.adminReply)}</div>
+                                    ${t.repliedAt ? `<div class="text-muted mt-1" style="font-size: 10px;">${escapeHtml(t.repliedAt)}</div>` : ''}
+                                </div>
+                            `;
+                            staffContainer.appendChild(replyRow);
+                        } else if (t.status === 'OPEN') {
+                            const waitRow = document.createElement('div');
+                            waitRow.className = 'ws-chat-row row-bot ws-staff-ticket-node';
+                            waitRow.innerHTML = `
+                                <div class="ws-chat-avatar avatar-staff"><i class="bi bi-headset"></i></div>
+                                <div class="ai-chat-bubble-bot" style="background: #f0fdf4; border-color: #bbf7d0;">
+                                    <div class="small text-success fw-semibold mb-1"><i class="bi bi-clock-history me-1"></i>Đang chuyển chuyên viên CSKH (#${t.id})</div>
+                                    <div class="text-secondary" style="font-size: 12.5px;">Yêu cầu của quý khách đã được chuyển đến chuyên viên CSKH. Vui lòng đợi khoảng 2–5 phút để nhân viên kiểm tra và phản hồi trực tiếp ạ.</div>
+                                </div>
+                            `;
+                            staffContainer.appendChild(waitRow);
+                        }
+                    });
+
+                    scrollAiChatToBottom();
+                    if (showFeedback && typeof showCartToast === 'function') {
+                        showCartToast('Đã cập nhật hộp thư hỗ trợ mới nhất!', true);
+                    }
+                })
+                .catch(err => console.warn('Cannot load support tickets:', err));
         }
 
         document.addEventListener('DOMContentLoaded', loadChatFromSession);
@@ -2176,17 +2337,97 @@
 
             const submitMode = currentChatMode;
 
-            // Hiển thị tin nhắn của khách đúng tab hiện tại
-            appendChatBubble('user', userMsg, submitMode);
-            input.value = '';
+            // Phân nhánh 1: Hộp thư Hỗ trợ Nhân viên CSKH (Lưu thật vào Database qua POST /api/support-tickets)
+            if (submitMode === 'STAFF') {
+                const guestNameEl = document.getElementById('staffGuestName');
+                const guestContactEl = document.getElementById('staffGuestContact');
+                const guestName = guestNameEl ? guestNameEl.value.trim() : '';
+                const guestContact = guestContactEl ? guestContactEl.value.trim() : '';
 
-            // Khóa input + nút gửi ngay khi bắt đầu gửi (chống spam)
+                if (guestNameEl && (!guestName || !guestContact)) {
+                    if (typeof showCartToast === 'function') {
+                        showCartToast('Vui lòng nhập Tên và SĐT/Email để nhân viên CSKH có thể liên hệ lại!', false);
+                    }
+                    if (!guestName) guestNameEl.focus();
+                    else guestContactEl.focus();
+                    return;
+                }
+
+                input.value = '';
+                setAiChatLocked(true);
+                if (typingText) typingText.textContent = 'Đang gửi yêu cầu đến hộp thư CSKH...';
+                if (typingIndicator) {
+                    typingIndicator.classList.remove('d-none');
+                    typingIndicator.classList.add('d-flex');
+                }
+                scrollAiChatToBottom();
+
+                fetch('/api/support-tickets', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        customerName: guestName,
+                        customerContact: guestContact,
+                        message: userMsg
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    hideAiTypingIndicator();
+                    if (data && data.success) {
+                        const ticket = data.ticket || {};
+                        if (guestNameEl) {
+                            appendChatBubble('user', userMsg, 'STAFF');
+                            const staffContainer = document.getElementById('staffChatMessages');
+                            if (data.handledByAi && ticket.adminReply && staffContainer) {
+                                const aiRow = document.createElement('div');
+                                aiRow.className = 'ws-chat-row row-bot';
+                                aiRow.innerHTML = `
+                                    <div class="ws-chat-avatar avatar-bot"><i class="bi bi-robot"></i></div>
+                                    <div class="ai-chat-bubble-bot">
+                                        <div class="d-flex align-items-center gap-1.5 mb-1">
+                                            <span class="badge rounded-pill bg-dark text-warning" style="font-size: 9.5px;">
+                                                <i class="bi bi-robot me-1"></i>Trợ lý AI
+                                            </span>
+                                            <span class="text-muted" style="font-size: 10px;">#${ticket.id || ''}</span>
+                                        </div>
+                                        <div style="white-space: pre-wrap;">${escapeHtml(ticket.adminReply)}</div>
+                                    </div>
+                                `;
+                                staffContainer.appendChild(aiRow);
+                                scrollAiChatToBottom();
+                            } else {
+                                appendChatBubble('staff', data.autoNotice || 'Yêu cầu của quý khách đã được chuyển đến chuyên viên CSKH. Vui lòng đợi khoảng 2–5 phút để nhân viên kiểm tra và phản hồi trực tiếp ạ.', 'STAFF');
+                            }
+                        } else {
+                            loadStaffSupportTickets(false);
+                        }
+                        if (typeof showCartToast === 'function') {
+                            showCartToast(data.message || 'Đã gửi yêu cầu tới Bộ phận CSKH!', true);
+                        }
+                    } else {
+                        appendChatBubble('error', (data && data.message) ? data.message : 'Không thể gửi yêu cầu hỗ trợ.', 'STAFF');
+                    }
+                })
+                .catch(err => {
+                    console.error('Error submitting support ticket:', err);
+                    hideAiTypingIndicator();
+                    appendChatBubble('error', 'Lỗi kết nối máy chủ khi gửi yêu cầu CSKH. Vui lòng thử lại!', 'STAFF');
+                })
+                .finally(() => {
+                    setAiChatLocked(false);
+                });
+                return;
+            }
+
+            // Phân nhánh 2: Trợ lý AI — hiển thị tin nhắn khách & lưu vào ws_chat_ai
+            appendChatBubble('user', userMsg, 'AI');
+            input.value = '';
             setAiChatLocked(true);
 
             if (typingText) {
-                typingText.textContent = (submitMode === 'STAFF')
-                    ? 'Hệ thống CSKH đang ghi nhận yêu cầu...'
-                    : 'AI đang tìm kiếm cơ sở dữ liệu và soạn câu trả lời...';
+                typingText.textContent = 'AI đang tìm kiếm cơ sở dữ liệu và soạn câu trả lời...';
             }
             if (typingIndicator) {
                 typingIndicator.classList.remove('d-none');
@@ -2194,21 +2435,7 @@
             }
             scrollAiChatToBottom();
 
-            // Phân nhánh 1: Live Chat (Nhân viên CSKH) — lưu vào ws_chat_staff
-            if (submitMode === 'STAFF') {
-                saveChatToSession('user', userMsg, 'STAFF');
-                setTimeout(() => {
-                    hideAiTypingIndicator();
-                    const staffReply = 'Dạ, hệ thống đã ghi nhận yêu cầu. Quý khách vui lòng giữ máy trong giây lát, nhân viên tư vấn sẽ phản hồi lại ngay ạ 🕒';
-                    appendChatBubble('staff', staffReply, 'STAFF');
-                    saveChatToSession('staff', staffReply, 'STAFF');
-                    setAiChatLocked(false);
-                }, 1500);
-                return;
-            }
-
-            // Phân nhánh 2: Trợ lý AI — lưu vào ws_chat_ai
-            saveChatToSession('user', userMsg, 'AI');
+            saveChatToSession('user', userMsg);
 
             let viewingId = null;
             const pathMatch = window.location.pathname.match(/\/products\/(\d+)$/);
@@ -2245,7 +2472,7 @@
                 hideAiTypingIndicator();
                 const replyText = data.reply || data.error || 'Xin lỗi quý khách, không nhận được phản hồi từ AI.';
                 appendChatBubble('bot', replyText, 'AI');
-                if (data.success !== false) saveChatToSession('bot', replyText, 'AI');
+                if (data.success !== false) saveChatToSession('bot', replyText);
             })
             .catch(err => {
                 console.error('Error calling AI chat API:', err);
@@ -2361,10 +2588,68 @@
             }
         }
 
+        function markAllNotificationsRead() {
+            const headers = typeof getCsrfHeaders === 'function' ? getCsrfHeaders() : {};
+            fetch('/api/notifications/read-all', {
+                method: 'POST',
+                headers: headers
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.success) {
+                    const badge = document.getElementById('headerNotifBadge');
+                    if (badge) {
+                        badge.textContent = '0';
+                        badge.classList.add('d-none');
+                    }
+                    document.querySelectorAll('#headerNotifList .notif-item').forEach(el => {
+                        el.classList.remove('bg-warning-subtle', 'bg-opacity-25');
+                    });
+                    document.querySelectorAll('#headerNotifList .notif-unread-dot').forEach(dot => dot.remove());
+                    if (typeof showCartToast === 'function') {
+                        showCartToast('Đã đánh dấu tất cả thông báo là đã đọc.', true);
+                    }
+                }
+            })
+            .catch(err => console.warn('Không thể cập nhật trạng thái thông báo:', err));
+        }
+
+        function handleNotificationClick(event, anchorEl) {
+            if (!anchorEl) return;
+            const notifId = anchorEl.getAttribute('data-notif-id');
+            const targetHref = anchorEl.getAttribute('href') || '/';
+            if (notifId) {
+                event.preventDefault();
+                const headers = typeof getCsrfHeaders === 'function' ? getCsrfHeaders() : {};
+                fetch('/api/notifications/' + notifId + '/read', {
+                    method: 'POST',
+                    headers: headers
+                }).finally(() => {
+                    window.location.href = targetHref;
+                });
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             initWsReveal();
             updateWsScrollProgressAndNav();
             window.addEventListener('scroll', updateWsScrollProgressAndNav, { passive: true });
+
+            // Tự động mở hộp thoại Hỗ trợ CSKH nếu đi từ thông báo CSKH (/?openSupport=true)
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('openSupport') === 'true') {
+                    const chatWindow = document.getElementById('aiChatWindow');
+                    if (chatWindow && chatWindow.classList.contains('d-none') && typeof toggleAiChatbox === 'function') {
+                        toggleAiChatbox();
+                    }
+                    if (typeof switchChatMode === 'function') {
+                        switchChatMode('STAFF');
+                    }
+                }
+            } catch (e) {
+                console.warn('Auto-open support tab skipped:', e);
+            }
         });
     </script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>

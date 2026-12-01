@@ -10,16 +10,18 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import iuh.fit.watchstore.entity.Product;
 import java.text.NumberFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/cart")
@@ -43,8 +45,20 @@ public class CartController {
     @GetMapping
     public String viewCart(HttpSession session, Model model) {
         List<CartItem> cartItems = cartService.getCartItems(session);
-        for (CartItem item : cartItems) {
-            productRepository.findById(item.getProductId()).ifPresent(p -> item.setStock(p.getStock()));
+        if (!cartItems.isEmpty()) {
+            List<Long> productIds = cartItems.stream()
+                    .map(CartItem::getProductId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+            Map<Long, Integer> stockMap = productRepository.findAllById(productIds).stream()
+                    .collect(Collectors.toMap(Product::getId, Product::getStock, (a, b) -> a));
+            for (CartItem item : cartItems) {
+                Integer stock = stockMap.get(item.getProductId());
+                if (stock != null) {
+                    item.setStock(stock);
+                }
+            }
         }
         model.addAttribute("cartItems", cartItems);
         return "web/cart";
@@ -118,7 +132,7 @@ public class CartController {
 
     // --- REST APIs for AJAX & Realtime UX ---
 
-    @RequestMapping(value = "/api/add", method = {RequestMethod.GET, RequestMethod.POST})
+    @PostMapping("/api/add")
     @ResponseBody
     public Map<String, Object> addToCartApi(HttpSession session,
                                             @RequestParam Long productId,
@@ -146,7 +160,7 @@ public class CartController {
         }
     }
 
-    @RequestMapping(value = "/api/update", method = {RequestMethod.GET, RequestMethod.POST})
+    @PostMapping("/api/update")
     @ResponseBody
     public Map<String, Object> updateQuantityApi(HttpSession session,
                                                  @RequestParam Long productId,
@@ -186,7 +200,7 @@ public class CartController {
         }
     }
 
-    @RequestMapping(value = "/api/remove", method = {RequestMethod.GET, RequestMethod.POST})
+    @PostMapping("/api/remove")
     @ResponseBody
     public Map<String, Object> removeFromCartApi(HttpSession session, @RequestParam Long productId) {
         Map<String, Object> response = new HashMap<>();

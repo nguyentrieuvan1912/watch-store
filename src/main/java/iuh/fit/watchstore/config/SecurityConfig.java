@@ -4,6 +4,7 @@ import iuh.fit.watchstore.security.CustomAuthenticationSuccessHandler;
 import iuh.fit.watchstore.security.CustomOAuth2UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -49,11 +50,21 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/compare/api/**", "/cart/api/**", "/api/chat/**", "/api/recommendations/**", "/api/tracking/**", "/checkout/api/**", "/admin/ai/**"))
+            .csrf(csrf -> csrf.ignoringRequestMatchers(
+                "/compare/api/**",
+                "/api/chat/**",
+                "/api/recommendations/**",
+                "/api/tracking/**",
+                "/api/support-tickets/**",
+                "/checkout/api/mock-webhook/**"
+            ))
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/checkout/api/**", "/tracking/**", "/api/tracking/**").permitAll()
-                .requestMatchers("/profile/**", "/orders/**", "/checkout/**", "/customer/**").authenticated()
+                .requestMatchers("/checkout/api/mock-webhook/**").permitAll()
+                .requestMatchers("/checkout/api/payment-status/**").authenticated()
+                .requestMatchers("/tracking/**", "/api/tracking/**", "/api/support-tickets/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/products/*/reviews").authenticated()
+                .requestMatchers("/profile/**", "/orders/**", "/checkout/**", "/customer/**", "/api/notifications/**").authenticated()
                 .requestMatchers("/", "/products/**", "/about", "/contact", "/size-guide", "/cart/**", "/compare/**", "/api/chat/**", "/api/recommendations/**", "/login", "/register", "/css/**", "/js/**", "/images/**", "/uploads/**", "/oauth2/**", "/login/oauth2/**").permitAll()
                 .anyRequest().permitAll()
             )

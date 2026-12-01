@@ -7,12 +7,12 @@
     <main class="container my-5">
         <div class="row justify-content-center">
             <div class="col-md-6">
-                <div class="card shadow border-0">
+                <div class="card shadow border-0 rounded-4 overflow-hidden">
                     <div class="card-header bg-dark text-white text-center py-3">
-                        <h4 class="mb-0 fw-bold"><i class="bi bi-person-plus me-2"></i>Đăng ký tài khoản</h4>
+                        <h4 class="mb-0 fw-bold"><i class="bi bi-person-plus text-warning me-2"></i>Đăng ký tài khoản</h4>
                     </div>
                     <div class="card-body p-4">
-                        <div th:if="${error}" class="alert alert-danger py-2">
+                        <div th:if="${error}" class="alert alert-danger py-2 rounded-3">
                             <i class="bi bi-exclamation-circle me-1"></i> <span th:text="${error}"></span>
                         </div>
 
@@ -27,7 +27,7 @@
                             </div>
                             <div class="mb-3">
                                 <label for="password" class="form-label fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
-                                <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="Tối thiểu 6 ký tự..." required>
+                                <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="Tối thiểu 6 ký tự..." minlength="6" required>
                             </div>
                             <div class="mb-3">
                                 <label for="phone" class="form-label fw-semibold">Số điện thoại</label>
@@ -38,7 +38,7 @@
                                 <input type="text" class="form-control" id="address" th:field="*{address}" placeholder="Ví dụ: Hà Nội, TP.HCM...">
                             </div>
                             <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-primary btn-lg fw-semibold">Tạo tài khoản</button>
+                                <button type="submit" class="btn ws-btn-gold btn-lg rounded-pill fw-bold shadow-sm">Tạo tài khoản</button>
                             </div>
                         </form>
                         <div class="mt-4 text-center border-top pt-3">

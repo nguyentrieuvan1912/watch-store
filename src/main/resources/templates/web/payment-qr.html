@@ -119,15 +119,20 @@
                                                 </p>
                                                 
                                                 <div class="mb-3">
+                                                    <div class="input-group input-group-sm mb-2" style="max-width: 420px;">
+                                                        <span class="input-group-text bg-light"><i class="bi bi-key"></i></span>
+                                                        <input type="password" id="webhookSecretInput" class="form-control"
+                                                               placeholder="Nhập X-Webhook-Secret (Admin không cần nhập)">
+                                                    </div>
                                                     <button type="button" id="btnTriggerWebhook" class="btn btn-sm btn-success fw-bold px-3 py-2 shadow-xs" onclick="triggerMockWebhook()">
                                                         <i class="bi bi-lightning-charge-fill me-1"></i> Bắn Webhook giả lập ngay (Simulate Webhook)
                                                     </button>
                                                     <span id="webhookTriggerResult" class="ms-2 text-muted"></span>
                                                 </div>
 
-                                                <p class="mb-1 text-muted">Hoặc chạy lệnh cURL bí mật từ Terminal:</p>
+                                                <p class="mb-1 text-muted">Hoặc chạy lệnh cURL kèm khóa bí mật từ Terminal:</p>
                                                 <div class="bg-dark text-light p-2 rounded font-monospace small position-relative">
-                                                    <code class="text-info" th:text="'curl -X POST http://localhost:8080/checkout/api/mock-webhook/' + ${order.id}">curl -X POST http://localhost:8080/checkout/api/mock-webhook/1</code>
+                                                    <code class="text-info" th:text="'curl -X POST -H &quot;X-Webhook-Secret: &lt;YOUR_WEBHOOK_SECRET&gt;&quot; http://localhost:8081/checkout/api/mock-webhook/' + ${order.id}">curl -X POST -H "X-Webhook-Secret: &lt;YOUR_WEBHOOK_SECRET&gt;" http://localhost:8081/checkout/api/mock-webhook/1</code>
                                                 </div>
                                             </div>
                                         </div>
@@ -226,9 +231,11 @@
                 `;
             }
 
-            // Call cancel endpoint
+            // Call cancel endpoint with CSRF header
+            const cancelHeaders = typeof getCsrfHeaders === 'function' ? getCsrfHeaders() : {};
             fetch('/checkout/payment-qr/' + orderId + '/cancel', {
-                method: 'POST'
+                method: 'POST',
+                headers: cancelHeaders
             }).finally(() => {
                 setTimeout(() => {
                     window.location.href = '/orders';
@@ -239,20 +246,33 @@
         function triggerMockWebhook() {
             const resultEl = document.getElementById('webhookTriggerResult');
             const btn = document.getElementById('btnTriggerWebhook');
+            const secretInput = document.getElementById('webhookSecretInput');
             if (btn) btn.disabled = true;
             if (resultEl) resultEl.innerHTML = '<span class="spinner-border spinner-border-sm text-success me-1"></span> Đang gửi webhook...';
 
+            const headers = {};
+            if (secretInput && secretInput.value.trim()) {
+                headers['X-Webhook-Secret'] = secretInput.value.trim();
+            }
+
             fetch('/checkout/api/mock-webhook/' + orderId, {
-                method: 'POST'
+                method: 'POST',
+                headers: headers
             })
-            .then(res => res.json())
+            .then(async res => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || data.success === false) {
+                    throw new Error(data.message || 'Yêu cầu bị từ chối (' + res.status + ')');
+                }
+                return data;
+            })
             .then(data => {
                 if (resultEl) resultEl.innerHTML = '<span class="text-success fw-bold"><i class="bi bi-check2-circle"></i> Đã kích hoạt webhook! Hệ thống đang nhận tiền...</span>';
                 // Trigger immediate status check
                 checkPaymentStatus();
             })
             .catch(err => {
-                if (resultEl) resultEl.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle"></i> Lỗi: ' + err.message + '</span>';
+                if (resultEl) resultEl.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle"></i> ' + err.message + '</span>';
                 if (btn) btn.disabled = false;
             });
         }

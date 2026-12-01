@@ -178,14 +178,14 @@
                 <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mb-3">
                     <span>Mã Model: <strong class="text-dark" th:text="${product.model != null ? product.model : 'WS-' + product.id}">Mã SP</strong></span>
                     <span>•</span>
-                    <span class="text-warning">
-                        <i class="bi bi-star-fill"></i>
-                        <i class="bi bi-star-fill"></i>
-                        <i class="bi bi-star-fill"></i>
-                        <i class="bi bi-star-fill"></i>
-                        <i class="bi bi-star-fill"></i>
-                        <strong class="text-dark ms-1">5.0</strong> <span class="text-muted">(Chứng nhận đại lý ủy quyền)</span>
-                    </span>
+                    <a href="#reviews" class="text-decoration-none text-warning d-inline-flex align-items-center gap-1">
+                        <th:block th:each="s : ${#numbers.sequence(1, 5)}">
+                            <i class="bi"
+                               th:classappend="${reviewCount > 0 ? (avgRating >= s ? 'bi-star-fill' : (avgRating >= (s - 0.5) ? 'bi-star-half' : 'bi-star')) : 'bi-star text-secondary opacity-50'}"></i>
+                        </th:block>
+                        <strong class="text-dark ms-1" th:text="${reviewCount > 0 ? avgRating : 'Chưa có đánh giá'}">0.0</strong>
+                        <span class="text-muted" th:if="${reviewCount > 0}" th:text="'(' + ${reviewCount} + ' đánh giá xác thực)'"></span>
+                    </a>
                 </div>
 
                 <!-- Luxury Price Block -->
@@ -376,6 +376,200 @@
                 </div>
             </div>
         </div>
+
+        <!-- Customer Verified Reviews Section -->
+        <section id="reviews" class="mb-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4" style="border: 1px solid var(--ws-border) !important;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-4 border-bottom">
+                    <div>
+                        <span class="text-uppercase fw-bold small" style="color: var(--ws-accent-gold); letter-spacing: 0.8px;">VERIFIED CUSTOMER REVIEWS</span>
+                        <h4 class="fw-bold mb-0 mt-1"><i class="bi bi-star-fill text-warning me-2"></i>Đánh Giá Từ Khách Hàng Đã Mua</h4>
+                    </div>
+                    <span class="badge rounded-pill bg-light text-dark border px-3 py-2 fw-semibold">
+                        <span th:text="${reviewCount}">0</span> nhận xét đã duyệt
+                    </span>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <!-- Rating Summary & Distribution -->
+                    <div class="col-lg-5">
+                        <div class="p-4 rounded-4 h-100" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                            <div class="d-flex align-items-center gap-4 mb-3">
+                                <div class="text-center">
+                                    <div class="fw-extrabold lh-1" style="font-size: 3rem; color: var(--ws-primary-dark);"
+                                         th:text="${reviewCount > 0 ? avgRating : '0.0'}">0.0</div>
+                                    <div class="text-warning my-1">
+                                        <th:block th:each="s : ${#numbers.sequence(1, 5)}">
+                                            <i class="bi"
+                                               th:classappend="${reviewCount > 0 ? (avgRating >= s ? 'bi-star-fill' : (avgRating >= (s - 0.5) ? 'bi-star-half' : 'bi-star')) : 'bi-star text-secondary opacity-50'}"></i>
+                                        </th:block>
+                                    </div>
+                                    <div class="small text-muted" th:text="${reviewCount + ' đánh giá'}">0 đánh giá</div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div th:each="star : ${ {5, 4, 3, 2, 1} }" class="d-flex align-items-center gap-2 mb-1.5 small">
+                                        <span class="fw-semibold text-nowrap" style="width: 34px;">
+                                            <span th:text="${star}">5</span> <i class="bi bi-star-fill text-warning"></i>
+                                        </span>
+                                        <div class="progress flex-grow-1" style="height: 8px; background: #e2e8f0;">
+                                            <div class="progress-bar bg-warning" role="progressbar"
+                                                 th:style="'width:' + ${ratingPercents[star] != null ? ratingPercents[star] : 0} + '%'"></div>
+                                        </div>
+                                        <span class="text-muted text-end" style="width: 28px;"
+                                              th:text="${ratingCounts[star] != null ? ratingCounts[star] : 0}">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="small text-muted pt-2 border-top">
+                                <i class="bi bi-patch-check-fill text-success me-1"></i>
+                                100% đánh giá được xác thực từ khách hàng đã hoàn tất đơn hàng tại Watch Store.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review Submission Box -->
+                    <div class="col-lg-7">
+                        <div class="p-4 rounded-4 h-100 bg-white" style="border: 1px solid #e2e8f0;">
+                            <div th:if="${canReview}">
+                                <h6 class="fw-bold mb-2"><i class="bi bi-pencil-square text-warning me-1"></i>Chia sẻ cảm nhận của bạn</h6>
+                                <form th:action="@{/products/{id}/reviews(id=${product.id})}" method="post">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold d-block mb-1">Mức độ hài lòng <span class="text-danger">*</span></label>
+                                        <div class="d-inline-flex align-items-center gap-1" id="reviewStarPicker">
+                                            <input type="hidden" name="rating" id="reviewRatingValue" value="5">
+                                            <button type="button" class="btn btn-sm p-1 border-0 text-warning fs-4 review-star-btn" data-value="1" onclick="setReviewRating(1)"><i class="bi bi-star-fill"></i></button>
+                                            <button type="button" class="btn btn-sm p-1 border-0 text-warning fs-4 review-star-btn" data-value="2" onclick="setReviewRating(2)"><i class="bi bi-star-fill"></i></button>
+                                            <button type="button" class="btn btn-sm p-1 border-0 text-warning fs-4 review-star-btn" data-value="3" onclick="setReviewRating(3)"><i class="bi bi-star-fill"></i></button>
+                                            <button type="button" class="btn btn-sm p-1 border-0 text-warning fs-4 review-star-btn" data-value="4" onclick="setReviewRating(4)"><i class="bi bi-star-fill"></i></button>
+                                            <button type="button" class="btn btn-sm p-1 border-0 text-warning fs-4 review-star-btn" data-value="5" onclick="setReviewRating(5)"><i class="bi bi-star-fill"></i></button>
+                                            <span class="ms-2 small fw-semibold text-dark" id="reviewRatingLabel">Tuyệt vời (5/5)</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="reviewCommentInput" class="form-label small fw-semibold">Nhận xét chi tiết <span class="text-danger">*</span></label>
+                                        <textarea id="reviewCommentInput" name="comment" rows="3" required minlength="5" maxlength="1500"
+                                                  class="form-control rounded-3"
+                                                  placeholder="Chia sẻ trải nghiệm của bạn về thiết kế, cảm giác đeo, độ hoàn thiện và dịch vụ giao hàng..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn ws-btn-gold rounded-pill px-4 fw-bold">
+                                        <i class="bi bi-send-fill me-1"></i>Gửi đánh giá xác thực
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div th:if="${alreadyReviewed}" class="d-flex align-items-center gap-3 h-100">
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                     style="width: 52px; height: 52px; background: #ecfdf5; color: #059669;">
+                                    <i class="bi bi-check-circle-fill fs-3"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Cảm ơn bạn đã đánh giá sản phẩm này!</h6>
+                                    <p class="text-muted small mb-0">Đánh giá của bạn giúp các khách hàng khác có thêm thông tin chân thực khi chọn mua đồng hồ tại Watch Store.</p>
+                                </div>
+                            </div>
+
+                            <div th:if="${isLoggedIn and !hasPurchased and !alreadyReviewed}" class="d-flex align-items-center gap-3 h-100">
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                     style="width: 52px; height: 52px; background: #fffbeb; color: #d97706;">
+                                    <i class="bi bi-bag-check-fill fs-3"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Dành riêng cho khách hàng đã mua sản phẩm</h6>
+                                    <p class="text-muted small mb-0">Để đảm bảo độ tin cậy tuyệt đối, chỉ tài khoản đã mua và hoàn tất nhận chiếc đồng hồ này mới có thể gửi đánh giá.</p>
+                                </div>
+                            </div>
+
+                            <div th:if="${!isLoggedIn}" class="d-flex flex-wrap align-items-center justify-content-between gap-3 h-100">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                         style="width: 52px; height: 52px; background: #f1f5f9; color: #0f172a;">
+                                        <i class="bi bi-person-lock fs-3"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Bạn đã mua mẫu đồng hồ này?</h6>
+                                        <p class="text-muted small mb-0">Đăng nhập tài khoản để gửi đánh giá xác thực cho sản phẩm.</p>
+                                    </div>
+                                </div>
+                                <a th:href="@{/login}" class="btn btn-outline-dark rounded-pill px-4 fw-semibold">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review List -->
+                <div th:if="${!#lists.isEmpty(reviews)}" class="d-flex flex-column gap-3">
+                    <div th:each="rev : ${reviews}" class="p-3 p-md-4 rounded-4 bg-light bg-opacity-50 border">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2.5">
+                                <div class="rounded-circle text-warning fw-bold d-inline-flex align-items-center justify-content-center"
+                                     style="width: 40px; height: 40px; background: #0f172a; font-size: 0.9rem;"
+                                     th:text="${rev.user != null and rev.user.fullName != null and !rev.user.fullName.isEmpty() ? #strings.toUpperCase(#strings.substring(rev.user.fullName, 0, 1)) : 'K'}">K</div>
+                                <div>
+                                    <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                                        <span th:text="${rev.user != null ? rev.user.fullName : 'Khách hàng'}">Khách hàng</span>
+                                        <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">
+                                            <i class="bi bi-patch-check-fill me-1"></i>Đã mua hàng
+                                        </span>
+                                    </div>
+                                    <div class="text-warning small">
+                                        <th:block th:each="s : ${#numbers.sequence(1, 5)}">
+                                            <i class="bi" th:classappend="${rev.rating >= s ? 'bi-star-fill' : 'bi-star text-secondary opacity-50'}"></i>
+                                        </th:block>
+                                    </div>
+                                </div>
+                            </div>
+                            <small class="text-muted" th:text="${rev.createdAt != null ? #temporals.format(rev.createdAt, 'dd/MM/yyyy HH:mm') : ''}"></small>
+                        </div>
+
+                        <p class="mb-0 text-dark" style="white-space: pre-wrap; font-size: 0.94rem;" th:text="${rev.comment}"></p>
+
+                        <!-- Phản hồi từ Watch Store -->
+                        <div th:if="${rev.adminReply != null and !#strings.isEmpty(rev.adminReply)}"
+                             class="mt-3 p-3 rounded-3"
+                             style="background: #fffbeb; border-left: 3px solid #d97706;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small fw-bold" style="color: #b45309;">
+                                    <i class="bi bi-award-fill me-1"></i>Phản hồi từ Watch Store
+                                </span>
+                                <small class="text-muted" style="font-size: 0.74rem;"
+                                       th:text="${rev.repliedAt != null ? #temporals.format(rev.repliedAt, 'dd/MM/yyyy HH:mm') : ''}"></small>
+                            </div>
+                            <div class="small text-dark" style="white-space: pre-wrap;" th:text="${rev.adminReply}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(reviews)}" class="text-center py-4 text-muted">
+                    <i class="bi bi-chat-square-heart display-6 d-block mb-2 opacity-50"></i>
+                    Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên chia sẻ cảm nhận sau khi sở hữu!
+                </div>
+            </div>
+
+            <script>
+                function setReviewRating(val) {
+                    const labels = {
+                        1: 'Rất không hài lòng (1/5)',
+                        2: 'Chưa hài lòng (2/5)',
+                        3: 'Bình thường (3/5)',
+                        4: 'Hài lòng (4/5)',
+                        5: 'Tuyệt vời (5/5)'
+                    };
+                    const input = document.getElementById('reviewRatingValue');
+                    const labelEl = document.getElementById('reviewRatingLabel');
+                    if (input) input.value = val;
+                    if (labelEl) labelEl.textContent = labels[val] || (val + '/5');
+                    document.querySelectorAll('.review-star-btn').forEach(btn => {
+                        const starVal = parseInt(btn.getAttribute('data-value'), 10);
+                        const icon = btn.querySelector('i');
+                        if (icon) {
+                            icon.className = starVal <= val ? 'bi bi-star-fill' : 'bi bi-star text-secondary opacity-50';
+                        }
+                    });
+                }
+            </script>
+        </section>
 
         <!-- Related Products Section (AI Vector Similarity) -->
         <section th:if="${relatedProducts != null and !relatedProducts.isEmpty()}" class="mt-5">

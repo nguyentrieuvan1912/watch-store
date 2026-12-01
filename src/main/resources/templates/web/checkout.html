@@ -21,6 +21,7 @@
                     <div class="card-body p-4">
                         <form th:action="@{/checkout}" method="post" th:object="${order}" id="checkoutForm">
                             <input type="hidden" th:field="*{address}" id="hiddenOrderAddress">
+                            <input type="hidden" name="voucherCode" id="appliedVoucherCodeInput" value="">
 
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
@@ -132,9 +133,36 @@
                             </div>
                             <span class="text-danger fw-bold align-self-center text-end" th:text="${item.price != null ? #numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</span>
                         </li>
+                        <li class="list-group-item py-3 bg-white">
+                            <label for="voucherCodeField" class="form-label small fw-bold text-dark mb-1.5">
+                                <i class="bi bi-ticket-perforated-fill text-warning me-1"></i>Mã giảm giá (Voucher)
+                            </label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="voucherCodeField" class="form-control text-uppercase"
+                                       placeholder="Nhập mã (VD: WELCOME10, LUXURY500K)...">
+                                <button type="button" id="btnApplyVoucher" class="btn btn-dark fw-semibold px-3" onclick="applyCheckoutVoucher()">
+                                    Áp dụng
+                                </button>
+                            </div>
+                            <div id="voucherFeedback" class="small mt-1.5 d-none"></div>
+                            <div id="appliedVoucherBadgeWrap" class="mt-2 d-none">
+                                <span class="badge bg-warning-subtle text-dark border border-warning d-inline-flex align-items-center gap-2 px-2.5 py-1.5">
+                                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>Đã áp mã: <strong id="appliedVoucherLabel"></strong></span>
+                                    <button type="button" class="btn-close" style="font-size: 0.6rem;" title="Gỡ mã giảm giá" onclick="removeCheckoutVoucher()"></button>
+                                </span>
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between py-2 small text-secondary">
+                            <span>Tạm tính:</span>
+                            <span id="checkoutSubtotalDisplay" th:text="${totalAmount != null ? #numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</span>
+                        </li>
+                        <li id="checkoutDiscountRow" class="list-group-item d-flex justify-content-between py-2 small text-success fw-semibold d-none">
+                            <span>Giảm giá Voucher:</span>
+                            <span id="checkoutDiscountDisplay">-0 đ</span>
+                        </li>
                         <li class="list-group-item d-flex justify-content-between bg-light py-3">
                             <span class="fw-bold fs-5">Tổng thanh toán:</span>
-                            <strong class="text-danger fs-5" th:text="${totalAmount != null ? #numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</strong>
+                            <strong id="checkoutFinalTotalDisplay" class="text-danger fs-5" th:text="${totalAmount != null ? #numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</strong>
                         </li>
                     </ul>
                     <div class="card-footer bg-white border-top-0 p-3">
@@ -308,7 +336,88 @@
         // Initialize on load
         document.addEventListener('DOMContentLoaded', function() {
             populateProvinces();
+            const voucherInput = document.getElementById('voucherCodeField');
+            if (voucherInput) {
+                voucherInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        applyCheckoutVoucher();
+                    }
+                });
+            }
         });
+
+        const originalCheckoutTotalText = document.getElementById('checkoutFinalTotalDisplay')?.textContent || '0 đ';
+
+        function applyCheckoutVoucher() {
+            const input = document.getElementById('voucherCodeField');
+            const feedback = document.getElementById('voucherFeedback');
+            const btn = document.getElementById('btnApplyVoucher');
+            const code = input ? input.value.trim().toUpperCase() : '';
+            if (!code) {
+                if (feedback) {
+                    feedback.className = 'small mt-1.5 text-danger';
+                    feedback.textContent = 'Vui lòng nhập mã giảm giá trước khi áp dụng.';
+                }
+                return;
+            }
+
+            if (btn) btn.disabled = true;
+            const formData = new FormData();
+            formData.append('code', code);
+
+            const headers = typeof getCsrfHeaders === 'function' ? getCsrfHeaders() : {};
+            fetch('/checkout/api/apply-voucher', {
+                method: 'POST',
+                headers: headers,
+                body: formData
+            })
+            .then(async res => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Không thể áp dụng mã giảm giá.');
+                }
+                return data;
+            })
+            .then(data => {
+                document.getElementById('appliedVoucherCodeInput').value = data.code;
+                document.getElementById('appliedVoucherLabel').textContent = data.code;
+                document.getElementById('appliedVoucherBadgeWrap').classList.remove('d-none');
+                document.getElementById('checkoutDiscountRow').classList.remove('d-none');
+                document.getElementById('checkoutDiscountDisplay').textContent = data.formattedDiscount;
+                document.getElementById('checkoutFinalTotalDisplay').textContent = data.formattedFinalTotal;
+                if (feedback) {
+                    feedback.className = 'small mt-1.5 text-success fw-semibold';
+                    feedback.textContent = data.message;
+                }
+            })
+            .catch(err => {
+                removeCheckoutVoucher(false);
+                if (feedback) {
+                    feedback.className = 'small mt-1.5 text-danger';
+                    feedback.textContent = err.message;
+                }
+            })
+            .finally(() => {
+                if (btn) btn.disabled = false;
+            });
+        }
+
+        function removeCheckoutVoucher(clearFeedback = true) {
+            const hiddenInput = document.getElementById('appliedVoucherCodeInput');
+            if (hiddenInput) hiddenInput.value = '';
+            const badgeWrap = document.getElementById('appliedVoucherBadgeWrap');
+            if (badgeWrap) badgeWrap.classList.add('d-none');
+            const discountRow = document.getElementById('checkoutDiscountRow');
+            if (discountRow) discountRow.classList.add('d-none');
+            const finalDisplay = document.getElementById('checkoutFinalTotalDisplay');
+            if (finalDisplay) finalDisplay.textContent = originalCheckoutTotalText;
+            const feedback = document.getElementById('voucherFeedback');
+            if (clearFeedback && feedback) {
+                feedback.className = 'small mt-1.5 d-none';
+                feedback.textContent = '';
+            }
+        }
     </script>
 </body>
 </html>

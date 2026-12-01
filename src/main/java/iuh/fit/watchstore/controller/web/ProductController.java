@@ -1,26 +1,40 @@
 package iuh.fit.watchstore.controller.web;
 
 import iuh.fit.watchstore.entity.Product;
+import iuh.fit.watchstore.entity.ProductReview;
+import iuh.fit.watchstore.entity.User;
 import iuh.fit.watchstore.entity.UserTracking;
 import iuh.fit.watchstore.entity.enums.ActionType;
+import iuh.fit.watchstore.repository.OrderDetailRepository;
 import iuh.fit.watchstore.repository.ProductRepository;
+import iuh.fit.watchstore.repository.ProductReviewRepository;
+import iuh.fit.watchstore.repository.UserRepository;
 import iuh.fit.watchstore.repository.UserTrackingRepository;
+import iuh.fit.watchstore.security.CustomUserDetails;
 import iuh.fit.watchstore.service.BrandService;
 import iuh.fit.watchstore.service.CategoryService;
 import iuh.fit.watchstore.service.ProductRecommendationService;
 import iuh.fit.watchstore.service.ProductService;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,19 +52,28 @@ public class ProductController {
     private final BrandService brandService;
     private final ProductRecommendationService productRecommendationService;
     private final UserTrackingRepository userTrackingRepository;
+    private final ProductReviewRepository productReviewRepository;
+    private final OrderDetailRepository orderDetailRepository;
+    private final UserRepository userRepository;
 
     public ProductController(ProductService productService,
                              ProductRepository productRepository,
                              CategoryService categoryService,
                              BrandService brandService,
                              ProductRecommendationService productRecommendationService,
-                             UserTrackingRepository userTrackingRepository) {
+                             UserTrackingRepository userTrackingRepository,
+                             ProductReviewRepository productReviewRepository,
+                             OrderDetailRepository orderDetailRepository,
+                             UserRepository userRepository) {
         this.productService = productService;
         this.productRepository = productRepository;
         this.categoryService = categoryService;
         this.brandService = brandService;
         this.productRecommendationService = productRecommendationService;
         this.userTrackingRepository = userTrackingRepository;
+        this.productReviewRepository = productReviewRepository;
+        this.orderDetailRepository = orderDetailRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping
@@ -172,12 +195,125 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
+    @Transactional(readOnly = true)
     public String productDetail(@PathVariable Long id, Model model) {
-        Product product = productService.getProductById(id);
+        Product product = productRepository.findByIdWithBrandAndCategory(id)
+                .orElseGet(() -> productService.getProductById(id));
         model.addAttribute("product", product);
         List<Product> relatedProducts = productRecommendationService.getRelatedProducts(product, 4);
         model.addAttribute("relatedProducts", relatedProducts);
+
+        // Dữ liệu đánh giá sản phẩm thực tế
+        List<ProductReview> reviews = productReviewRepository.findApprovedByProductIdWithUser(id);
+        long reviewCount = productReviewRepository.countByProduct_IdAndApprovedTrue(id);
+        Double avgRaw = productReviewRepository.findAverageRatingByProductId(id);
+        double avgRating = avgRaw != null ? Math.round(avgRaw * 10.0) / 10.0 : 0.0;
+
+        Map<Integer, Long> ratingCounts = new HashMap<>();
+        Map<Integer, Integer> ratingPercents = new HashMap<>();
+        for (int star = 1; star <= 5; star++) {
+            ratingCounts.put(star, 0L);
+            ratingPercents.put(star, 0);
+        }
+        for (Object[] row : productReviewRepository.countApprovedGroupByRating(id)) {
+            if (row[0] != null && row[1] != null) {
+                int star = ((Number) row[0]).intValue();
+                long cnt = ((Number) row[1]).longValue();
+                ratingCounts.put(star, cnt);
+                if (reviewCount > 0) {
+                    ratingPercents.put(star, (int) Math.round((cnt * 100.0) / reviewCount));
+                }
+            }
+        }
+
+        User currentUser = resolveCurrentUser();
+        boolean isLoggedIn = currentUser != null;
+        boolean hasPurchased = isLoggedIn && orderDetailRepository.existsCompletedPurchase(currentUser.getId(), id);
+        boolean alreadyReviewed = isLoggedIn && productReviewRepository.existsByUser_IdAndProduct_Id(currentUser.getId(), id);
+        boolean canReview = hasPurchased && !alreadyReviewed;
+
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("reviewCount", reviewCount);
+        model.addAttribute("avgRating", avgRating);
+        model.addAttribute("ratingCounts", ratingCounts);
+        model.addAttribute("ratingPercents", ratingPercents);
+        model.addAttribute("isLoggedIn", isLoggedIn);
+        model.addAttribute("hasPurchased", hasPurchased);
+        model.addAttribute("alreadyReviewed", alreadyReviewed);
+        model.addAttribute("canReview", canReview);
         return "web/product-detail";
+    }
+
+    @PostMapping("/{id}/reviews")
+    @Transactional
+    public String submitReview(@PathVariable Long id,
+                               @RequestParam Integer rating,
+                               @RequestParam String comment,
+                               RedirectAttributes redirectAttributes) {
+        User currentUser = resolveCurrentUser();
+        if (currentUser == null) {
+            redirectAttributes.addFlashAttribute("error", "Vui lòng đăng nhập để gửi đánh giá sản phẩm.");
+            return "redirect:/login";
+        }
+
+        Product product = productService.getProductById(id);
+
+        if (!orderDetailRepository.existsCompletedPurchase(currentUser.getId(), id)) {
+            redirectAttributes.addFlashAttribute("error", "Bạn chỉ có thể đánh giá sản phẩm sau khi đã mua và nhận hàng thành công!");
+            return "redirect:/products/" + id + "#reviews";
+        }
+
+        if (productReviewRepository.existsByUser_IdAndProduct_Id(currentUser.getId(), id)) {
+            redirectAttributes.addFlashAttribute("error", "Bạn đã gửi đánh giá cho sản phẩm này trước đó.");
+            return "redirect:/products/" + id + "#reviews";
+        }
+
+        if (rating == null || rating < 1 || rating > 5) {
+            redirectAttributes.addFlashAttribute("error", "Vui lòng chọn số sao đánh giá hợp lệ từ 1 đến 5.");
+            return "redirect:/products/" + id + "#reviews";
+        }
+
+        String cleanComment = comment != null ? comment.trim() : "";
+        if (cleanComment.length() < 5) {
+            redirectAttributes.addFlashAttribute("error", "Vui lòng nhập nhận xét chi tiết ít nhất 5 ký tự.");
+            return "redirect:/products/" + id + "#reviews";
+        }
+        if (cleanComment.length() > 1500) {
+            cleanComment = cleanComment.substring(0, 1500);
+        }
+
+        ProductReview review = ProductReview.builder()
+                .product(product)
+                .user(currentUser)
+                .rating(rating)
+                .comment(cleanComment)
+                .approved(true)
+                .build();
+        productReviewRepository.save(review);
+
+        redirectAttributes.addFlashAttribute("success", "Cảm ơn bạn đã gửi đánh giá xác thực cho đồng hồ \"" + product.getName() + "\"!");
+        return "redirect:/products/" + id + "#reviews";
+    }
+
+    private User resolveCurrentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            return null;
+        }
+        Object principal = auth.getPrincipal();
+        if (principal instanceof CustomUserDetails details && details.getUser() != null) {
+            return userRepository.findById(details.getUser().getId()).orElse(details.getUser());
+        }
+        if (principal instanceof OAuth2User oauth2User) {
+            String email = oauth2User.getAttribute("email");
+            if (email != null && !email.isBlank()) {
+                return userRepository.findByEmail(email.trim()).orElse(null);
+            }
+        }
+        if (auth.getName() != null && !auth.getName().isBlank()) {
+            return userRepository.findByEmail(auth.getName().trim()).orElse(null);
+        }
+        return null;
     }
 
     private void recordSearchTrackingIfNeeded(HttpServletRequest request, String keyword) {

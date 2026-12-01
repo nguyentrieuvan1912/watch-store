@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/admin-layout :: head('Quản Lý Đơn Hàng')}"></head>
 <body>
     <div class="container-fluid">
@@ -7,57 +7,121 @@
             <nav th:replace="~{fragments/admin-layout :: sidebar}"></nav>
             
             <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div th:replace="~{fragments/admin-layout :: topbar('Quản Lý Đơn Hàng')}"></div>
+
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
                     <div>
-                        <h1 class="h3 fw-bold text-slate">Quản Lý Đơn Hàng</h1>
-                        <p class="text-muted small mb-0">Theo dõi toàn bộ đơn hàng và cập nhật tiến độ vận chuyển</p>
+                        <h1 class="h3 fw-bold text-slate mb-1">Quản Lý Đơn Hàng</h1>
+                        <p class="text-muted small mb-0">Tìm kiếm, lọc theo trạng thái vận đơn/thanh toán và xử lý đơn hàng nhanh chóng</p>
                     </div>
                 </div>
                 
                 <div th:replace="~{fragments/admin-layout :: alerts}"></div>
+
+                <!-- Thanh Tìm kiếm & Bộ lọc -->
+                <div class="ws-admin-card p-3 mb-4">
+                    <form th:action="@{/admin/orders}" method="get" class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-secondary mb-1">Tìm kiếm</label>
+                            <input type="text" name="keyword" class="form-control form-control-sm"
+                                   placeholder="Mã đơn, tên người nhận, SĐT..." th:value="${keyword}">
+                        </div>
+                        <div class="col-sm-4 col-md-2">
+                            <label class="form-label small fw-bold text-secondary mb-1">Trạng thái đơn</label>
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="PENDING" th:selected="${status != null and status.name() == 'PENDING'}">Chờ xác nhận</option>
+                                <option value="CONFIRMED" th:selected="${status != null and status.name() == 'CONFIRMED'}">Đã xác nhận</option>
+                                <option value="PROCESSING" th:selected="${status != null and status.name() == 'PROCESSING'}">Đang đóng gói</option>
+                                <option value="SHIPPED" th:selected="${status != null and status.name() == 'SHIPPED'}">Đang giao hàng</option>
+                                <option value="COMPLETED" th:selected="${status != null and status.name() == 'COMPLETED'}">Hoàn thành</option>
+                                <option value="CANCELLED" th:selected="${status != null and status.name() == 'CANCELLED'}">Đã hủy</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 col-md-2">
+                            <label class="form-label small fw-bold text-secondary mb-1">Phương thức TT</label>
+                            <select name="paymentMethod" class="form-select form-select-sm">
+                                <option value="">Tất cả</option>
+                                <option value="COD" th:selected="${paymentMethod != null and paymentMethod.name() == 'COD'}">COD (Tiền mặt)</option>
+                                <option value="ONLINE" th:selected="${paymentMethod != null and paymentMethod.name() == 'ONLINE'}">VietQR / Online</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 col-md-2">
+                            <label class="form-label small fw-bold text-secondary mb-1">Trạng thái TT</label>
+                            <select name="paymentStatus" class="form-select form-select-sm">
+                                <option value="">Tất cả</option>
+                                <option value="PENDING" th:selected="${paymentStatus != null and paymentStatus.name() == 'PENDING'}">Chờ thanh toán</option>
+                                <option value="PAID" th:selected="${paymentStatus != null and paymentStatus.name() == 'PAID'}">Đã thanh toán</option>
+                                <option value="FAILED" th:selected="${paymentStatus != null and paymentStatus.name() == 'FAILED'}">Thất bại</option>
+                                <option value="REFUNDED" th:selected="${paymentStatus != null and paymentStatus.name() == 'REFUNDED'}">Đã hoàn tiền</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold flex-grow-1">
+                                <i class="bi bi-funnel-fill me-1"></i>Lọc đơn
+                            </button>
+                            <a th:if="${(keyword != null and !keyword.isEmpty()) or status != null or paymentMethod != null or paymentStatus != null}"
+                               th:href="@{/admin/orders}" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="Đặt lại">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
                 
-                <div class="card shadow-sm border-0">
+                <div class="ws-admin-card overflow-hidden">
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th style="width: 80px;">Mã ĐH</th>
+                                        <th class="ps-3" style="width: 80px;">Mã ĐH</th>
                                         <th>Khách hàng</th>
                                         <th>Thời gian</th>
                                         <th class="text-end">Tổng tiền</th>
-                                        <th class="text-center">Trạng thái</th>
-                                        <th class="text-end" style="width: 170px;">Thao tác</th>
+                                        <th class="text-center">Thanh toán</th>
+                                        <th class="text-center">Trạng thái đơn</th>
+                                        <th class="text-end pe-3" style="width: 170px;">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr th:each="order : ${orders}">
-                                        <td class="fw-bold">#<span th:text="${order.id}">1</span></td>
+                                        <td class="ps-3 fw-bold">#<span th:text="${order.id}">1</span></td>
                                         <td>
                                             <div class="fw-semibold" th:text="${order.receiverName}">Name</div>
                                             <small class="text-muted"><i class="bi bi-telephone me-1"></i><span th:text="${order.phone}">Phone</span></small>
                                         </td>
                                         <td>
-                                            <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">Date</span>
+                                            <span th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm') : '--'}">Date</span>
                                         </td>
-                                        <td class="text-end fw-bold text-primary" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}">
+                                        <td class="text-end fw-bold text-primary" th:text="${order.totalAmount != null ? #numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">
                                             0 đ
                                         </td>
                                         <td class="text-center">
-                                            <span th:if="${order.status.name() == 'PENDING'}" class="badge bg-warning text-dark px-3 py-2">Chờ xử lý</span>
-                                            <span th:if="${order.status.name() == 'CONFIRMED'}" class="badge bg-info text-dark px-3 py-2">Đã xác nhận</span>
-                                            <span th:if="${order.status.name() == 'PROCESSING'}" class="badge bg-primary px-3 py-2">Đóng gói</span>
-                                            <span th:if="${order.status.name() == 'SHIPPED'}" class="badge bg-primary px-3 py-2">Đang giao</span>
-                                            <span th:if="${order.status.name() == 'COMPLETED'}" class="badge bg-success px-3 py-2">Hoàn tất</span>
-                                            <span th:if="${order.status.name() == 'CANCELLED'}" class="badge bg-danger px-3 py-2">Đã hủy</span>
+                                            <span class="badge bg-light text-dark border me-1"
+                                                  th:text="${order.payment != null and order.payment.method != null ? (order.payment.method.name() == 'ONLINE' ? 'VietQR' : 'COD') : 'COD'}">COD</span>
+                                            <span class="badge rounded-pill"
+                                                  th:if="${order.payment != null and order.payment.status != null}"
+                                                  th:classappend="${order.payment.status.name() == 'PAID' ? 'bg-success' : (order.payment.status.name() == 'FAILED' ? 'bg-danger' : (order.payment.status.name() == 'REFUNDED' ? 'bg-info text-dark' : 'bg-warning text-dark'))}"
+                                                  th:text="${order.payment.status.name() == 'PAID' ? 'Đã TT' : (order.payment.status.name() == 'FAILED' ? 'Thất bại' : (order.payment.status.name() == 'REFUNDED' ? 'Hoàn tiền' : 'Chờ TT'))}">
+                                                Chờ TT
+                                            </span>
                                         </td>
-                                        <td class="text-end">
+                                        <td class="text-center">
+                                            <span th:if="${order.status.name() == 'PENDING'}" class="badge rounded-pill bg-warning text-dark px-3 py-1.5">Chờ xác nhận</span>
+                                            <span th:if="${order.status.name() == 'CONFIRMED'}" class="badge rounded-pill bg-info text-dark px-3 py-1.5">Đã xác nhận</span>
+                                            <span th:if="${order.status.name() == 'PROCESSING'}" class="badge rounded-pill bg-primary px-3 py-1.5">Đang đóng gói</span>
+                                            <span th:if="${order.status.name() == 'SHIPPED'}" class="badge rounded-pill bg-primary px-3 py-1.5">Đang giao hàng</span>
+                                            <span th:if="${order.status.name() == 'COMPLETED'}" class="badge rounded-pill bg-success px-3 py-1.5">Hoàn thành</span>
+                                            <span th:if="${order.status.name() == 'CANCELLED'}" class="badge rounded-pill bg-danger px-3 py-1.5">Đã hủy</span>
+                                        </td>
+                                        <td class="text-end pe-3">
                                             <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="btn btn-sm btn-outline-primary me-1" title="Xem chi tiết">
                                                 <i class="bi bi-eye"></i> Chi tiết
                                             </a>
                                             <form th:if="${order.status.name() != 'COMPLETED' and order.status.name() != 'CANCELLED'}" 
                                                   th:action="@{/admin/orders/cancel/{id}(id=${order.id})}" method="post" class="d-inline"
-                                                  onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
+                                                  th:attr="data-order-id=${order.id}"
+                                                  onsubmit="return confirmAdminForm(event, this, 'Hủy đơn hàng #' + this.dataset.orderId, 'Bạn có chắc chắn muốn hủy đơn hàng này? Tồn kho sẽ được hoàn lại (và đơn đã thanh toán sẽ chuyển sang Đã hoàn tiền).', 'Hủy đơn hàng', 'btn-danger');">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Hủy đơn">
                                                     <i class="bi bi-x-circle"></i>
                                                 </button>
@@ -65,13 +129,15 @@
                                         </td>
                                     </tr>
                                     <tr th:if="${#lists.isEmpty(orders)}">
-                                        <td colspan="6" class="text-center py-4 text-muted">
-                                            Chưa có đơn hàng nào trong hệ thống.
+                                        <td colspan="7" class="text-center py-5 text-muted">
+                                            <i class="bi bi-receipt display-6 d-block mb-2 opacity-50"></i>
+                                            Không tìm thấy đơn hàng nào khớp với tiêu chí lọc.
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
+                        <div th:replace="~{fragments/admin-layout :: pagination(${orderPage}, '/admin/orders')}"></div>
                     </div>
                 </div>
             </main>

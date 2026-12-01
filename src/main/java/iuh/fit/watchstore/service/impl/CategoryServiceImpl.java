@@ -33,29 +33,38 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public Category createCategory(Category category) {
-        if (categoryRepository.existsByName(category.getName())) {
-            throw new InvalidOperationException("Category name already exists");
+        String name = category.getName() != null ? category.getName().trim() : "";
+        if (name.isEmpty()) {
+            throw new InvalidOperationException("Vui lòng nhập tên danh mục!");
         }
+        if (categoryRepository.existsByNameIgnoreCase(name)) {
+            throw new InvalidOperationException("Tên danh mục \"" + name + "\" đã tồn tại!");
+        }
+        category.setName(name);
         return categoryRepository.save(category);
     }
 
     @Override
     public Category updateCategory(Long id, Category categoryDetails) {
         Category category = getCategoryById(id);
-        if (!category.getName().equals(categoryDetails.getName()) && categoryRepository.existsByName(categoryDetails.getName())) {
-            throw new InvalidOperationException("Category name already exists");
+        String name = categoryDetails.getName() != null ? categoryDetails.getName().trim() : "";
+        if (name.isEmpty()) {
+            throw new InvalidOperationException("Vui lòng nhập tên danh mục!");
         }
-        category.setName(categoryDetails.getName());
+        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
+            throw new InvalidOperationException("Tên danh mục \"" + name + "\" đã tồn tại!");
+        }
+        category.setName(name);
         return categoryRepository.save(category);
     }
 
     @Override
     public void deleteCategory(Long id) {
         if (!categoryRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Category not found with id: " + id);
+            throw new ResourceNotFoundException("Không tìm thấy danh mục #" + id);
         }
         if (productRepository.existsByCategory_Id(id)) {
-            throw new InvalidOperationException("Cannot delete Category because it is linked to one or more products");
+            throw new InvalidOperationException("Không thể xóa danh mục vì vẫn còn sản phẩm thuộc danh mục này!");
         }
         categoryRepository.deleteById(id);
     }

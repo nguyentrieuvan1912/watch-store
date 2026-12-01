@@ -33,29 +33,38 @@ public class BrandServiceImpl implements BrandService {
 
     @Override
     public Brand createBrand(Brand brand) {
-        if (brandRepository.existsByName(brand.getName())) {
-            throw new InvalidOperationException("Brand name already exists");
+        String name = brand.getName() != null ? brand.getName().trim() : "";
+        if (name.isEmpty()) {
+            throw new InvalidOperationException("Vui lòng nhập tên thương hiệu!");
         }
+        if (brandRepository.existsByNameIgnoreCase(name)) {
+            throw new InvalidOperationException("Tên thương hiệu \"" + name + "\" đã tồn tại!");
+        }
+        brand.setName(name);
         return brandRepository.save(brand);
     }
 
     @Override
     public Brand updateBrand(Long id, Brand brandDetails) {
         Brand brand = getBrandById(id);
-        if (!brand.getName().equals(brandDetails.getName()) && brandRepository.existsByName(brandDetails.getName())) {
-            throw new InvalidOperationException("Brand name already exists");
+        String name = brandDetails.getName() != null ? brandDetails.getName().trim() : "";
+        if (name.isEmpty()) {
+            throw new InvalidOperationException("Vui lòng nhập tên thương hiệu!");
         }
-        brand.setName(brandDetails.getName());
+        if (brandRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
+            throw new InvalidOperationException("Tên thương hiệu \"" + name + "\" đã tồn tại!");
+        }
+        brand.setName(name);
         return brandRepository.save(brand);
     }
 
     @Override
     public void deleteBrand(Long id) {
         if (!brandRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Brand not found with id: " + id);
+            throw new ResourceNotFoundException("Không tìm thấy thương hiệu #" + id);
         }
         if (productRepository.existsByBrand_Id(id)) {
-            throw new InvalidOperationException("Cannot delete Brand because it is linked to one or more products");
+            throw new InvalidOperationException("Không thể xóa thương hiệu vì vẫn còn sản phẩm thuộc thương hiệu này!");
         }
         brandRepository.deleteById(id);
     }

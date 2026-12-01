@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Hộp thư Hỗ trợ Khách hàng')}"></head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <nav th:replace="~{fragments/admin-layout :: sidebar}"></nav>
+
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div th:replace="~{fragments/admin-layout :: topbar('Hộp Thư Hỗ Trợ CSKH')}"></div>
+
+                <!-- Page Header -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <div>
+                        <span class="text-uppercase fw-bold small" style="color: #d97706; letter-spacing: 0.8px;">CUSTOMER SUPPORT INBOX</span>
+                        <h2 class="fw-extrabold mb-1" style="color: var(--ws-primary-dark);">Hộp Thư Hỗ Trợ (Support Tickets)</h2>
+                        <p class="text-muted mb-0 small">Tiếp nhận câu hỏi trực tiếp từ tab Nhân viên CSKH phía khách hàng và phản hồi ngay lập tức</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill px-3 py-2 bg-danger-subtle text-danger border border-danger-subtle fw-semibold">
+                            <i class="bi bi-envelope-exclamation-fill me-1"></i>
+                            <span th:text="${openCount}">0</span> yêu cầu chờ xử lý
+                        </span>
+                    </div>
+                </div>
+
+                <div th:replace="~{fragments/admin-layout :: alerts}"></div>
+
+                <!-- Filter Tabs + Search & Handler Filter -->
+                <div class="ws-admin-card p-3 mb-4">
+                    <div class="d-flex flex-wrap align-items-center gap-2 pb-3 mb-3 border-bottom">
+                        <a th:href="@{/admin/support(handler=${selectedHandler != 'ALL' ? selectedHandler : null}, keyword=${keyword})}"
+                           class="btn btn-sm rounded-pill px-3 fw-semibold"
+                           th:classappend="${selectedStatus == 'ALL' ? 'btn-primary shadow-sm' : 'btn-outline-secondary'}">
+                            Tất cả <span class="badge rounded-pill bg-white text-dark ms-1" th:text="${allCount}">0</span>
+                        </a>
+                        <a th:href="@{/admin/support(status='OPEN', handler=${selectedHandler != 'ALL' ? selectedHandler : null}, keyword=${keyword})}"
+                           class="btn btn-sm rounded-pill px-3 fw-semibold"
+                           th:classappend="${selectedStatus == 'OPEN' ? 'btn-warning text-dark shadow-sm' : 'btn-outline-warning text-dark'}">
+                            <i class="bi bi-hourglass-split me-1"></i>Chờ xử lý (OPEN)
+                            <span class="badge rounded-pill bg-danger text-white ms-1" th:text="${openCount}">0</span>
+                        </a>
+                        <a th:href="@{/admin/support(status='REPLIED', handler=${selectedHandler != 'ALL' ? selectedHandler : null}, keyword=${keyword})}"
+                           class="btn btn-sm rounded-pill px-3 fw-semibold"
+                           th:classappend="${selectedStatus == 'REPLIED' ? 'btn-success shadow-sm' : 'btn-outline-success'}">
+                            <i class="bi bi-check2-circle me-1"></i>Đã phản hồi (REPLIED)
+                            <span class="badge rounded-pill bg-white text-success ms-1" th:text="${repliedCount}">0</span>
+                        </a>
+                        <a th:href="@{/admin/support(status='CLOSED', handler=${selectedHandler != 'ALL' ? selectedHandler : null}, keyword=${keyword})}"
+                           class="btn btn-sm rounded-pill px-3 fw-semibold"
+                           th:classappend="${selectedStatus == 'CLOSED' ? 'btn-dark shadow-sm' : 'btn-outline-dark'}">
+                            <i class="bi bi-lock-fill me-1"></i>Đã đóng (CLOSED)
+                            <span class="badge rounded-pill bg-light text-dark ms-1" th:text="${closedCount}">0</span>
+                        </a>
+                    </div>
+
+                    <form th:action="@{/admin/support}" method="get" class="row g-2 align-items-end">
+                        <input type="hidden" name="status" th:if="${selectedStatus != 'ALL'}" th:value="${selectedStatus}">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-secondary mb-1">Tìm kiếm</label>
+                            <input type="text" name="keyword" class="form-control form-control-sm"
+                                   placeholder="Tên khách hàng, SĐT/Email, nội dung câu hỏi..." th:value="${keyword}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-secondary mb-1">Nguồn phản hồi</label>
+                            <select name="handler" class="form-select form-select-sm">
+                                <option value="ALL" th:selected="${selectedHandler == 'ALL'}">Tất cả nguồn</option>
+                                <option value="AI" th:selected="${selectedHandler == 'AI'}">AI đã trả lời</option>
+                                <option value="HUMAN" th:selected="${selectedHandler == 'HUMAN'}">Nhân viên trả lời</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold flex-grow-1">
+                                <i class="bi bi-search me-1"></i>Tìm &amp; Lọc
+                            </button>
+                            <a th:if="${(keyword != null and !keyword.isEmpty()) or selectedHandler != 'ALL' or selectedStatus != 'ALL'}"
+                               th:href="@{/admin/support}" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="Đặt lại">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tickets List -->
+                <div class="ws-admin-card overflow-hidden">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4" style="width: 85px;">Mã</th>
+                                        <th style="width: 230px;">Khách hàng &amp; Liên hệ</th>
+                                        <th>Nội dung yêu cầu &amp; Phản hồi</th>
+                                        <th class="text-center" style="width: 140px;">Trạng thái</th>
+                                        <th class="text-end pe-4" style="width: 165px;">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="ticket : ${tickets}">
+                                        <td class="ps-4 fw-bold" th:text="${'#' + ticket.id}">#1</td>
+                                        <td>
+                                            <div class="fw-bold text-dark d-flex align-items-center gap-1.5">
+                                                <span th:text="${ticket.customerName}">Tên khách</span>
+                                                <span th:if="${ticket.user != null}" class="badge bg-primary-subtle text-primary border" style="font-size: 0.65rem;">Thành viên</span>
+                                                <span th:unless="${ticket.user != null}" class="badge bg-light text-secondary border" style="font-size: 0.65rem;">Vãng lai</span>
+                                            </div>
+                                            <small class="text-muted d-block mt-1">
+                                                <i class="bi bi-telephone-outbound me-1 text-warning"></i>
+                                                <span th:text="${ticket.customerContact}">Liên hệ</span>
+                                            </small>
+                                            <small class="text-muted d-block" style="font-size: 0.74rem;">
+                                                <i class="bi bi-clock me-1"></i>
+                                                <span th:text="${ticket.createdAt != null ? #temporals.format(ticket.createdAt, 'dd/MM/yyyy HH:mm') : '--'}"></span>
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="p-2.5 rounded-3 bg-light border mb-2">
+                                                <div class="small fw-semibold text-secondary mb-1">
+                                                    <i class="bi bi-chat-quote-fill text-warning me-1"></i>Khách hàng hỏi:
+                                                </div>
+                                                <div class="text-dark small" style="white-space: pre-wrap;" th:text="${ticket.message}">Nội dung</div>
+                                            </div>
+                                            <div th:if="${ticket.adminReply != null and !#strings.isEmpty(ticket.adminReply)}"
+                                                 class="p-2.5 rounded-3 border"
+                                                 th:style="${ticket.handledByAi != null and ticket.handledByAi ? 'background: #fffbeb; border-color: #fde68a !important;' : 'background: #ecfdf5; border-color: #a7f3d0 !important;'}">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span th:if="${ticket.handledByAi != null and ticket.handledByAi}" class="small fw-bold" style="color: #b45309;">
+                                                        <i class="bi bi-robot me-1"></i>Trợ lý AI CSKH đã tự trả lời:
+                                                    </span>
+                                                    <span th:unless="${ticket.handledByAi != null and ticket.handledByAi}" class="small fw-bold text-success">
+                                                        <i class="bi bi-headset me-1"></i>Nhân viên CSKH đã trả lời:
+                                                    </span>
+                                                    <small class="text-muted" style="font-size: 0.72rem;"
+                                                           th:text="${ticket.repliedAt != null ? #temporals.format(ticket.repliedAt, 'dd/MM/yyyy HH:mm') : ''}"></small>
+                                                </div>
+                                                <div class="text-dark small" style="white-space: pre-wrap;" th:text="${ticket.adminReply}">Phản hồi</div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span th:if="${ticket.status.name() == 'OPEN'}" class="badge rounded-pill bg-warning text-dark px-3 py-2">
+                                                <i class="bi bi-hourglass-split me-1"></i>Chờ nhân viên
+                                            </span>
+                                            <span th:if="${ticket.status.name() == 'REPLIED' and ticket.handledByAi != null and ticket.handledByAi}"
+                                                  class="badge rounded-pill bg-dark text-warning border border-warning px-3 py-2">
+                                                <i class="bi bi-robot me-1"></i>AI đã tự trả lời
+                                            </span>
+                                            <span th:if="${ticket.status.name() == 'REPLIED' and (ticket.handledByAi == null or !ticket.handledByAi)}"
+                                                  class="badge rounded-pill bg-success px-3 py-2">
+                                                <i class="bi bi-check-circle-fill me-1"></i>Nhân viên đã trả lời
+                                            </span>
+                                            <span th:if="${ticket.status.name() == 'CLOSED'}" class="badge rounded-pill bg-secondary px-3 py-2">
+                                                <i class="bi bi-lock-fill me-1"></i>Đã đóng
+                                            </span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <div class="d-flex flex-column gap-1.5 align-items-end">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#replyTicketModal"
+                                                        th:attr="data-ticket-id=${ticket.id},
+                                                                 data-customer-name=${ticket.customerName},
+                                                                 data-customer-contact=${ticket.customerContact},
+                                                                 data-customer-message=${ticket.message},
+                                                                 data-existing-reply=${ticket.adminReply != null ? ticket.adminReply : ''}"
+                                                        onclick="openReplyModal(this)">
+                                                    <i class="bi bi-reply-fill me-1"></i>
+                                                    <span th:text="${ticket.status.name() == 'OPEN' ? 'Phản hồi' : (ticket.handledByAi != null and ticket.handledByAi ? 'Bổ sung / Ghi đè' : 'Sửa phản hồi')}">Phản hồi</span>
+                                                </button>
+                                                <form th:if="${ticket.status.name() != 'CLOSED'}"
+                                                      th:action="@{/admin/support/{id}/close(id=${ticket.id})}"
+                                                      method="post" class="m-0"
+                                                      th:attr="data-ticket-id=${ticket.id}"
+                                                      onsubmit="return confirmAdminForm(event, this, 'Đóng ticket #' + this.dataset.ticketId, 'Xác nhận đóng yêu cầu hỗ trợ này?', 'Đóng ticket', 'btn-dark');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3" style="font-size: 0.74rem;">
+                                                        <i class="bi bi-check2-all me-1"></i>Đóng ticket
+                                                    </button>
+                                                </form>
+                                                <form th:if="${ticket.status.name() == 'CLOSED'}"
+                                                      th:action="@{/admin/support/{id}/reopen(id=${ticket.id})}"
+                                                      method="post" class="m-0"
+                                                      th:attr="data-ticket-id=${ticket.id}"
+                                                      onsubmit="return confirmAdminForm(event, this, 'Mở lại ticket #' + this.dataset.ticketId, 'Chuyển yêu cầu hỗ trợ này trở lại trạng thái Chờ xử lý (OPEN)?', 'Mở lại', 'btn-warning text-dark');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-3" style="font-size: 0.74rem;">
+                                                        <i class="bi bi-arrow-counterclockwise me-1"></i>Mở lại
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(tickets)}">
+                                        <td colspan="5" class="text-center py-5 text-muted">
+                                            <i class="bi bi-inbox display-5 d-block mb-2 opacity-50"></i>
+                                            <div class="fw-semibold">Chưa có yêu cầu hỗ trợ nào khớp với tiêu chí lọc.</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div th:replace="~{fragments/admin-layout :: pagination(${ticketPage}, '/admin/support')}"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Phản hồi Support Ticket -->
+    <div class="modal fade" id="replyTicketModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-headset text-warning me-2"></i>Phản hồi Yêu cầu Hỗ trợ <span id="modalTicketCode" class="text-warning">#</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="replyTicketForm" method="post">
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <div class="modal-body p-4">
+                        <div class="p-3 rounded-3 bg-light border mb-3">
+                            <div class="d-flex flex-wrap justify-content-between gap-2 mb-2 small">
+                                <span><strong>Khách hàng:</strong> <span id="modalCustomerName"></span></span>
+                                <span><strong>Liên hệ:</strong> <span id="modalCustomerContact" class="text-primary fw-semibold"></span></span>
+                            </div>
+                            <div class="small text-secondary mb-1 fw-semibold">Nội dung câu hỏi:</div>
+                            <div id="modalCustomerMessage" class="text-dark" style="white-space: pre-wrap;"></div>
+                        </div>
+
+                        <div class="mb-0">
+                            <label for="modalAdminReplyInput" class="form-label fw-bold text-dark">
+                                Nội dung phản hồi từ CSKH Watch Store <span class="text-danger">*</span>
+                            </label>
+                            <textarea id="modalAdminReplyInput" name="adminReply" rows="4" required
+                                      class="form-control rounded-3"
+                                      placeholder="Nhập câu trả lời chi tiết, lịch sự cho khách hàng..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light border-top">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                            <i class="bi bi-send-fill me-1"></i>Gửi phản hồi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/admin-layout :: scripts}"></div>
+    <script>
+        function openReplyModal(btn) {
+            const id = btn.getAttribute('data-ticket-id');
+            const name = btn.getAttribute('data-customer-name') || '';
+            const contact = btn.getAttribute('data-customer-contact') || '';
+            const msg = btn.getAttribute('data-customer-message') || '';
+            const existingReply = btn.getAttribute('data-existing-reply') || '';
+
+            document.getElementById('modalTicketCode').textContent = '#' + id;
+            document.getElementById('modalCustomerName').textContent = name;
+            document.getElementById('modalCustomerContact').textContent = contact;
+            document.getElementById('modalCustomerMessage').textContent = msg;
+            document.getElementById('modalAdminReplyInput').value = existingReply;
+            document.getElementById('replyTicketForm').action = '/admin/support/' + id + '/reply';
+        }
+    </script>
+</body>
+</html>

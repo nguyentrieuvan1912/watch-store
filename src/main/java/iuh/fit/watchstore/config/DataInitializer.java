@@ -6,7 +6,10 @@ import iuh.fit.watchstore.entity.Order;
 import iuh.fit.watchstore.entity.OrderDetail;
 import iuh.fit.watchstore.entity.Payment;
 import iuh.fit.watchstore.entity.Product;
+import iuh.fit.watchstore.entity.ProductReview;
 import iuh.fit.watchstore.entity.User;
+import iuh.fit.watchstore.entity.Voucher;
+import iuh.fit.watchstore.entity.enums.DiscountType;
 import iuh.fit.watchstore.entity.enums.OrderStatus;
 import iuh.fit.watchstore.entity.enums.PaymentMethod;
 import iuh.fit.watchstore.entity.enums.PaymentStatus;
@@ -16,7 +19,9 @@ import iuh.fit.watchstore.repository.CategoryRepository;
 import iuh.fit.watchstore.repository.OrderDetailRepository;
 import iuh.fit.watchstore.repository.OrderRepository;
 import iuh.fit.watchstore.repository.ProductRepository;
+import iuh.fit.watchstore.repository.ProductReviewRepository;
 import iuh.fit.watchstore.repository.UserRepository;
+import iuh.fit.watchstore.repository.VoucherRepository;
 import iuh.fit.watchstore.service.ProductRecommendationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,10 +31,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -42,6 +50,8 @@ public class DataInitializer implements CommandLineRunner {
         private final ProductRepository productRepository;
         private final OrderRepository orderRepository;
         private final OrderDetailRepository orderDetailRepository;
+        private final VoucherRepository voucherRepository;
+        private final ProductReviewRepository productReviewRepository;
         private final PasswordEncoder passwordEncoder;
         private final JdbcTemplate jdbcTemplate;
         private final ProductRecommendationService productRecommendationService;
@@ -52,6 +62,8 @@ public class DataInitializer implements CommandLineRunner {
                         ProductRepository productRepository,
                         OrderRepository orderRepository,
                         OrderDetailRepository orderDetailRepository,
+                        VoucherRepository voucherRepository,
+                        ProductReviewRepository productReviewRepository,
                         PasswordEncoder passwordEncoder,
                         JdbcTemplate jdbcTemplate,
                         ProductRecommendationService productRecommendationService) {
@@ -61,6 +73,8 @@ public class DataInitializer implements CommandLineRunner {
                 this.productRepository = productRepository;
                 this.orderRepository = orderRepository;
                 this.orderDetailRepository = orderDetailRepository;
+                this.voucherRepository = voucherRepository;
+                this.productReviewRepository = productReviewRepository;
                 this.passwordEncoder = passwordEncoder;
                 this.jdbcTemplate = jdbcTemplate;
                 this.productRecommendationService = productRecommendationService;
@@ -2048,7 +2062,117 @@ public class DataInitializer implements CommandLineRunner {
                 // 5. Seed 10 Sample Orders across the last 7 days for Admin Charts & Reports
                 seedSampleOrdersForAnalytics();
 
+                // 6. Seed Sample Vouchers & Verified Reviews (chỉ seed khi bảng đang trống)
+                seedSampleVouchers();
+                seedSampleProductReviews();
+
                 log.info("Data initialization completed.");
+        }
+
+        private void seedSampleVouchers() {
+                if (voucherRepository.count() > 0) {
+                        return;
+                }
+                log.info("Seeding 3 sample vouchers (WELCOME10, LUXURY500K, VIP20)...");
+                LocalDateTime now = LocalDateTime.now();
+                List<Voucher> vouchers = List.of(
+                                Voucher.builder()
+                                                .code("WELCOME10")
+                                                .description("Giảm 10% tối đa 1.000.000đ cho khách hàng mới (đơn từ 2.000.000đ)")
+                                                .discountType(DiscountType.PERCENT)
+                                                .discountValue(BigDecimal.valueOf(10))
+                                                .maxDiscountAmount(BigDecimal.valueOf(1_000_000))
+                                                .minOrderAmount(BigDecimal.valueOf(2_000_000))
+                                                .usageLimit(200)
+                                                .usedCount(0)
+                                                .startDate(now.minusDays(1))
+                                                .endDate(now.plusMonths(6))
+                                                .active(true)
+                                                .build(),
+                                Voucher.builder()
+                                                .code("LUXURY500K")
+                                                .description("Giảm trực tiếp 500.000đ cho đơn đồng hồ cao cấp từ 5.000.000đ")
+                                                .discountType(DiscountType.FIXED)
+                                                .discountValue(BigDecimal.valueOf(500_000))
+                                                .minOrderAmount(BigDecimal.valueOf(5_000_000))
+                                                .usageLimit(100)
+                                                .usedCount(0)
+                                                .startDate(now.minusDays(1))
+                                                .endDate(now.plusMonths(6))
+                                                .active(true)
+                                                .build(),
+                                Voucher.builder()
+                                                .code("VIP20")
+                                                .description("Ưu đãi VIP giảm 20% tối đa 3.000.000đ cho đơn từ 15.000.000đ")
+                                                .discountType(DiscountType.PERCENT)
+                                                .discountValue(BigDecimal.valueOf(20))
+                                                .maxDiscountAmount(BigDecimal.valueOf(3_000_000))
+                                                .minOrderAmount(BigDecimal.valueOf(15_000_000))
+                                                .usageLimit(50)
+                                                .usedCount(0)
+                                                .startDate(now.minusDays(1))
+                                                .endDate(now.plusMonths(6))
+                                                .active(true)
+                                                .build()
+                );
+                voucherRepository.saveAll(vouchers);
+        }
+
+        private void seedSampleProductReviews() {
+                if (productReviewRepository.count() > 0) {
+                        return;
+                }
+                List<Order> completedOrders = orderRepository.findByStatus(OrderStatus.COMPLETED);
+                if (completedOrders.isEmpty()) {
+                        return;
+                }
+
+                String[] sampleComments = {
+                                "Đồng hồ bên ngoài hoàn thiện cực kỳ tinh xảo, mặt kính trong veo, hộp sổ và thẻ bảo hành chính hãng đầy đủ. Giao hàng nhanh và đóng gói rất sang trọng!",
+                                "Đeo lên tay rất đầm và ôm cổ tay, chạy giờ chuẩn xác. Nhân viên tư vấn chọn size cực nhiệt tình, chắc chắn sẽ tiếp tục ủng hộ Watch Store.",
+                                "Chất lượng vượt mong đợi so với tầm giá, thiết kế lịch lãm đi làm hay dự tiệc đều nổi bật. Rất hài lòng với dịch vụ bảo hành 5 năm của shop.",
+                                "Sản phẩm chính hãng 100%, dây đeo êm ái, thanh toán VietQR nhanh gọn. Sẽ giới thiệu cho bạn bè ghé mua."
+                };
+                String[] sampleReplies = {
+                                "Watch Store chân thành cảm ơn quý khách đã tin tưởng lựa chọn! Chúc quý khách luôn hài lòng cùng tuyệt tác thời gian này.",
+                                "Cảm ơn quý khách rất nhiều vì phản hồi tích cực! Trong quá trình sử dụng nếu cần vệ sinh hoặc căn chỉnh dây, hãy ghé showroom để được hỗ trợ miễn phí nhé.",
+                                null,
+                                "Watch Store rất vui khi mang lại trải nghiệm mua sắm hài lòng cho quý khách. Hẹn gặp lại quý khách ở những bộ sưu tập mới!"
+                };
+                int[] sampleRatings = { 5, 5, 4, 5 };
+
+                Set<String> seenPairs = new HashSet<>();
+                int created = 0;
+
+                for (Order order : completedOrders) {
+                        if (created >= 4) break;
+                        User buyer = order.getUser();
+                        if (buyer == null) continue;
+                        List<OrderDetail> details = orderDetailRepository.findByOrderIdWithProduct(order.getId());
+                        for (OrderDetail od : details) {
+                                if (created >= 4) break;
+                                Product p = od.getProduct();
+                                if (p == null) continue;
+                                String key = buyer.getId() + "-" + p.getId();
+                                if (seenPairs.contains(key) || productReviewRepository.existsByUser_IdAndProduct_Id(buyer.getId(), p.getId())) {
+                                        continue;
+                                }
+                                seenPairs.add(key);
+                                String reply = sampleReplies[created];
+                                ProductReview rev = ProductReview.builder()
+                                                .product(p)
+                                                .user(buyer)
+                                                .rating(sampleRatings[created])
+                                                .comment(sampleComments[created])
+                                                .adminReply(reply)
+                                                .repliedAt(reply != null ? LocalDateTime.now().minusHours(6L * (created + 1)) : null)
+                                                .approved(true)
+                                                .build();
+                                productReviewRepository.save(rev);
+                                created++;
+                        }
+                }
+                log.info("Seeded {} verified sample product reviews linked to COMPLETED orders.", created);
         }
 
         /**
