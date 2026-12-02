@@ -49,6 +49,21 @@ public class HomeController {
                         .findFirst()
                         .orElse(null));
 
+        Product menHeroWatch = products.stream()
+                .filter(p -> p.getImage() != null && !p.getImage().isBlank() && p.getStock() != null && p.getStock() > 0)
+                .filter(p -> (p.getGender() != null && p.getGender().toLowerCase().contains("nam")) ||
+                             (p.getCategory() != null && p.getCategory().getName() != null && p.getCategory().getName().toLowerCase().contains("nam")))
+                .filter(p -> heroWatch == null || !p.getId().equals(heroWatch.getId()))
+                .findFirst()
+                .orElse(heroWatch);
+
+        Product womenHeroWatch = products.stream()
+                .filter(p -> p.getImage() != null && !p.getImage().isBlank() && p.getStock() != null && p.getStock() > 0)
+                .filter(p -> (p.getGender() != null && (p.getGender().toLowerCase().contains("nữ") || p.getGender().toLowerCase().contains("nu"))) ||
+                             (p.getCategory() != null && p.getCategory().getName() != null && p.getCategory().getName().toLowerCase().contains("nữ")))
+                .findFirst()
+                .orElse(heroWatch);
+
         List<ProductReview> featuredReviews = Collections.emptyList();
         try {
             featuredReviews = productReviewRepository.findFeaturedApprovedReviews(PageRequest.of(0, 3));
@@ -59,6 +74,8 @@ public class HomeController {
         model.addAttribute("categories", categories);
         model.addAttribute("brands", brands);
         model.addAttribute("heroWatch", heroWatch);
+        model.addAttribute("menHeroWatch", menHeroWatch);
+        model.addAttribute("womenHeroWatch", womenHeroWatch);
         model.addAttribute("featuredReviews", featuredReviews);
         return "web/home";
     }
