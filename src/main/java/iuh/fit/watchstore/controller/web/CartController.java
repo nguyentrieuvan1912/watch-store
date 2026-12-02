@@ -1,6 +1,10 @@
 package iuh.fit.watchstore.controller.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import iuh.fit.watchstore.dto.CartApiResponseDto;
 import iuh.fit.watchstore.dto.CartItem;
+import iuh.fit.watchstore.entity.Product;
 import iuh.fit.watchstore.exception.OutOfStockException;
 import iuh.fit.watchstore.repository.ProductRepository;
 import iuh.fit.watchstore.service.CartService;
@@ -14,9 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import iuh.fit.watchstore.entity.Product;
 import java.text.NumberFormat;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -25,6 +27,7 @@ import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/cart")
+@Tag(name = "2. Cart & Compare API", description = "Quản lý giỏ hàng 2 lớp (Session/DB) và so sánh sản phẩm AJAX")
 public class CartController {
 
     public static final String SELECTED_CART_ITEMS_KEY = "SELECTED_CART_ITEM_IDS";
@@ -134,42 +137,43 @@ public class CartController {
 
     @PostMapping("/api/add")
     @ResponseBody
-    public Map<String, Object> addToCartApi(HttpSession session,
-                                            @RequestParam Long productId,
-                                            @RequestParam(defaultValue = "1") int quantity) {
-        Map<String, Object> response = new HashMap<>();
+    @Operation(summary = "Thêm đồng hồ vào giỏ hàng (AJAX)")
+    public CartApiResponseDto addToCartApi(HttpSession session,
+                                           @RequestParam Long productId,
+                                           @RequestParam(defaultValue = "1") int quantity) {
         try {
             cartService.addToCart(session, productId, quantity);
             List<CartItem> cart = cartService.getCartItems(session);
             int totalItems = cart.stream().mapToInt(CartItem::getQuantity).sum();
-            int cartCount = cart.size();
-
-            response.put("success", true);
-            response.put("message", "Đã thêm sản phẩm vào giỏ hàng thành công!");
-            response.put("totalCartItems", totalItems);
-            response.put("cartCount", cartCount);
-            return response;
+            return CartApiResponseDto.builder()
+                    .success(true)
+                    .message("Đã thêm sản phẩm vào giỏ hàng thành công!")
+                    .totalCartItems(totalItems)
+                    .cartCount(cart.size())
+                    .build();
         } catch (OutOfStockException e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return response;
+            return CartApiResponseDto.builder()
+                    .success(false)
+                    .message(e.getMessage())
+                    .build();
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", "Lỗi thêm giỏ hàng: " + e.getMessage());
-            return response;
+            return CartApiResponseDto.builder()
+                    .success(false)
+                    .message("Lỗi thêm giỏ hàng: " + e.getMessage())
+                    .build();
         }
     }
 
     @PostMapping("/api/update")
     @ResponseBody
-    public Map<String, Object> updateQuantityApi(HttpSession session,
-                                                 @RequestParam Long productId,
-                                                 @RequestParam int quantity) {
-        Map<String, Object> response = new HashMap<>();
+    @Operation(summary = "Cập nhật số lượng sản phẩm trong giỏ hàng (AJAX)")
+    public CartApiResponseDto updateQuantityApi(HttpSession session,
+                                                @RequestParam Long productId,
+                                                @RequestParam int quantity) {
         try {
             cartService.updateQuantity(session, productId, quantity);
             List<CartItem> cart = cartService.getCartItems(session);
-            
+
             CartItem updatedItem = cart.stream()
                     .filter(item -> item.getProductId().equals(productId))
                     .findFirst()
@@ -179,55 +183,60 @@ public class CartController {
             int totalItems = cart.stream().mapToInt(CartItem::getQuantity).sum();
             double totalAmount = cart.stream().mapToDouble(i -> i.getPrice() * i.getQuantity()).sum();
 
-            response.put("success", true);
-            response.put("productId", productId);
-            response.put("quantity", updatedItem != null ? updatedItem.getQuantity() : quantity);
-            response.put("stock", updatedItem != null ? updatedItem.getStock() : null);
-            response.put("subtotal", itemSubtotal);
-            response.put("formattedSubtotal", formatVnd(itemSubtotal));
-            response.put("totalCartItems", totalItems);
-            response.put("totalAmount", totalAmount);
-            response.put("formattedTotalAmount", formatVnd(totalAmount));
-            return response;
+            return CartApiResponseDto.builder()
+                    .success(true)
+                    .productId(productId)
+                    .quantity(updatedItem != null ? updatedItem.getQuantity() : quantity)
+                    .stock(updatedItem != null ? updatedItem.getStock() : null)
+                    .subtotal(itemSubtotal)
+                    .formattedSubtotal(formatVnd(itemSubtotal))
+                    .totalCartItems(totalItems)
+                    .totalAmount(totalAmount)
+                    .formattedTotalAmount(formatVnd(totalAmount))
+                    .build();
         } catch (OutOfStockException e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return response;
+            return CartApiResponseDto.builder()
+                    .success(false)
+                    .message(e.getMessage())
+                    .build();
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", "Không thể cập nhật số lượng: " + e.getMessage());
-            return response;
+            return CartApiResponseDto.builder()
+                    .success(false)
+                    .message("Không thể cập nhật số lượng: " + e.getMessage())
+                    .build();
         }
     }
 
     @PostMapping("/api/remove")
     @ResponseBody
-    public Map<String, Object> removeFromCartApi(HttpSession session, @RequestParam Long productId) {
-        Map<String, Object> response = new HashMap<>();
+    @Operation(summary = "Xóa sản phẩm khỏi giỏ hàng (AJAX)")
+    public CartApiResponseDto removeFromCartApi(HttpSession session, @RequestParam Long productId) {
         cartService.removeFromCart(session, productId);
         List<CartItem> cart = cartService.getCartItems(session);
         int totalItems = cart.stream().mapToInt(CartItem::getQuantity).sum();
         double totalAmount = cart.stream().mapToDouble(i -> i.getPrice() * i.getQuantity()).sum();
 
-        response.put("success", true);
-        response.put("message", "Đã xóa sản phẩm khỏi giỏ hàng.");
-        response.put("productId", productId);
-        response.put("cartCount", cart.size());
-        response.put("totalCartItems", totalItems);
-        response.put("totalAmount", totalAmount);
-        response.put("formattedTotalAmount", formatVnd(totalAmount));
-        return response;
+        return CartApiResponseDto.builder()
+                .success(true)
+                .message("Đã xóa sản phẩm khỏi giỏ hàng.")
+                .productId(productId)
+                .cartCount(cart.size())
+                .totalCartItems(totalItems)
+                .totalAmount(totalAmount)
+                .formattedTotalAmount(formatVnd(totalAmount))
+                .build();
     }
 
     @GetMapping("/api/count")
     @ResponseBody
-    public Map<String, Object> getCartCount(HttpSession session) {
-        Map<String, Object> response = new HashMap<>();
+    @Operation(summary = "Lấy tổng số lượng sản phẩm trong giỏ hàng")
+    public CartApiResponseDto getCartCount(HttpSession session) {
         List<CartItem> cart = cartService.getCartItems(session);
         int totalItems = cart.stream().mapToInt(CartItem::getQuantity).sum();
-        response.put("success", true);
-        response.put("cartCount", cart.size());
-        response.put("totalCartItems", totalItems);
-        return response;
+        return CartApiResponseDto.builder()
+                .success(true)
+                .cartCount(cart.size())
+                .totalCartItems(totalItems)
+                .build();
     }
 }

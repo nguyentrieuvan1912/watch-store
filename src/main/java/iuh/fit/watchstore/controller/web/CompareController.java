@@ -1,5 +1,7 @@
 package iuh.fit.watchstore.controller.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import iuh.fit.watchstore.entity.Product;
 import iuh.fit.watchstore.repository.ProductRepository;
 import jakarta.servlet.http.HttpSession;
@@ -14,7 +16,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -153,6 +154,8 @@ public class CompareController {
 
     @GetMapping("/api/list")
     @ResponseBody
+    @Tag(name = "2. Cart & Compare API")
+    @Operation(summary = "Lấy danh sách đồng hồ đang so sánh")
     public CompareApiResponse getCompareList(HttpSession session) {
         List<Long> ids = getCompareIds(session);
         List<CompareItemResponse> items = buildCompareResponses(ids);
@@ -166,6 +169,8 @@ public class CompareController {
 
     @RequestMapping(value = "/api/add/{id}", method = {RequestMethod.GET, RequestMethod.POST})
     @ResponseBody
+    @Tag(name = "2. Cart & Compare API")
+    @Operation(summary = "Thêm đồng hồ vào danh sách so sánh (tối đa 3 mẫu)")
     public CompareApiResponse addApi(@PathVariable Long id, HttpSession session) {
         if (!productRepository.existsById(id)) {
             return CompareApiResponse.builder()

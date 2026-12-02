@@ -2383,64 +2383,6 @@ public class DataInitializer implements CommandLineRunner {
                 return classicMensCategory;
         }
 
-        /**
-         * Ép cập nhật dữ liệu ngữ nghĩa (description & 6 nhóm category chuyên sâu) cho toàn bộ
-         * sản phẩm trong Database, trả về true nếu có bất kỳ thay đổi nào.
-         */
-        private boolean forceUpdateProductData() {
-                List<Product> existingProducts = productRepository.findAll();
-                if (existingProducts.isEmpty()) {
-                        return false;
-                }
-
-                Category luxuryCategory = findOrCreateCategory("Đồng hồ Cao cấp (Luxury)");
-                Category smartwatchCategory = findOrCreateCategory("Đồng hồ Thông minh (Smartwatch)");
-                Category sportsCategory = findOrCreateCategory("Đồng hồ Thể thao (Diver/Sport)");
-                Category kidsCategory = findOrCreateCategory("Đồng hồ Trẻ em (Kids)");
-                Category mensCategory = findOrCreateCategory("Classic Nam");
-                Category womensCategory = findOrCreateCategory("Thời trang Nữ");
-
-                boolean anyCategoryUpdated = false;
-
-                for (Product p : existingProducts) {
-                        Category targetCat = resolveSpecializedCategory(p,
-                                        luxuryCategory, smartwatchCategory, sportsCategory,
-                                        kidsCategory, mensCategory, womensCategory);
-                        if (p.getCategory() == null
-                                        || !targetCat.getName().equalsIgnoreCase(p.getCategory().getName())) {
-                                p.setCategory(targetCat);
-                                anyCategoryUpdated = true;
-                        }
-                }
-
-                int enrichedCount = enrichSemanticDescriptions(existingProducts);
-                if (enrichedCount > 0 || anyCategoryUpdated) {
-                        productRepository.saveAll(existingProducts);
-                        log.info("forceUpdateProductData: updated {} product descriptions (categoryUpdated={}).",
-                                        enrichedCount, anyCategoryUpdated);
-                        return true;
-                }
-                log.info("forceUpdateProductData: all {} products already match 6 categories & semantic keywords.",
-                                existingProducts.size());
-                return false;
-        }
-
-        private void cleanupUnusedLegacyCategories(List<String> activeCategoryNames) {
-                try {
-                        List<Category> allCategories = categoryRepository.findAll();
-                        for (Category cat : allCategories) {
-                                boolean isActiveName = activeCategoryNames.stream()
-                                                .anyMatch(n -> n.equalsIgnoreCase(cat.getName()));
-                                if (!isActiveName && !productRepository.existsByCategory_Id(cat.getId())) {
-                                        categoryRepository.delete(cat);
-                                        log.info("Removed unused legacy category: {}", cat.getName());
-                                }
-                        }
-                } catch (Exception e) {
-                        log.warn("Could not clean up legacy categories: {}", e.getMessage());
-                }
-        }
-
         private void clearVectorStoreTable() {
                 try {
                         int deleted = jdbcTemplate.update("DELETE FROM vector_store");

@@ -1,5 +1,8 @@
 package iuh.fit.watchstore.controller.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import iuh.fit.watchstore.dto.SupportTicketDto;
 import iuh.fit.watchstore.entity.SupportTicket;
 import iuh.fit.watchstore.entity.User;
 import iuh.fit.watchstore.entity.enums.TicketStatus;
@@ -21,7 +24,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,9 +33,8 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/support-tickets")
 @RequiredArgsConstructor
+@Tag(name = "5. Notifications & Support API", description = "Thông báo In-App cho khách hàng và Hộp thư Hỗ trợ CSKH Hybrid")
 public class SupportTicketApiController {
-
-    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final SupportTicketRepository supportTicketRepository;
     private final UserRepository userRepository;
@@ -43,6 +44,7 @@ public class SupportTicketApiController {
 
     @PostMapping
     @Transactional
+    @Operation(summary = "Gửi yêu cầu hỗ trợ CSKH Hybrid", description = "Lưu SupportTicket vào DB; AI tự động phân loại & trả lời câu hỏi phổ biến hoặc chuyển tiếp nhân viên CSKH.")
     public ResponseEntity<Map<String, Object>> createTicket(@RequestBody CreateTicketRequest request) {
         Map<String, Object> response = new LinkedHashMap<>();
         if (request == null || request.message() == null || request.message().isBlank()) {
@@ -121,6 +123,7 @@ public class SupportTicketApiController {
 
     @GetMapping("/my")
     @Transactional(readOnly = true)
+    @Operation(summary = "Lấy lịch sử yêu cầu hỗ trợ của tài khoản hiện tại")
     public ResponseEntity<Map<String, Object>> getMyTickets() {
         Map<String, Object> response = new LinkedHashMap<>();
         User currentUser = resolveCurrentUser();
@@ -131,10 +134,10 @@ public class SupportTicketApiController {
             return ResponseEntity.ok(response);
         }
 
-        List<Map<String, Object>> tickets = supportTicketRepository
+        List<SupportTicketDto> tickets = supportTicketRepository
                 .findByUser_IdOrderByCreatedAtAsc(currentUser.getId())
                 .stream()
-                .map(this::toDto)
+                .map(SupportTicketDto::fromEntity)
                 .toList();
 
         response.put("authenticated", true);
@@ -143,18 +146,8 @@ public class SupportTicketApiController {
         return ResponseEntity.ok(response);
     }
 
-    private Map<String, Object> toDto(SupportTicket t) {
-        Map<String, Object> map = new LinkedHashMap<>();
-        map.put("id", t.getId());
-        map.put("customerName", t.getCustomerName());
-        map.put("customerContact", t.getCustomerContact());
-        map.put("message", t.getMessage());
-        map.put("adminReply", t.getAdminReply());
-        map.put("handledByAi", Boolean.TRUE.equals(t.getHandledByAi()));
-        map.put("status", t.getStatus() != null ? t.getStatus().name() : TicketStatus.OPEN.name());
-        map.put("createdAt", t.getCreatedAt() != null ? t.getCreatedAt().format(TIME_FMT) : "");
-        map.put("repliedAt", t.getRepliedAt() != null ? t.getRepliedAt().format(TIME_FMT) : "");
-        return map;
+    private SupportTicketDto toDto(SupportTicket t) {
+        return SupportTicketDto.fromEntity(t);
     }
 
     private User resolveCurrentUser() {
