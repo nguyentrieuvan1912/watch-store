@@ -1,73 +1,160 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/admin-layout :: head('Categories')}"></head>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Danh Mục Đồng Hồ')}"></head>
 <body>
     <div class="container-fluid">
         <div class="row">
             <nav th:replace="~{fragments/admin-layout :: sidebar}"></nav>
             
             <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div th:replace="~{fragments/admin-layout :: topbar('Danh Mục Đồng Hồ')}"></div>
+
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
-                    <h1 class="h2">Categories</h1>
-                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
-                        <i class="bi bi-plus-lg"></i> Add New Category
+                    <div>
+                        <h1 class="h3 fw-bold mb-1">Quản Lý Danh Mục Đồng Hồ</h1>
+                        <p class="text-muted small mb-0">Phân loại đồng hồ chính hãng theo dòng sản phẩm và theo dõi số lượng mẫu</p>
+                    </div>
+                    <button class="btn btn-primary rounded-pill px-3 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                        <i class="bi bi-plus-lg me-1"></i> Thêm Danh Mục Mới
                     </button>
                 </div>
                 
                 <div th:replace="~{fragments/admin-layout :: alerts}"></div>
-                
-                <div class="table-responsive bg-white rounded shadow-sm">
-                    <table class="table table-striped table-hover m-0">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="category : ${categories}">
-                                <td th:text="${category.id}">1</td>
-                                <td th:text="${category.name}">Category Name</td>
-                                <td>
-                                    <!-- Delete Form -->
-                                    <form th:action="@{/admin/categories/delete/{id}(id=${category.id})}" method="post" class="d-inline" onsubmit="return confirm('Delete this category?');">
-                                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+
+                <!-- Thanh tìm kiếm -->
+                <div class="ws-admin-card p-3 mb-4">
+                    <form th:action="@{/admin/categories}" method="get" class="row g-2 align-items-center">
+                        <div class="col-md-9">
+                            <input type="text" name="keyword" class="form-control form-control-sm"
+                                   placeholder="Tìm kiếm tên danh mục đồng hồ..." th:value="${keyword}">
+                        </div>
+                        <div class="col-md-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold flex-grow-1">
+                                <i class="bi bi-search me-1"></i>Tìm kiếm
+                            </button>
+                            <a th:if="${keyword != null and !keyword.isEmpty()}" th:href="@{/admin/categories}"
+                               class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="Đặt lại">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </form>
                 </div>
                 
-                <!-- Add Modal -->
-                <div class="modal fade" id="addModal" tabindex="-1">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
+                <div class="ws-admin-card overflow-hidden">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4" style="width: 90px;">Mã</th>
+                                        <th>Tên danh mục</th>
+                                        <th class="text-center" style="width: 180px;">Số sản phẩm</th>
+                                        <th class="text-end pe-4" style="width: 160px;">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="category : ${categories}">
+                                        <td class="ps-4 fw-bold text-muted">#<span th:text="${category.id}">1</span></td>
+                                        <td>
+                                            <div class="fw-bold text-dark" th:text="${category.name}">Tên danh mục</div>
+                                        </td>
+                                        <td class="text-center">
+                                            <a th:href="@{/admin/products(categoryId=${category.id})}"
+                                               class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 text-decoration-none">
+                                                <i class="bi bi-watch me-1"></i>
+                                                <span th:text="${productCounts[category.id] != null ? productCounts[category.id] : 0}">0</span> sản phẩm
+                                            </a>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <button type="button" class="btn btn-sm btn-outline-primary me-1" title="Chỉnh sửa"
+                                                    data-bs-toggle="modal" data-bs-target="#editCategoryModal"
+                                                    th:attr="data-id=${category.id}, data-name=${category.name}"
+                                                    onclick="openEditCategoryModal(this)">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <form th:action="@{/admin/categories/delete/{id}(id=${category.id})}" method="post" class="d-inline"
+                                                  th:attr="data-cat-name=${category.name}"
+                                                  onsubmit="return confirmAdminForm(event, this, 'Xóa danh mục', 'Bạn có chắc chắn muốn xóa danh mục &quot;' + this.dataset.catName + '&quot;? Chỉ xóa được khi không còn sản phẩm trực thuộc.', 'Xóa danh mục', 'btn-danger');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(categories)}">
+                                        <td colspan="4" class="text-center py-5 text-muted">
+                                            <i class="bi bi-tags display-6 d-block mb-2 opacity-50"></i>
+                                            Không tìm thấy danh mục nào.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div th:replace="~{fragments/admin-layout :: pagination(${categoryPage}, '/admin/categories')}"></div>
+                    </div>
+                </div>
+                
+                <!-- Modal Thêm mới -->
+                <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                             <form th:action="@{/admin/categories/add}" method="post">
-                                <div class="modal-header bg-dark text-white">
-                                    <h5 class="modal-title">Add Category</h5>
+                                <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-bottom: 2px solid #d97706;">
+                                    <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle text-warning me-2"></i>Thêm Danh Mục Mới</h5>
                                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                 </div>
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label for="name" class="form-label">Category Name</label>
-                                        <input type="text" class="form-control" id="name" name="name" required>
+                                <div class="modal-body p-4">
+                                    <div class="mb-0">
+                                        <label for="addCategoryName" class="form-label fw-semibold">Tên danh mục <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="addCategoryName" name="name"
+                                               placeholder="VD: Đồng hồ Cơ Automatic" required>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                    <button type="submit" class="btn btn-primary">Save</button>
+                                <div class="modal-footer bg-light">
+                                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Lưu danh mục</button>
                                 </div>
                             </form>
                         </div>
                     </div>
                 </div>
-                
+
+                <!-- Modal Chỉnh sửa -->
+                <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                            <form id="editCategoryForm" method="post">
+                                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-bottom: 2px solid #d97706;">
+                                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square text-warning me-2"></i>Chỉnh Sửa Danh Mục</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <div class="mb-0">
+                                        <label for="editCategoryName" class="form-label fw-semibold">Tên danh mục <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="editCategoryName" name="name" required>
+                                    </div>
+                                </div>
+                                <div class="modal-footer bg-light">
+                                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Cập nhật</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </main>
         </div>
     </div>
     
     <div th:replace="~{fragments/admin-layout :: scripts}"></div>
+    <script>
+        function openEditCategoryModal(btn) {
+            const id = btn.getAttribute('data-id');
+            const name = btn.getAttribute('data-name') || '';
+            document.getElementById('editCategoryName').value = name;
+            document.getElementById('editCategoryForm').action = '/admin/categories/update/' + id;
+        }
+    </script>
 </body>
 </html>

@@ -4,41 +4,35 @@
 <body>
     <header th:replace="~{fragments/web-layout :: navbar}"></header>
 
-    <main class="container my-5">
+    <main class="container my-4 my-md-5">
         <div th:replace="~{fragments/web-layout :: alerts}"></div>
 
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="mb-4">
-            <ol class="breadcrumb bg-light p-3 rounded-pill shadow-sm">
-                <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none"><i class="bi bi-house-door me-1"></i>Trang chủ</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Liên hệ</li>
-            </ol>
-        </nav>
-
-        <!-- Header Title -->
-        <div class="text-center mb-5">
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold mb-2">
-                <i class="bi bi-headset me-1"></i> Hỗ trợ khách hàng 24/7
+        <!-- Obsidian Hero Header -->
+        <div class="ws-luxury-page-hero p-4 p-md-5 mb-5 text-center ws-reveal">
+            <span class="ws-eyebrow d-inline-block mb-2" style="color: #fbbf24;">
+                <i class="bi bi-headset me-1"></i>CONCIERGE SERVICE • 24/7
             </span>
-            <h1 class="display-6 fw-bold text-dark">Liên hệ với Watch Store</h1>
-            <p class="text-muted">Đội ngũ tư vấn viên và chuyên gia kỹ thuật của chúng tôi luôn sẵn sàng lắng nghe bạn.</p>
+            <h1 class="display-6 fw-bold ws-serif-display text-white mb-2">Liên Hệ Với Watch Store</h1>
+            <p class="mb-0 mx-auto" style="color: #cbd5e1; max-width: 640px;">
+                Đội ngũ tư vấn viên và chuyên gia kỹ thuật đồng hồ của chúng tôi luôn sẵn sàng đồng hành cùng bạn.
+            </p>
         </div>
 
         <!-- Contact Cards Row -->
         <div class="row g-4 mb-5">
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 text-center">
+            <div class="col-md-6 col-lg-3 ws-reveal">
+                <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-3 text-center">
                     <div class="card-body">
-                        <div class="badge bg-primary-subtle text-primary rounded-circle p-3 mb-3" style="width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center;">
+                        <div class="badge bg-primary-subtle text-primary rounded-circle p-3 mb-3" style="width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(212,175,55,0.35);">
                             <i class="bi bi-geo-alt-fill fs-3"></i>
                         </div>
-                        <h6 class="fw-bold text-dark mb-2">Địa chỉ cửa hàng</h6>
+                        <h6 class="fw-bold text-dark mb-2">Địa chỉ Showroom</h6>
                         <p class="text-muted small mb-0">12 Nguyễn Văn Bảo, Phường 4, Gò Vấp, TP. Hồ Chí Minh</p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 text-center">
+            <div class="col-md-6 col-lg-3 ws-reveal" style="transition-delay: 70ms;">
+                <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-3 text-center">
                     <div class="card-body">
                         <div class="badge bg-success-subtle text-success rounded-circle p-3 mb-3" style="width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center;">
                             <i class="bi bi-telephone-fill fs-3"></i>
@@ -49,8 +43,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 text-center">
+            <div class="col-md-6 col-lg-3 ws-reveal" style="transition-delay: 140ms;">
+                <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-3 text-center">
                     <div class="card-body">
                         <div class="badge bg-warning-subtle text-warning rounded-circle p-3 mb-3" style="width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center;">
                             <i class="bi bi-envelope-fill fs-3"></i>
@@ -61,8 +55,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 text-center">
+            <div class="col-md-6 col-lg-3 ws-reveal" style="transition-delay: 210ms;">
+                <div class="card h-100 ws-luxury-panel ws-card-hover border-0 p-3 text-center">
                     <div class="card-body">
                         <div class="badge bg-info-subtle text-info rounded-circle p-3 mb-3" style="width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center;">
                             <i class="bi bi-clock-fill fs-3"></i>
@@ -78,59 +72,63 @@
         <!-- Contact Form & Map Row -->
         <div class="row g-4 mb-5">
             <!-- Left: Contact Form -->
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-                    <h4 class="fw-bold text-dark mb-3"><i class="bi bi-send me-2 text-primary"></i>Gửi tin nhắn cho chúng tôi</h4>
-                    <p class="text-muted small mb-4">Hãy để lại thông tin và yêu cầu của bạn, đội ngũ chuyên viên Watch Store sẽ liên hệ lại trong thời gian sớm nhất.</p>
+            <div class="col-lg-6 ws-reveal">
+                <div class="card ws-luxury-panel border-0 overflow-hidden h-100">
+                    <div class="card-header ws-obsidian-header py-3.5 px-4">
+                        <h4 class="fw-bold ws-serif-display text-white mb-0"><i class="bi bi-send me-2 text-warning"></i>Gửi Tin Nhắn Cho Chúng Tôi</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="text-muted small mb-4">Hãy để lại thông tin và yêu cầu của bạn, đội ngũ chuyên viên Watch Store sẽ liên hệ lại trong thời gian sớm nhất.</p>
 
-                    <form id="contactForm" onsubmit="handleContactSubmit(event)">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="contactName" class="form-label small fw-semibold text-dark">Họ và tên <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control rounded-3" id="contactName" placeholder="Nguyễn Văn A" required>
+                        <form id="contactForm" onsubmit="handleContactSubmit(event)">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="contactName" class="form-label small fw-semibold text-dark">Họ và tên <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control rounded-3" id="contactName" placeholder="Nguyễn Văn A" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="contactPhone" class="form-label small fw-semibold text-dark">Số điện thoại <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control rounded-3" id="contactPhone" placeholder="0912 345 678" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="contactEmail" class="form-label small fw-semibold text-dark">Địa chỉ Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control rounded-3" id="contactEmail" placeholder="name@example.com" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="contactSubject" class="form-label small fw-semibold text-dark">Chủ đề cần hỗ trợ</label>
+                                    <select class="form-select rounded-3" id="contactSubject">
+                                        <option value="Tư vấn mua đồng hồ">Tư vấn mua đồng hồ chính hãng</option>
+                                        <option value="Chính sách bảo hành">Hỏi về chính sách bảo hành &amp; sửa chữa</option>
+                                        <option value="Tra cứu đơn hàng">Tra cứu trạng thái đơn hàng</option>
+                                        <option value="Hợp tác kinh doanh">Đề xuất hợp tác / Phản ánh dịch vụ</option>
+                                        <option value="Khác">Chủ đề khác</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label for="contactMessage" class="form-label small fw-semibold text-dark">Nội dung tin nhắn <span class="text-danger">*</span></label>
+                                    <textarea class="form-control rounded-3" id="contactMessage" rows="4" placeholder="Nhập chi tiết yêu cầu của bạn..." required></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" id="btnSubmitContact" class="btn ws-btn-gold ws-btn-shimmer btn-lg rounded-pill w-100 fw-bold shadow-sm">
+                                        <i class="bi bi-send-fill me-2"></i>Gửi thông tin liên hệ
+                                    </button>
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="contactPhone" class="form-label small fw-semibold text-dark">Số điện thoại <span class="text-danger">*</span></label>
-                                <input type="tel" class="form-control rounded-3" id="contactPhone" placeholder="0912 345 678" required>
-                            </div>
-                            <div class="col-12">
-                                <label for="contactEmail" class="form-label small fw-semibold text-dark">Địa chỉ Email <span class="text-danger">*</span></label>
-                                <input type="email" class="form-control rounded-3" id="contactEmail" placeholder="name@example.com" required>
-                            </div>
-                            <div class="col-12">
-                                <label for="contactSubject" class="form-label small fw-semibold text-dark">Chủ đề cần hỗ trợ</label>
-                                <select class="form-select rounded-3" id="contactSubject">
-                                    <option value="Tư vấn mua đồng hồ">Tư vấn mua đồng hồ chính hãng</option>
-                                    <option value="Chính sách bảo hành">Hỏi về chính sách bảo hành & sửa chữa</option>
-                                    <option value="Tra cứu đơn hàng">Tra cứu trạng thái đơn hàng</option>
-                                    <option value="Hợp tác kinh doanh">Đề xuất hợp tác / Phản ánh dịch vụ</option>
-                                    <option value="Khác">Chủ đề khác</option>
-                                </select>
-                            </div>
-                            <div class="col-12">
-                                <label for="contactMessage" class="form-label small fw-semibold text-dark">Nội dung tin nhắn <span class="text-danger">*</span></label>
-                                <textarea class="form-control rounded-3" id="contactMessage" rows="4" placeholder="Nhập chi tiết yêu cầu của bạn..." required></textarea>
-                            </div>
-                            <div class="col-12">
-                                <button type="submit" id="btnSubmitContact" class="btn btn-primary btn-lg rounded-pill w-100 fw-semibold shadow-sm">
-                                    <i class="bi bi-send-fill me-2"></i>Gửi thông tin liên hệ
-                                </button>
-                            </div>
+                        </form>
+
+                        <div id="contactSuccessAlert" class="alert alert-success d-none rounded-3 mt-3 mb-0" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>Cảm ơn bạn đã gửi liên hệ! Đội ngũ tư vấn Watch Store sẽ phản hồi trong vòng 24 giờ.
                         </div>
-                    </form>
-
-                    <div id="contactSuccessAlert" class="alert alert-success d-none rounded-3 mt-3 mb-0" role="alert">
-                        <i class="bi bi-check-circle-fill me-2"></i>Cảm ơn bạn đã gửi liên hệ! Đội ngũ tư vấn Watch Store sẽ phản hồi trong vòng 24 giờ.
                     </div>
                 </div>
             </div>
 
             <!-- Right: Interactive Google Map -->
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
-                    <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
-                        <h5 class="fw-bold text-dark mb-0"><i class="bi bi-map me-2 text-primary"></i>Vị trí Showroom Watch Store</h5>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Mở cửa</span>
+            <div class="col-lg-6 ws-reveal" style="transition-delay: 100ms;">
+                <div class="card ws-luxury-panel border-0 overflow-hidden h-100">
+                    <div class="card-header ws-obsidian-header py-3.5 px-4 d-flex align-items-center justify-content-between">
+                        <h5 class="fw-bold ws-serif-display text-white mb-0"><i class="bi bi-map me-2 text-warning"></i>Vị Trí Showroom Watch Store</h5>
+                        <span class="badge rounded-pill px-3 py-1" style="background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4);">Đang mở cửa</span>
                     </div>
                     <div class="card-body p-0 flex-grow-1">
                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.858237982038!2d106.68427047480556!3d10.822158889329431!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317528e549310397%3A0x5fb7099806977244!2zMTIgTmd1eeG7hW4gVsSDbiBC4bqjbywgUGjGsOG7nW5nIDQsIEjhu5MgQ2jDrSBNaW5oLCBWaeG7h3QgTmFt!5e0!3m2!1svi!2s!4v1700000000000!5m2!1svi!2s" 

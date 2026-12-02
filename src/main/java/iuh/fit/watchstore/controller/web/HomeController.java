@@ -1,11 +1,19 @@
 package iuh.fit.watchstore.controller.web;
 
+import iuh.fit.watchstore.entity.Product;
+import iuh.fit.watchstore.entity.ProductReview;
+import iuh.fit.watchstore.repository.ProductReviewRepository;
 import iuh.fit.watchstore.service.BrandService;
 import iuh.fit.watchstore.service.CategoryService;
 import iuh.fit.watchstore.service.ProductService;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import java.util.Collections;
+import java.util.List;
 
 @Controller
 public class HomeController {
@@ -13,18 +21,45 @@ public class HomeController {
     private final ProductService productService;
     private final CategoryService categoryService;
     private final BrandService brandService;
+    private final ProductReviewRepository productReviewRepository;
 
-    public HomeController(ProductService productService, CategoryService categoryService, BrandService brandService) {
+    public HomeController(ProductService productService,
+                          CategoryService categoryService,
+                          BrandService brandService,
+                          ProductReviewRepository productReviewRepository) {
         this.productService = productService;
         this.categoryService = categoryService;
         this.brandService = brandService;
+        this.productReviewRepository = productReviewRepository;
     }
 
     @GetMapping("/")
+    @Transactional(readOnly = true)
     public String home(Model model) {
-        model.addAttribute("products", productService.getActiveProducts());
-        model.addAttribute("categories", categoryService.getAllCategories());
-        model.addAttribute("brands", brandService.getAllBrands());
+        List<Product> products = productService.getActiveProducts();
+        var categories = categoryService.getAllCategories();
+        var brands = brandService.getAllBrands();
+
+        Product heroWatch = products.stream()
+                .filter(p -> p.getImage() != null && !p.getImage().isBlank() && p.getStock() != null && p.getStock() > 0)
+                .filter(p -> p.getPrice() != null && p.getPrice() >= 8_000_000)
+                .findFirst()
+                .orElseGet(() -> products.stream()
+                        .filter(p -> p.getImage() != null && !p.getImage().isBlank())
+                        .findFirst()
+                        .orElse(null));
+
+        List<ProductReview> featuredReviews = Collections.emptyList();
+        try {
+            featuredReviews = productReviewRepository.findFeaturedApprovedReviews(PageRequest.of(0, 3));
+        } catch (Exception ignored) {
+        }
+
+        model.addAttribute("products", products);
+        model.addAttribute("categories", categories);
+        model.addAttribute("brands", brands);
+        model.addAttribute("heroWatch", heroWatch);
+        model.addAttribute("featuredReviews", featuredReviews);
         return "web/home";
     }
 

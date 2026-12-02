@@ -23,6 +23,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -54,6 +55,12 @@ public class Order {
     @NotNull
     @Column(nullable = false)
     private Double totalAmount;
+
+    @Column(length = 50)
+    private String voucherCode;
+
+    @Column(precision = 15, scale = 2)
+    private BigDecimal discountAmount;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

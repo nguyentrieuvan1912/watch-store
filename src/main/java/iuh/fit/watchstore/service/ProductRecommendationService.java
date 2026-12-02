@@ -72,17 +72,7 @@ public class ProductRecommendationService {
 
             List<Document> documents = new ArrayList<>();
             for (Product product : products) {
-                String content = buildProductDocumentText(product);
-                Map<String, Object> metadata = new HashMap<>();
-                metadata.put("productId", product.getId());
-                metadata.put("price", product.getPrice() != null ? product.getPrice() : 0.0);
-                if (product.getBrand() != null && product.getBrand().getName() != null) {
-                    metadata.put("brand", product.getBrand().getName());
-                }
-
-                String docId = UUID.nameUUIDFromBytes(("product-" + product.getId()).getBytes(StandardCharsets.UTF_8)).toString();
-                Document doc = new Document(docId, content, metadata);
-                documents.add(doc);
+                documents.add(buildProductDocument(product));
             }
 
             vectorStore.add(documents);
@@ -91,6 +81,67 @@ public class ProductRecommendationService {
         } catch (Exception e) {
             log.error("Lỗi khi khởi tạo Vector Embeddings cho sản phẩm: {}", e.getMessage());
         }
+    }
+
+    /**
+     * Đồng bộ tự động 1 sản phẩm với MariaDB VectorStore khi Admin thêm/sửa/bật-tắt trạng thái.
+     * Bọc try/catch an toàn để lỗi AI API không bao giờ làm gián đoạn thao tác CRUD.
+     */
+    @Transactional(readOnly = true)
+    public void syncProductVector(Long productId) {
+        if (productId == null) {
+            return;
+        }
+        try {
+            String docId = buildProductDocId(productId);
+            try {
+                vectorStore.delete(List.of(docId));
+            } catch (Exception ignored) {
+            }
+
+            productRepository.findByIdWithBrandAndCategory(productId).ifPresent(product -> {
+                if (Boolean.TRUE.equals(product.getStatus())) {
+                    Document doc = buildProductDocument(product);
+                    vectorStore.add(List.of(doc));
+                    log.info("VectorStore: Đã tự động đồng bộ Vector cho sản phẩm #{} ({}).", product.getId(), product.getName());
+                } else {
+                    log.info("VectorStore: Đã gỡ Vector của sản phẩm ngừng bán #{} ({}).", product.getId(), product.getName());
+                }
+            });
+        } catch (Exception e) {
+            log.warn("VectorStore: Không thể tự động đồng bộ sản phẩm #{} (bỏ qua để không ảnh hưởng CRUD): {}", productId, e.getMessage());
+        }
+    }
+
+    /**
+     * Gỡ Vector Embedding của 1 sản phẩm khi Admin xóa sản phẩm.
+     */
+    public void deleteProductVector(Long productId) {
+        if (productId == null) {
+            return;
+        }
+        try {
+            String docId = buildProductDocId(productId);
+            vectorStore.delete(List.of(docId));
+            log.info("VectorStore: Đã xóa Vector của sản phẩm #{}.", productId);
+        } catch (Exception e) {
+            log.warn("VectorStore: Không thể xóa Vector của sản phẩm #{}: {}", productId, e.getMessage());
+        }
+    }
+
+    private String buildProductDocId(Long productId) {
+        return UUID.nameUUIDFromBytes(("product-" + productId).getBytes(StandardCharsets.UTF_8)).toString();
+    }
+
+    private Document buildProductDocument(Product product) {
+        String content = buildProductDocumentText(product);
+        Map<String, Object> metadata = new HashMap<>();
+        metadata.put("productId", product.getId());
+        metadata.put("price", product.getPrice() != null ? product.getPrice() : 0.0);
+        if (product.getBrand() != null && product.getBrand().getName() != null) {
+            metadata.put("brand", product.getBrand().getName());
+        }
+        return new Document(buildProductDocId(product.getId()), content, metadata);
     }
 
     /**

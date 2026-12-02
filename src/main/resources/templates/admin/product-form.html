@@ -1,95 +1,148 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/admin-layout :: head('Product Form')}"></head>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head(${product.id != null ? 'Chỉnh Sửa Sản Phẩm' : 'Thêm Sản Phẩm Mới'})}"></head>
 <body>
     <div class="container-fluid">
         <div class="row">
             <nav th:replace="~{fragments/admin-layout :: sidebar}"></nav>
             
             <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div th:replace="~{fragments/admin-layout :: topbar(${product.id != null ? 'Chỉnh Sửa Sản Phẩm' : 'Thêm Sản Phẩm Mới'})}"></div>
+
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
-                    <h1 class="h2" th:text="${product.id != null ? 'Edit Product' : 'Add New Product'}">Form</h1>
-                    <a th:href="@{/admin/products}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to List</a>
+                    <div>
+                        <h1 class="h3 fw-bold mb-1" th:text="${product.id != null ? 'Chỉnh Sửa Đồng Hồ #' + product.id : 'Thêm Đồng Hồ Mới'}">Biểu mẫu sản phẩm</h1>
+                        <p class="text-muted small mb-0">Điền đầy đủ thông số kỹ thuật và hình ảnh — hệ thống sẽ tự động đồng bộ AI Vector Store khi lưu</p>
+                    </div>
+                    <a th:href="@{/admin/products}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+                    </a>
                 </div>
+
+                <div th:replace="~{fragments/admin-layout :: alerts}"></div>
                 
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <form th:action="${product.id != null ? '/admin/products/edit/' + product.id : '/admin/products/add'}" method="post" th:object="${product}">
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Name *</label>
-                                    <input type="text" class="form-control" th:field="*{name}" required>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Model (Unique) *</label>
-                                    <input type="text" class="form-control" th:field="*{model}" required>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Category *</label>
-                                    <select class="form-select" th:field="*{category.id}" required>
-                                        <option value="">Select Category</option>
-                                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
-                                    </select>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Brand *</label>
-                                    <select class="form-select" th:field="*{brand.id}" required>
-                                        <option value="">Select Brand</option>
-                                        <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}"></option>
-                                    </select>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Price *</label>
-                                    <input type="number" step="0.01" class="form-control" th:field="*{price}" required min="1">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Stock *</label>
-                                    <input type="number" class="form-control" th:field="*{stock}" required min="0">
-                                </div>
-                                <div class="col-md-8 mb-3">
-                                    <label class="form-label">Image URL</label>
-                                    <input type="text" class="form-control" th:field="*{image}">
-                                </div>
-                                
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Gender</label>
-                                    <input type="text" class="form-control" th:field="*{gender}">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Movement</label>
-                                    <input type="text" class="form-control" th:field="*{movement}">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Case Material</label>
-                                    <input type="text" class="form-control" th:field="*{caseMaterial}">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Strap Material</label>
-                                    <input type="text" class="form-control" th:field="*{strapMaterial}">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Water Resistance</label>
-                                    <input type="text" class="form-control" th:field="*{waterResistance}">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Warranty</label>
-                                    <input type="text" class="form-control" th:field="*{warranty}">
-                                </div>
-                                
-                                <div class="col-12 mb-3">
-                                    <label class="form-label">Description</label>
-                                    <textarea class="form-control" rows="4" th:field="*{description}"></textarea>
-                                </div>
-                                
-                                <div class="col-12 mb-3">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" id="status" th:field="*{status}">
-                                        <label class="form-check-label" for="status">Active (Available for sale)</label>
+                <div class="ws-admin-card">
+                    <div class="card-body p-4">
+                        <form th:action="${product.id != null ? '/admin/products/edit/' + product.id : '/admin/products/add'}"
+                              method="post" enctype="multipart/form-data" th:object="${product}">
+                            <div class="row g-3">
+                                <div class="col-lg-8">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Tên sản phẩm <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" th:field="*{name}"
+                                                   placeholder="VD: Đồng hồ Nam Tissot Le Locle Powermatic 80" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Mã Model (Duy nhất) <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" th:field="*{model}"
+                                                   placeholder="VD: T006.407.16.033.00" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Danh mục <span class="text-danger">*</span></label>
+                                            <select class="form-select" th:field="*{category.id}" required>
+                                                <option value="">-- Chọn danh mục --</option>
+                                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Thương hiệu <span class="text-danger">*</span></label>
+                                            <select class="form-select" th:field="*{brand.id}" required>
+                                                <option value="">-- Chọn thương hiệu --</option>
+                                                <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}"></option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Giới tính</label>
+                                            <input type="text" class="form-control" th:field="*{gender}" placeholder="Nam / Nữ / Unisex">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Đơn giá (VNĐ) <span class="text-danger">*</span></label>
+                                            <input type="number" step="1000" class="form-control" th:field="*{price}" required min="1"
+                                                   placeholder="VD: 15500000">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Số lượng tồn kho <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control" th:field="*{stock}" required min="0"
+                                                   placeholder="VD: 20">
+                                        </div>
                                     </div>
                                 </div>
+
+                                <!-- Khung Ảnh Upload + Preview -->
+                                <div class="col-lg-4">
+                                    <div class="p-3 rounded-4 border bg-light h-100 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <label class="form-label fw-semibold d-block">Hình ảnh sản phẩm</label>
+                                            <div class="rounded-3 border bg-white d-flex align-items-center justify-content-center mb-3 overflow-hidden"
+                                                 style="height: 190px;">
+                                                <img id="productImagePreview"
+                                                     th:src="${product.image != null and !#strings.isEmpty(product.image) ? product.image : ''}"
+                                                     th:classappend="${product.image == null or #strings.isEmpty(product.image) ? 'd-none' : ''}"
+                                                     alt="Xem trước ảnh đồng hồ"
+                                                     style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                                                <div id="productImagePlaceholder"
+                                                     th:classappend="${product.image != null and !#strings.isEmpty(product.image) ? 'd-none' : ''}"
+                                                     class="text-center text-muted small px-3">
+                                                    <i class="bi bi-image display-6 d-block mb-1 opacity-50"></i>
+                                                    Chưa có ảnh xem trước
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="form-label small fw-semibold mb-1">Tải ảnh trực tiếp từ máy</label>
+                                            <input type="file" name="imageFile" id="imageFileInput" class="form-control form-control-sm mb-2"
+                                                   accept="image/png,image/jpeg,image/webp,image/gif">
+                                            <label class="form-label small text-muted mb-1">Hoặc nhập đường dẫn ảnh (URL dự phòng)</label>
+                                            <input type="text" class="form-control form-control-sm" id="imageUrlInput" th:field="*{image}"
+                                                   placeholder="https://... hoặc /uploads/products/...">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12"><hr class="my-1"></div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Bộ máy (Movement)</label>
+                                    <input type="text" class="form-control" th:field="*{movement}" placeholder="Automatic / Quartz / Eco-Drive">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Chất liệu vỏ</label>
+                                    <input type="text" class="form-control" th:field="*{caseMaterial}" placeholder="Thép không gỉ 316L / Titanium">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Chất liệu dây đeo</label>
+                                    <input type="text" class="form-control" th:field="*{strapMaterial}" placeholder="Dây da thật / Dây kim loại">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Độ chống nước</label>
+                                    <input type="text" class="form-control" th:field="*{waterResistance}" placeholder="5 ATM / 10 ATM / 200M">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Chính sách bảo hành</label>
+                                    <input type="text" class="form-control" th:field="*{warranty}" placeholder="Bảo hành chính hãng 2 năm">
+                                </div>
                                 
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Mô tả chi tiết sản phẩm</label>
+                                    <textarea class="form-control" rows="4" th:field="*{description}"
+                                              placeholder="Mô tả thiết kế, công nghệ bộ máy, điểm nổi bật của mẫu đồng hồ..."></textarea>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="status" th:field="*{status}">
+                                        <label class="form-check-label fw-semibold" for="status">Đang kinh doanh (Hiển thị trên cửa hàng &amp; AI gợi ý)</label>
+                                    </div>
+                                </div>
                             </div>
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save Product</button>
+
+                            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                                <a th:href="@{/admin/products}" class="btn btn-outline-secondary rounded-pill px-4">Hủy bỏ</a>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                                    <i class="bi bi-save me-1"></i> Lưu sản phẩm
+                                </button>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -98,5 +151,42 @@
     </div>
     
     <div th:replace="~{fragments/admin-layout :: scripts}"></div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('imageFileInput');
+            const urlInput = document.getElementById('imageUrlInput');
+            const previewImg = document.getElementById('productImagePreview');
+            const placeholder = document.getElementById('productImagePlaceholder');
+
+            function showPreview(src) {
+                if (src && src.trim() !== '') {
+                    previewImg.src = src;
+                    previewImg.classList.remove('d-none');
+                    placeholder.classList.add('d-none');
+                } else {
+                    previewImg.classList.add('d-none');
+                    placeholder.classList.remove('d-none');
+                }
+            }
+
+            if (fileInput) {
+                fileInput.addEventListener('change', function() {
+                    const file = this.files && this.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = e => showPreview(e.target.result);
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            if (urlInput) {
+                urlInput.addEventListener('input', function() {
+                    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                        showPreview(this.value);
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>

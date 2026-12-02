@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Quản Lý Mã Giảm Giá')}"></head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <nav th:replace="~{fragments/admin-layout :: sidebar}"></nav>
+
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div th:replace="~{fragments/admin-layout :: topbar('Mã Giảm Giá (Voucher)')}"></div>
+
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                    <div>
+                        <h1 class="h3 fw-bold mb-1">Quản Lý Mã Giảm Giá (Voucher)</h1>
+                        <p class="text-muted small mb-0">Thiết lập chương trình ưu đãi theo % hoặc tiền mặt, kiểm soát lượt sử dụng và thời hạn áp dụng</p>
+                    </div>
+                    <button class="btn btn-primary rounded-pill px-3 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#addVoucherModal">
+                        <i class="bi bi-plus-lg me-1"></i> Tạo Mã Giảm Giá Mới
+                    </button>
+                </div>
+
+                <div th:replace="~{fragments/admin-layout :: alerts}"></div>
+
+                <!-- Bộ lọc & Tìm kiếm -->
+                <div class="ws-admin-card p-3 mb-4">
+                    <form th:action="@{/admin/vouchers}" method="get" class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-secondary mb-1">Tìm kiếm</label>
+                            <input type="text" name="keyword" class="form-control form-control-sm"
+                                   placeholder="Nhập mã Voucher hoặc mô tả chương trình..." th:value="${keyword}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-secondary mb-1">Trạng thái</label>
+                            <select name="state" class="form-select form-select-sm">
+                                <option value="ALL" th:selected="${state == 'ALL'}">Tất cả trạng thái</option>
+                                <option value="ACTIVE" th:selected="${state == 'ACTIVE'}">Đang hoạt động</option>
+                                <option value="EXPIRED" th:selected="${state == 'EXPIRED'}">Hết hạn / Hết lượt</option>
+                                <option value="INACTIVE" th:selected="${state == 'INACTIVE'}">Tạm khóa</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold flex-grow-1">
+                                <i class="bi bi-funnel-fill me-1"></i>Lọc Voucher
+                            </button>
+                            <a th:if="${(keyword != null and !keyword.isEmpty()) or state != 'ALL'}"
+                               th:href="@{/admin/vouchers}" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="Đặt lại">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Bảng danh sách Voucher -->
+                <div class="ws-admin-card overflow-hidden">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Mã Voucher</th>
+                                        <th>Mức ưu đãi &amp; Điều kiện</th>
+                                        <th class="text-center">Lượt dùng</th>
+                                        <th>Thời hạn</th>
+                                        <th class="text-center">Trạng thái</th>
+                                        <th class="text-end pe-3" style="width: 175px;">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="v : ${vouchers}"
+                                        th:with="isExpired=${(v.endDate != null and v.endDate.isBefore(now)) or (v.usageLimit != null and v.usedCount >= v.usageLimit)},
+                                                 isUpcoming=${v.startDate != null and v.startDate.isAfter(now)}">
+                                        <td class="ps-3">
+                                            <span class="badge bg-dark text-warning border border-warning px-2.5 py-1.5 font-monospace fs-6" th:text="${v.code}">WELCOME10</span>
+                                            <small class="text-muted d-block mt-1" th:text="${v.description != null ? v.description : 'Chương trình ưu đãi Watch Store'}"></small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-primary">
+                                                <span th:if="${v.discountType.name() == 'PERCENT'}"
+                                                      th:text="'Giảm ' + ${#numbers.formatDecimal(v.discountValue, 0, 'COMMA', 0, 'POINT')} + '%'">Giảm 10%</span>
+                                                <span th:if="${v.discountType.name() == 'FIXED'}"
+                                                      th:text="'Giảm ' + ${#numbers.formatDecimal(v.discountValue, 0, 'COMMA', 0, 'POINT')} + ' đ'">Giảm 500,000 đ</span>
+                                            </div>
+                                            <small class="text-muted d-block" th:if="${v.discountType.name() == 'PERCENT' and v.maxDiscountAmount != null}">
+                                                Tối đa: <strong th:text="${#numbers.formatDecimal(v.maxDiscountAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+                                            </small>
+                                            <small class="text-muted d-block">
+                                                Đơn tối thiểu: <span th:text="${v.minOrderAmount != null ? #numbers.formatDecimal(v.minOrderAmount, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}"></span>
+                                            </small>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-light text-dark border px-2.5 py-1.5 fw-semibold"
+                                                  th:text="${v.usedCount + ' / ' + v.usageLimit}">0 / 100</span>
+                                        </td>
+                                        <td class="small">
+                                            <div>Từ: <span th:text="${v.startDate != null ? #temporals.format(v.startDate, 'dd/MM/yyyy HH:mm') : 'Ngay lập tức'}"></span></div>
+                                            <div>Đến: <span th:text="${v.endDate != null ? #temporals.format(v.endDate, 'dd/MM/yyyy HH:mm') : 'Không giới hạn'}"></span></div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span th:if="${!v.active}" class="badge rounded-pill bg-secondary px-2.5">Tạm khóa</span>
+                                            <span th:if="${v.active and isExpired}" class="badge rounded-pill bg-danger px-2.5">Hết hạn / Hết lượt</span>
+                                            <span th:if="${v.active and !isExpired and isUpcoming}" class="badge rounded-pill bg-info text-dark px-2.5">Chưa bắt đầu</span>
+                                            <span th:if="${v.active and !isExpired and !isUpcoming}" class="badge rounded-pill bg-success px-2.5">Đang hoạt động</span>
+                                        </td>
+                                        <td class="text-end pe-3">
+                                            <div class="d-inline-flex gap-1">
+                                                <form th:action="@{/admin/vouchers/{id}/toggle(id=${v.id})}" method="post" class="d-inline"
+                                                      th:attr="data-confirm-title=${v.active ? 'Tạm khóa Voucher ' + v.code : 'Kích hoạt Voucher ' + v.code},
+                                                               data-confirm-msg=${v.active ? 'Khách hàng sẽ không thể áp dụng mã này khi thanh toán nữa. Bạn có chắc chắn?' : 'Kích hoạt lại mã giảm giá này cho khách hàng sử dụng?'},
+                                                               data-confirm-btn=${v.active ? 'Tạm khóa' : 'Kích hoạt'},
+                                                               data-confirm-cls=${v.active ? 'btn-warning text-dark' : 'btn-success'}"
+                                                      onsubmit="return confirmAdminForm(event, this, this.dataset.confirmTitle, this.dataset.confirmMsg, this.dataset.confirmBtn, this.dataset.confirmCls);">
+                                                    <button type="submit" class="btn btn-sm"
+                                                            th:classappend="${v.active ? 'btn-outline-warning' : 'btn-outline-success'}"
+                                                            th:title="${v.active ? 'Tạm khóa' : 'Kích hoạt'}">
+                                                        <i class="bi" th:classappend="${v.active ? 'bi-pause-circle' : 'bi-play-circle'}"></i>
+                                                    </button>
+                                                </form>
+
+                                                <button type="button" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa"
+                                                        data-bs-toggle="modal" data-bs-target="#editVoucherModal"
+                                                        th:attr="data-id=${v.id},
+                                                                 data-code=${v.code},
+                                                                 data-desc=${v.description != null ? v.description : ''},
+                                                                 data-type=${v.discountType.name()},
+                                                                 data-val=${v.discountValue.stripTrailingZeros().toPlainString()},
+                                                                 data-max=${v.maxDiscountAmount != null ? v.maxDiscountAmount.stripTrailingZeros().toPlainString() : ''},
+                                                                 data-min=${v.minOrderAmount != null ? v.minOrderAmount.stripTrailingZeros().toPlainString() : '0'},
+                                                                 data-limit=${v.usageLimit},
+                                                                 data-start=${v.startDate != null ? #temporals.format(v.startDate, 'yyyy-MM-dd''T''HH:mm') : ''},
+                                                                 data-end=${v.endDate != null ? #temporals.format(v.endDate, 'yyyy-MM-dd''T''HH:mm') : ''},
+                                                                 data-active=${v.active}"
+                                                        onclick="openEditVoucherModal(this)">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+
+                                                <form th:action="@{/admin/vouchers/delete/{id}(id=${v.id})}" method="post" class="d-inline"
+                                                      th:attr="data-code=${v.code}"
+                                                      onsubmit="return confirmAdminForm(event, this, 'Xóa mã ' + this.dataset.code, 'Bạn có chắc chắn muốn xóa mã giảm giá này? (Chỉ xóa được khi chưa có lượt sử dụng)', 'Xóa mã', 'btn-danger');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(vouchers)}">
+                                        <td colspan="6" class="text-center py-5 text-muted">
+                                            <i class="bi bi-ticket-perforated display-6 d-block mb-2 opacity-50"></i>
+                                            Chưa có mã giảm giá nào khớp với tiêu chí lọc.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div th:replace="~{fragments/admin-layout :: pagination(${voucherPage}, '/admin/vouchers')}"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Thêm Voucher -->
+    <div class="modal fade" id="addVoucherModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <form th:action="@{/admin/vouchers/add}" method="post">
+                    <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-bottom: 2px solid #d97706;">
+                        <h5 class="modal-title fw-bold"><i class="bi bi-ticket-perforated-fill text-warning me-2"></i>Tạo Mã Giảm Giá Mới</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">Mã Voucher <span class="text-danger">*</span></label>
+                                <input type="text" name="code" class="form-control text-uppercase" placeholder="VD: SUMMER15" required>
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label fw-semibold">Mô tả ngắn</label>
+                                <input type="text" name="description" class="form-control" placeholder="Ưu đãi mùa hè cho mọi đơn đồng hồ chính hãng">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Loại giảm giá <span class="text-danger">*</span></label>
+                                <select name="discountType" class="form-select" required>
+                                    <option value="PERCENT">Phần trăm (%)</option>
+                                    <option value="FIXED">Số tiền cố định (VNĐ)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Giá trị giảm <span class="text-danger">*</span></label>
+                                <input type="number" step="any" min="1" name="discountValue" class="form-control" placeholder="10 hoặc 500000" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Giảm tối đa (VNĐ)</label>
+                                <input type="number" step="1000" min="0" name="maxDiscountAmount" class="form-control" placeholder="Dành cho loại %">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Đơn hàng tối thiểu (VNĐ)</label>
+                                <input type="number" step="1000" min="0" name="minOrderAmount" value="0" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Giới hạn lượt sử dụng <span class="text-danger">*</span></label>
+                                <input type="number" min="1" name="usageLimit" value="100" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Ngày bắt đầu</label>
+                                <input type="datetime-local" name="startDate" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Ngày kết thúc</label>
+                                <input type="datetime-local" name="endDate" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="addVoucherActive" name="active" value="true" checked>
+                                    <label class="form-check-label fw-semibold" for="addVoucherActive">Kích hoạt ngay sau khi tạo</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Tạo Voucher</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Sửa Voucher -->
+    <div class="modal fade" id="editVoucherModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <form id="editVoucherForm" method="post">
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-bottom: 2px solid #d97706;">
+                        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square text-warning me-2"></i>Chỉnh Sửa Mã Giảm Giá</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">Mã Voucher <span class="text-danger">*</span></label>
+                                <input type="text" id="editVoucherCode" name="code" class="form-control text-uppercase" required>
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label fw-semibold">Mô tả ngắn</label>
+                                <input type="text" id="editVoucherDesc" name="description" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Loại giảm giá <span class="text-danger">*</span></label>
+                                <select id="editVoucherType" name="discountType" class="form-select" required>
+                                    <option value="PERCENT">Phần trăm (%)</option>
+                                    <option value="FIXED">Số tiền cố định (VNĐ)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Giá trị giảm <span class="text-danger">*</span></label>
+                                <input type="number" step="any" min="1" id="editVoucherVal" name="discountValue" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Giảm tối đa (VNĐ)</label>
+                                <input type="number" step="1000" min="0" id="editVoucherMax" name="maxDiscountAmount" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Đơn hàng tối thiểu (VNĐ)</label>
+                                <input type="number" step="1000" min="0" id="editVoucherMin" name="minOrderAmount" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Giới hạn lượt sử dụng <span class="text-danger">*</span></label>
+                                <input type="number" min="1" id="editVoucherLimit" name="usageLimit" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Ngày bắt đầu</label>
+                                <input type="datetime-local" id="editVoucherStart" name="startDate" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Ngày kết thúc</label>
+                                <input type="datetime-local" id="editVoucherEnd" name="endDate" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="editVoucherActive" name="active" value="true">
+                                    <label class="form-check-label fw-semibold" for="editVoucherActive">Đang kích hoạt</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/admin-layout :: scripts}"></div>
+    <script>
+        function openEditVoucherModal(btn) {
+            const id = btn.getAttribute('data-id');
+            document.getElementById('editVoucherCode').value = btn.getAttribute('data-code') || '';
+            document.getElementById('editVoucherDesc').value = btn.getAttribute('data-desc') || '';
+            document.getElementById('editVoucherType').value = btn.getAttribute('data-type') || 'PERCENT';
+            document.getElementById('editVoucherVal').value = btn.getAttribute('data-val') || '';
+            document.getElementById('editVoucherMax').value = btn.getAttribute('data-max') || '';
+            document.getElementById('editVoucherMin').value = btn.getAttribute('data-min') || '0';
+            document.getElementById('editVoucherLimit').value = btn.getAttribute('data-limit') || '1';
+            document.getElementById('editVoucherStart').value = btn.getAttribute('data-start') || '';
+            document.getElementById('editVoucherEnd').value = btn.getAttribute('data-end') || '';
+            document.getElementById('editVoucherActive').checked = btn.getAttribute('data-active') === 'true';
+            document.getElementById('editVoucherForm').action = '/admin/vouchers/update/' + id;
+        }
+    </script>
+</body>
+</html>

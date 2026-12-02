@@ -7,6 +7,7 @@ import iuh.fit.watchstore.entity.User;
 import iuh.fit.watchstore.entity.enums.OrderStatus;
 import iuh.fit.watchstore.entity.enums.PaymentMethod;
 import iuh.fit.watchstore.entity.enums.PaymentStatus;
+import iuh.fit.watchstore.entity.enums.Role;
 import iuh.fit.watchstore.exception.ResourceNotFoundException;
 import iuh.fit.watchstore.repository.OrderRepository;
 import iuh.fit.watchstore.repository.PaymentRepository;
@@ -14,7 +15,10 @@ import iuh.fit.watchstore.repository.UserRepository;
 import iuh.fit.watchstore.security.CustomUserDetails;
 import iuh.fit.watchstore.service.CartService;
 import iuh.fit.watchstore.service.OrderService;
+import iuh.fit.watchstore.service.VoucherService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,16 +26,21 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -47,17 +56,23 @@ public class CheckoutController {
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
+    private final VoucherService voucherService;
+
+    @Value("${app.payment.webhook-secret:watchstore-dev-webhook-secret-2026}")
+    private String webhookSecret;
 
     public CheckoutController(CartService cartService, 
                               OrderService orderService, 
                               OrderRepository orderRepository, 
                               PaymentRepository paymentRepository, 
-                              UserRepository userRepository) {
+                              UserRepository userRepository,
+                              VoucherService voucherService) {
         this.cartService = cartService;
         this.orderService = orderService;
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
         this.userRepository = userRepository;
+        this.voucherService = voucherService;
     }
 
     @SuppressWarnings("unchecked")
@@ -147,6 +162,7 @@ public class CheckoutController {
                                   @RequestParam(value = "streetAddress", required = false) String streetAddress,
                                   @RequestParam(value = "saveDefaultAddress", defaultValue = "false") boolean saveDefaultAddress,
                                   @RequestParam(value = "paymentMethod", defaultValue = "COD") String paymentMethodStr,
+                                  @RequestParam(value = "voucherCode", required = false) String voucherCode,
                                   HttpSession session,
                                   @AuthenticationPrincipal Object principal,
                                   RedirectAttributes redirectAttributes) {
@@ -212,8 +228,9 @@ public class CheckoutController {
                     .status(PaymentStatus.PENDING)
                     .build();
             order.setPayment(payment);
+            order.setVoucherCode(voucherCode != null && !voucherCode.isBlank() ? voucherCode.trim().toUpperCase() : null);
 
-            // Create Order and deduct stock
+            // Create Order and deduct stock (cùng xác thực & trừ Voucher phía server)
             Order savedOrder = orderService.createOrder(order, checkoutItems);
 
             // Remove only checkout items from cart
@@ -236,19 +253,47 @@ public class CheckoutController {
         }
     }
 
+    private boolean isOwnerOrAdmin(User currentUser, Order order) {
+        if (currentUser == null || order == null || order.getUser() == null) {
+            return false;
+        }
+        return order.getUser().getId().equals(currentUser.getId()) || currentUser.getRole() == Role.ADMIN;
+    }
+
+    private boolean isValidWebhookSecret(String providedSecret) {
+        if (providedSecret == null || providedSecret.isBlank() || webhookSecret == null || webhookSecret.isBlank()) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                webhookSecret.getBytes(StandardCharsets.UTF_8),
+                providedSecret.trim().getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
     @GetMapping("/payment-qr/{orderId}")
+    @Transactional(readOnly = true)
     public String showPaymentQr(@PathVariable Long orderId,
                                 Model model,
-                                @AuthenticationPrincipal Object principal) {
-        Order order = orderRepository.findById(orderId)
+                                @AuthenticationPrincipal Object principal,
+                                RedirectAttributes redirectAttributes) {
+        User currentUser = resolveUser(principal);
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+
+        Order order = orderRepository.findByIdWithUserAndPayment(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
-        User user = resolveUser(principal);
-        if (user != null && !order.getUser().getId().equals(user.getId())) {
+        if (!isOwnerOrAdmin(currentUser, order)) {
+            redirectAttributes.addFlashAttribute("error", "Bạn không có quyền truy cập trang thanh toán của đơn hàng này!");
             return "redirect:/orders";
         }
 
         if (order.getPayment() != null && order.getPayment().getStatus() == PaymentStatus.PAID) {
+            return "redirect:/orders/" + orderId;
+        }
+        if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.COMPLETED) {
+            redirectAttributes.addFlashAttribute("error", "Đơn hàng #" + orderId + " không còn ở trạng thái chờ thanh toán.");
             return "redirect:/orders/" + orderId;
         }
 
@@ -267,15 +312,25 @@ public class CheckoutController {
     }
 
     @PostMapping("/payment-qr/{orderId}/confirm")
+    @Transactional
     public String confirmPayment(@PathVariable Long orderId,
                                  @AuthenticationPrincipal Object principal,
                                  RedirectAttributes redirectAttributes) {
-        Order order = orderRepository.findById(orderId)
+        User currentUser = resolveUser(principal);
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+
+        Order order = orderRepository.findByIdWithUserAndPayment(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
-        User user = resolveUser(principal);
-        if (user != null && !order.getUser().getId().equals(user.getId())) {
+        if (!isOwnerOrAdmin(currentUser, order)) {
+            redirectAttributes.addFlashAttribute("error", "Bạn không có quyền xác nhận thanh toán cho đơn hàng này!");
             return "redirect:/orders";
+        }
+        if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.COMPLETED) {
+            redirectAttributes.addFlashAttribute("error", "Không thể xác nhận thanh toán cho đơn hàng ở trạng thái " + order.getStatus());
+            return "redirect:/orders/" + orderId;
         }
 
         if (order.getPayment() != null) {
@@ -291,19 +346,25 @@ public class CheckoutController {
     }
 
     @PostMapping("/payment-qr/{orderId}/cancel")
+    @Transactional
     public String cancelPayment(@PathVariable Long orderId,
                                 @AuthenticationPrincipal Object principal,
                                 RedirectAttributes redirectAttributes) {
-        Order order = orderRepository.findById(orderId)
+        User currentUser = resolveUser(principal);
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+
+        Order order = orderRepository.findByIdWithUserAndPayment(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + orderId));
 
-        User user = resolveUser(principal);
-        if (user != null && !order.getUser().getId().equals(user.getId())) {
+        if (!isOwnerOrAdmin(currentUser, order)) {
+            redirectAttributes.addFlashAttribute("error", "Bạn không có quyền hủy giao dịch thanh toán của đơn hàng này!");
             return "redirect:/orders";
         }
 
         if (order.getStatus() == OrderStatus.PENDING) {
-            if (order.getPayment() != null) {
+            if (order.getPayment() != null && order.getPayment().getStatus() == PaymentStatus.PENDING) {
                 order.getPayment().setStatus(PaymentStatus.FAILED);
                 paymentRepository.save(order.getPayment());
             }
@@ -315,16 +376,31 @@ public class CheckoutController {
 
     @GetMapping("/api/payment-status/{orderId}")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getPaymentStatus(@PathVariable Long orderId) {
+    @Transactional(readOnly = true)
+    public ResponseEntity<Map<String, Object>> getPaymentStatus(@PathVariable Long orderId,
+                                                                @AuthenticationPrincipal Object principal) {
         Map<String, Object> response = new HashMap<>();
-        Optional<Order> orderOpt = orderRepository.findById(orderId);
+        User currentUser = resolveUser(principal);
+        if (currentUser == null) {
+            response.put("success", false);
+            response.put("message", "Vui lòng đăng nhập để kiểm tra trạng thái thanh toán.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+
+        Optional<Order> orderOpt = orderRepository.findByIdWithUserAndPayment(orderId);
         if (orderOpt.isEmpty()) {
             response.put("success", false);
             response.put("message", "Không tìm thấy đơn hàng #" + orderId);
-            return ResponseEntity.status(404).body(response);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
 
         Order order = orderOpt.get();
+        if (!isOwnerOrAdmin(currentUser, order)) {
+            response.put("success", false);
+            response.put("message", "Bạn không có quyền xem trạng thái thanh toán của đơn hàng #" + orderId);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+        }
+
         String paymentStatus = order.getPayment() != null ? order.getPayment().getStatus().name() : "PENDING";
         String orderStatus = order.getStatus() != null ? order.getStatus().name() : "PENDING";
 
@@ -338,22 +414,44 @@ public class CheckoutController {
 
     @PostMapping("/api/mock-webhook/{orderId}")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> mockWebhookPayment(@PathVariable Long orderId) {
+    @Transactional
+    public ResponseEntity<Map<String, Object>> mockWebhookPayment(
+            @PathVariable Long orderId,
+            @RequestHeader(value = "X-Webhook-Secret", required = false) String providedSecret,
+            @AuthenticationPrincipal Object principal) {
         Map<String, Object> response = new HashMap<>();
-        Optional<Order> orderOpt = orderRepository.findById(orderId);
+        User currentUser = resolveUser(principal);
+        boolean authorizedByAdmin = currentUser != null && currentUser.getRole() == Role.ADMIN;
+        boolean authorizedBySecret = isValidWebhookSecret(providedSecret);
+
+        if (!authorizedBySecret && !authorizedByAdmin) {
+            response.put("success", false);
+            response.put("message", "Truy cập bị từ chối: Thiếu hoặc sai khóa xác thực X-Webhook-Secret (hoặc yêu cầu quyền Quản trị viên).");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+        }
+
+        Optional<Order> orderOpt = orderRepository.findByIdWithUserAndPayment(orderId);
         if (orderOpt.isEmpty()) {
             response.put("success", false);
             response.put("message", "Không tìm thấy đơn hàng #" + orderId);
-            return ResponseEntity.status(404).body(response);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
 
         Order order = orderOpt.get();
+        if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.COMPLETED) {
+            response.put("success", false);
+            response.put("message", "Đơn hàng #" + orderId + " đã ở trạng thái " + order.getStatus() + ", không thể ghi nhận webhook thanh toán.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
         if (order.getPayment() != null) {
             order.getPayment().setStatus(PaymentStatus.PAID);
             order.getPayment().setTransactionId("WEBHOOK-" + System.currentTimeMillis());
             paymentRepository.save(order.getPayment());
         }
-        order.setStatus(OrderStatus.CONFIRMED);
+        if (order.getStatus() == OrderStatus.PENDING) {
+            order.setStatus(OrderStatus.CONFIRMED);
+        }
         orderRepository.save(order);
 
         response.put("success", true);
@@ -361,7 +459,53 @@ public class CheckoutController {
         response.put("orderId", orderId);
         response.put("status", PaymentStatus.PAID.name());
         response.put("paymentStatus", PaymentStatus.PAID.name());
-        response.put("orderStatus", OrderStatus.CONFIRMED.name());
+        response.put("orderStatus", order.getStatus().name());
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/api/apply-voucher")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> applyVoucherApi(
+            @RequestParam String code,
+            HttpSession session,
+            @AuthenticationPrincipal Object principal) {
+        Map<String, Object> response = new HashMap<>();
+        User currentUser = resolveUser(principal);
+        if (currentUser == null) {
+            response.put("success", false);
+            response.put("message", "Vui lòng đăng nhập để áp dụng mã giảm giá.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+
+        List<CartItem> checkoutItems = getCheckoutItems(session);
+        if (checkoutItems.isEmpty()) {
+            response.put("success", false);
+            response.put("message", "Giỏ hàng hiện đang trống.");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        double subtotalDouble = checkoutItems.stream()
+                .mapToDouble(i -> i.getPrice() * i.getQuantity())
+                .sum();
+        BigDecimal subtotal = BigDecimal.valueOf(subtotalDouble);
+
+        try {
+            VoucherService.VoucherEvaluation eval = voucherService.validateAndCalculate(code, subtotal);
+            response.put("success", true);
+            response.put("code", eval.voucher().getCode());
+            response.put("description", eval.voucher().getDescription());
+            response.put("subtotal", subtotal.longValue());
+            response.put("discountAmount", eval.discountAmount().longValue());
+            response.put("finalTotal", eval.finalAmount().longValue());
+            response.put("formattedSubtotal", voucherService.formatVnd(subtotal));
+            response.put("formattedDiscount", "-" + voucherService.formatVnd(eval.discountAmount()));
+            response.put("formattedFinalTotal", voucherService.formatVnd(eval.finalAmount()));
+            response.put("message", "Áp dụng mã " + eval.voucher().getCode() + " thành công! Bạn được giảm " + voucherService.formatVnd(eval.discountAmount()) + ".");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
     }
 }
