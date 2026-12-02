@@ -1,0 +1,640 @@
+{
+  "info": {
+    "_postman_id": "b6d9f12a-4c3e-4d8a-9f51-2026watchstore",
+    "name": "Watch Store API (Java WWW Capstone)",
+    "description": "Bộ Postman Collection v2.1 đầy đủ cho hệ thống E-Commerce Watch Store (Spring Boot 4 + Spring Security + Spring AI Gemini + MariaDB Vector Store). Mặc định baseUrl = http://localhost:8081.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    },
+    {
+      "key": "webhookSecret",
+      "value": "watchstore-dev-webhook-secret-2026",
+      "type": "string"
+    },
+    {
+      "key": "sampleProductId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "sampleOrderId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication & Profile",
+      "item": [
+        {
+          "name": "Login (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "customer@gmail.com", "type": "text" },
+                { "key": "password", "value": "123456", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["login"]
+            },
+            "description": "Đăng nhập tài khoản Khách hàng mẫu (Session Cookie JSESSIONID được Postman tự động lưu)."
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "admin@watchstore.com", "type": "text" },
+                { "key": "password", "value": "123456", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["login"]
+            },
+            "description": "Đăng nhập tài khoản Quản trị viên (ROLE_ADMIN)."
+          }
+        },
+        {
+          "name": "Register New Customer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "fullName", "value": "Nguyễn Minh Quân", "type": "text" },
+                { "key": "email", "value": "minhquan.demo@gmail.com", "type": "text" },
+                { "key": "password", "value": "123456", "type": "text" },
+                { "key": "phone", "value": "0909123456", "type": "text" },
+                { "key": "address", "value": "12 Nguyễn Văn Bảo, Gò Vấp, TP.HCM", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["register"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile (Authenticated)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "fullName", "value": "John Doe Updated", "type": "text" },
+                { "key": "phone", "value": "0988777666", "type": "text" },
+                { "key": "province", "value": "TP. Hồ Chí Minh", "type": "text" },
+                { "key": "district", "value": "Quận Gò Vấp", "type": "text" },
+                { "key": "ward", "value": "Phường 4", "type": "text" },
+                { "key": "streetAddress", "value": "12 Nguyễn Văn Bảo", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/profile/update",
+              "host": ["{{baseUrl}}"],
+              "path": ["profile", "update"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Products & Search",
+      "item": [
+        {
+          "name": "List Active Products (DTO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Filter Products (Multi-Criteria)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?keyword=Seiko&gender=Nam&minPrice=2000000&maxPrice=25000000&sort=priceAsc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "keyword", "value": "Seiko" },
+                { "key": "gender", "value": "Nam" },
+                { "key": "minPrice", "value": "2000000" },
+                { "key": "maxPrice", "value": "25000000" },
+                { "key": "sort", "value": "priceAsc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Product Detail by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Has product name', () => pm.expect(pm.response.json().name).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{sampleProductId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{sampleProductId}}"]
+            }
+          }
+        },
+        {
+          "name": "[Error 404] Get Non-Existing Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('Standard ApiErrorResponse', () => pm.expect(pm.response.json().success).to.eql(false));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "999999"]
+            }
+          }
+        },
+        {
+          "name": "[Error 400] Filter Invalid Price Range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?minPrice=50000000&maxPrice=1000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "minPrice", "value": "50000000" },
+                { "key": "maxPrice", "value": "1000000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare - Add Product",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compare/api/add/{{sampleProductId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["compare", "api", "add", "{{sampleProductId}}"]
+            }
+          }
+        },
+        {
+          "name": "Compare - Get List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compare/api/list",
+              "host": ["{{baseUrl}}"],
+              "path": ["compare", "api", "list"]
+            }
+          }
+        },
+        {
+          "name": "AI Contextual Recommendations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Max 4 watches returned', () => pm.expect(pm.response.json().length).to.be.at.most(4));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recommendations?gender=Nam&limit=4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recommendations"],
+              "query": [
+                { "key": "gender", "value": "Nam" },
+                { "key": "limit", "value": "4" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Cart, Checkout & Vouchers",
+      "item": [
+        {
+          "name": "Add Product to Cart",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/api/add?productId={{sampleProductId}}&quantity=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["cart", "api", "add"],
+              "query": [
+                { "key": "productId", "value": "{{sampleProductId}}" },
+                { "key": "quantity", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Cart Quantity",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/api/update?productId={{sampleProductId}}&quantity=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["cart", "api", "update"],
+              "query": [
+                { "key": "productId", "value": "{{sampleProductId}}" },
+                { "key": "quantity", "value": "2" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Cart Item Count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/api/count",
+              "host": ["{{baseUrl}}"],
+              "path": ["cart", "api", "count"]
+            }
+          }
+        },
+        {
+          "name": "Apply Valid Voucher (WELCOME10)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout/api/apply-voucher?code=WELCOME10",
+              "host": ["{{baseUrl}}"],
+              "path": ["checkout", "api", "apply-voucher"],
+              "query": [
+                { "key": "code", "value": "WELCOME10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Error 400] Apply Invalid Voucher",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 Bad Request or 401 if not logged in', () => pm.expect([400, 401]).to.include(pm.response.code));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout/api/apply-voucher?code=INVALID_VOUCHER_999",
+              "host": ["{{baseUrl}}"],
+              "path": ["checkout", "api", "apply-voucher"],
+              "query": [
+                { "key": "code", "value": "INVALID_VOUCHER_999" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Place Order (Checkout)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "receiverName", "value": "Nguyễn Văn Khách", "type": "text" },
+                { "key": "phone", "value": "0909123456", "type": "text" },
+                { "key": "province", "value": "TP. Hồ Chí Minh", "type": "text" },
+                { "key": "district", "value": "Quận Gò Vấp", "type": "text" },
+                { "key": "ward", "value": "Phường 4", "type": "text" },
+                { "key": "streetAddress", "value": "12 Nguyễn Văn Bảo", "type": "text" },
+                { "key": "paymentMethod", "value": "COD", "type": "text" },
+                { "key": "voucherCode", "value": "WELCOME10", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/checkout/place-order",
+              "host": ["{{baseUrl}}"],
+              "path": ["checkout", "place-order"]
+            }
+          }
+        },
+        {
+          "name": "Check Order Payment Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout/api/payment-status/{{sampleOrderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["checkout", "api", "payment-status", "{{sampleOrderId}}"]
+            }
+          }
+        },
+        {
+          "name": "Simulate VietQR Payment Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-Webhook-Secret", "value": "{{webhookSecret}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/checkout/api/mock-webhook/{{sampleOrderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["checkout", "api", "mock-webhook", "{{sampleOrderId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Reviews, Notifications & Support",
+      "item": [
+        {
+          "name": "Submit Verified Product Review",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "rating", "value": "5", "type": "text" },
+                { "key": "comment", "value": "Đồng hồ hoàn thiện rất tinh xảo, chính hãng nguyên hộp, giao hàng nhanh!", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{sampleProductId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "{{sampleProductId}}", "reviews"]
+            }
+          }
+        },
+        {
+          "name": "Get My Notifications (DTO)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "notifications"]
+            }
+          }
+        },
+        {
+          "name": "Mark All Notifications as Read",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/read-all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "notifications", "read-all"]
+            }
+          }
+        },
+        {
+          "name": "Create Hybrid Support Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Nguyễn Văn A\",\n  \"customerContact\": \"0909123456\",\n  \"message\": \"Chính sách bảo hành đồng hồ cơ Automatic của shop như thế nào ạ?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/support-tickets",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "support-tickets"]
+            }
+          }
+        },
+        {
+          "name": "Get My Support Tickets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/support-tickets/my",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "support-tickets", "my"]
+            }
+          }
+        },
+        {
+          "name": "Chat with AI Concierge",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tư vấn giúp mình đồng hồ nam máy cơ tầm giá dưới 10 triệu\",\n  \"viewingProductId\": null,\n  \"recentlyViewedIds\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "chat"]
+            }
+          }
+        },
+        {
+          "name": "[Error 400] Chat with Blank Message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"   \"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "chat"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Admin Management (Requires ROLE_ADMIN)",
+      "item": [
+        {
+          "name": "Admin Dashboard (403 if CUSTOMER)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "Admin Products Management",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/products?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "products"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Vouchers Management",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/vouchers?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "vouchers"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Orders Management",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Reindex AI Vector Store (403 if CUSTOMER)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/ai/reindex",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "ai", "reindex"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
