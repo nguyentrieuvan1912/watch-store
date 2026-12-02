@@ -638,13 +638,18 @@
             border-color: var(--ws-accent-gold) !important;
             background-color: var(--ws-accent-light) !important;
         }
-        /* Luxury Concierge Chatbox & Launcher Styling */
+        /* Luxury Concierge Chatbox & Launcher Styling (Độc lập trực tiếp dưới <body>, luôn nổi trên Full-Page & Navbar) */
+        #aiChatWidgetContainer {
+            position: static;
+            z-index: auto;
+        }
         #aiChatToggleBtn {
+            position: fixed !important;
             bottom: 22px;
             right: 22px;
             width: 58px;
             height: 58px;
-            z-index: 1055;
+            z-index: 1080 !important;
             box-shadow: 0 10px 28px rgba(10, 12, 18, 0.42), 0 0 0 1px rgba(212, 175, 55, 0.28) !important;
             border: 1.5px solid #d4af37;
             background: linear-gradient(135deg, #0f1116 0%, #1e293b 100%);
@@ -662,13 +667,14 @@
             transform: scale(0.8) !important;
         }
         #aiChatWindow {
+            position: fixed !important;
             bottom: 20px;
             right: 20px;
             width: 370px;
             height: 490px;
             max-width: calc(100vw - 32px);
             max-height: calc(100vh - 96px);
-            z-index: 1060;
+            z-index: 1085 !important;
             border-radius: 20px !important;
             background: #ffffff;
             border: 1px solid rgba(212, 175, 55, 0.28) !important;
@@ -2103,7 +2109,8 @@
     </div>
 </div>
 
-<footer th:fragment="footer" class="text-white pt-5 pb-4 mt-5 position-relative ws-footer">
+<th:block th:fragment="footer">
+<footer class="text-white pt-5 pb-4 mt-5 position-relative ws-footer">
     <div class="container">
         <div class="row g-4 pb-4" style="border-bottom: 1px solid #1e293b;">
             <!-- Column 1: Thương hiệu & Liên hệ -->
@@ -2199,8 +2206,9 @@
             </div>
         </div>
     </div>
+</footer>
 
-    <!-- Floating Scroll-to-Top Button (Bottom-Left, avoids AI Chatbot on Bottom-Right) -->
+    <!-- Floating Scroll-to-Top Button (Direct child of <body>, detached from <footer> stacking context) -->
     <button type="button" id="wsScrollTopBtn" class="ws-scroll-top-btn"
             onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
             title="Lên đầu trang" aria-label="Lên đầu trang">
@@ -2266,7 +2274,7 @@
         <!-- Floating Launcher Button (ẩn hoàn toàn khi hộp chat mở) -->
         <button id="aiChatToggleBtn" type="button"
                 class="btn rounded-circle d-flex align-items-center justify-content-center position-fixed"
-                onclick="toggleAiChatbox()"
+                onclick="toggleAiChatbox(event)"
                 title="Hỗ trợ trực tuyến & Trợ lý AI">
             <i id="aiChatIconOpen" class="bi bi-watch fs-3" style="color: #fbbf24;"></i>
             <span class="position-absolute top-0 start-100 translate-middle p-1.5 border border-light rounded-circle" style="background-color: #10b981;">
@@ -2274,7 +2282,7 @@
             </span>
         </button>
 
-        <!-- Luxury Concierge Chatbox Window (sát góc dưới phải, z-index 1060 > Navbar 1040) -->
+        <!-- Luxury Concierge Chatbox Window (sát góc dưới phải, z-index 1085 > Full-Page & Navbar) -->
         <div id="aiChatWindow" class="position-fixed d-none flex-column">
 
             <!-- Concierge 1-Row Obsidian Header -->
@@ -2294,7 +2302,7 @@
                 </div>
                 <button type="button" class="btn btn-sm btn-link text-white text-decoration-none ai-close-btn p-0 d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
                         style="width: 30px; height: 30px; background: rgba(255,255,255,0.08);"
-                        onclick="toggleAiChatbox()" title="Đóng hộp chat">
+                        onclick="toggleAiChatbox(event)" title="Đóng hộp chat">
                     <i class="bi bi-x-lg" style="font-size: 0.82rem;"></i>
                 </button>
             </div>
@@ -2923,7 +2931,10 @@
             if (input) input.focus();
         }
 
-        function toggleAiChatbox() {
+        function toggleAiChatbox(event) {
+            if (event && typeof event.stopPropagation === 'function') {
+                event.stopPropagation();
+            }
             const chatWindow = document.getElementById('aiChatWindow');
             const toggleBtn = document.getElementById('aiChatToggleBtn');
             if (!chatWindow) return;
@@ -2943,6 +2954,33 @@
                 chatWindow.classList.remove('d-flex');
                 if (toggleBtn) toggleBtn.classList.remove('ws-launcher-hidden');
             }
+        }
+
+        function openWatchStoreConcierge(mode, event) {
+            if (event) {
+                if (typeof event.preventDefault === 'function') event.preventDefault();
+                if (typeof event.stopPropagation === 'function') event.stopPropagation();
+            }
+            const chatWindow = document.getElementById('aiChatWindow');
+            const toggleBtn = document.getElementById('aiChatToggleBtn');
+            if (!chatWindow) return;
+
+            chatWindow.classList.remove('d-none');
+            chatWindow.classList.add('d-flex');
+            if (toggleBtn) toggleBtn.classList.add('ws-launcher-hidden');
+            updateAiChatContextDisplay();
+
+            const normalizedMode = (mode && (String(mode).toUpperCase() === 'CSKH' || String(mode).toUpperCase() === 'STAFF'))
+                ? 'STAFF'
+                : 'AI';
+            if (typeof switchChatMode === 'function') {
+                switchChatMode(normalizedMode);
+            }
+            setTimeout(() => {
+                const input = document.getElementById('aiChatInput');
+                if (input) input.focus();
+                scrollAiChatToBottom();
+            }, 90);
         }
 
         function updateAiChatContextDisplay() {
@@ -4088,7 +4126,7 @@
     </script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>AOS.init({ duration: 800, once: true, offset: 50 });</script>
-</footer>
+</th:block>
 
 </body>
 </html>

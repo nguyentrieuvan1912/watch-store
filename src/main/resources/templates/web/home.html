@@ -30,16 +30,8 @@
             overflow: hidden !important;
             pointer-events: none;
         }
-        /* Keep global fixed widgets inside footer.ws-footer alive while hiding duplicate static footer block on desktop */
+        /* Ẩn footer tĩnh mặc định trên Desktop khi bật Full-Page (cụm chat & compare đã tách trực tiếp dưới <body>) */
         body.ws-home-fullpage-active footer.ws-footer {
-            padding: 0 !important;
-            margin: 0 !important;
-            background: transparent !important;
-            border: none !important;
-            min-height: 0 !important;
-            height: 0 !important;
-        }
-        body.ws-home-fullpage-active footer.ws-footer > .container {
             display: none !important;
         }
 
@@ -1157,7 +1149,7 @@
                                                 <a th:href="@{/products(gender='Nữ')}" class="btn ws-btn-rose px-4 py-2.5 rounded-pill shadow-sm">
                                                     <i class="bi bi-gem me-2"></i>Khám phá Đồng hồ Nữ <i class="bi bi-arrow-right ms-1"></i>
                                                 </a>
-                                                <button type="button" onclick="openWatchStoreConcierge('AI')"
+                                                <button type="button" onclick="openWatchStoreConcierge('AI', event)"
                                                         class="btn px-4 py-2.5 rounded-pill fw-semibold"
                                                         style="background: rgba(255,255,255,0.84); border: 1.5px solid rgba(154,63,43,0.45); color: #7c2d12;">
                                                     <i class="bi bi-robot me-2"></i>Mở Trợ lý AI
@@ -1457,7 +1449,7 @@
                                 <p class="small text-white-50 mb-3 flex-grow-1" style="line-height: 1.6;">
                                     Phân tích ngân sách, môi trường công việc và gu thẩm mỹ để đề xuất mẫu đồng hồ tối ưu theo kho hàng thực tế.
                                 </p>
-                                <button type="button" onclick="openWatchStoreConcierge('AI')"
+                                <button type="button" onclick="openWatchStoreConcierge('AI', event)"
                                         class="btn btn-sm ws-btn-gold rounded-pill px-3 py-1.5 align-self-start">
                                     Trò chuyện cùng AI <i class="bi bi-arrow-right ms-1"></i>
                                 </button>
@@ -1742,13 +1734,18 @@
                                     </p>
                                 </div>
                                 <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
-                                    <button type="button" onclick="openWatchStoreConcierge('AI')"
-                                            class="btn ws-btn-gold ws-concierge-glow-btn rounded-pill px-4 py-2 fw-bold">
-                                        <i class="bi bi-chat-dots-fill me-2"></i>Tư vấn AI / CSKH
+                                    <button type="button" onclick="openWatchStoreConcierge('AI', event)"
+                                            class="btn ws-btn-gold ws-concierge-glow-btn rounded-pill px-3.5 py-2 fw-bold">
+                                        <i class="bi bi-robot me-1.5"></i>Tư vấn AI
                                     </button>
-                                    <a th:href="@{/contact}" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold"
+                                    <button type="button" onclick="openWatchStoreConcierge('CSKH', event)"
+                                            class="btn btn-outline-light rounded-pill px-3.5 py-2 fw-semibold"
+                                            style="border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7;">
+                                        <i class="bi bi-headset me-1.5"></i>Chat CSKH
+                                    </button>
+                                    <a th:href="@{/contact}" class="btn btn-outline-light rounded-pill px-3.5 py-2 fw-semibold"
                                        style="border-color: rgba(251, 191, 36, 0.48); color: #fde68a;">
-                                        <i class="bi bi-shop me-1"></i>Liên hệ Showroom
+                                        <i class="bi bi-shop me-1"></i>Showroom
                                     </a>
                                 </div>
                             </div>
@@ -1976,7 +1973,7 @@
                 }
             });
 
-            // 3. Touch vertical swipe on large touch screens (>= 992px)
+            // 3. Touch vertical swipe on large touch screens (>= 992px), miễn trừ hoàn toàn #aiChatWindow
             window.addEventListener('touchstart', function(e) {
                 if (!wsFpEnabled || isExemptScrollTarget(e.target) || !e.touches || e.touches.length !== 1) {
                     wsTouchStartY = null;
@@ -1985,8 +1982,19 @@
                 wsTouchStartY = e.touches[0].clientY;
             }, { passive: true });
 
+            window.addEventListener('touchmove', function(e) {
+                if (!wsFpEnabled) return;
+                if (isExemptScrollTarget(e.target)) {
+                    wsTouchStartY = null;
+                    return;
+                }
+            }, { passive: true });
+
             window.addEventListener('touchend', function(e) {
-                if (!wsFpEnabled || wsTouchStartY === null || !e.changedTouches || !e.changedTouches.length) return;
+                if (!wsFpEnabled || isExemptScrollTarget(e.target) || wsTouchStartY === null || !e.changedTouches || !e.changedTouches.length) {
+                    wsTouchStartY = null;
+                    return;
+                }
                 const deltaY = wsTouchStartY - e.changedTouches[0].clientY;
                 wsTouchStartY = null;
                 if (Math.abs(deltaY) < 45) return;
@@ -2009,18 +2017,7 @@
             window.addEventListener('resize', applyFullpageModeByViewport);
         }
 
-        /* ==================== 2. CONCIERGE LAUNCHER HELPER ==================== */
-        function openWatchStoreConcierge(mode) {
-            const win = document.getElementById('aiChatWindow');
-            if (win && win.classList.contains('d-none') && typeof toggleAiChatbox === 'function') {
-                toggleAiChatbox();
-            }
-            if (mode && typeof switchChatMode === 'function') {
-                switchChatMode(mode);
-            }
-        }
-
-        /* ==================== 3. SLIDE 1 HORIZONTAL HERO CAROUSEL (3 SUB-SLIDES) ==================== */
+        /* ==================== 2. SLIDE 1 HORIZONTAL HERO CAROUSEL (3 SUB-SLIDES) ==================== */
         let wsHeroIndex = 0;
         let wsHeroTimer = null;
         const WS_HERO_INTERVAL = 6500;
