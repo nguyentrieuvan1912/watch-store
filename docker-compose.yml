@@ -1,0 +1,25 @@
+services:
+  mariadb:
+    image: mariadb:11.7
+    container_name: watch-store-mariadb
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: sapassword
+      MARIADB_DATABASE: watch_store
+      TZ: Asia/Ho_Chi_Minh
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - watch_store_mariadb_data:/var/lib/mysql
+      - ./database/watch_store_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  watch_store_mariadb_data:
