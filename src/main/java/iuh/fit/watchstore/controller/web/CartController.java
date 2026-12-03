@@ -40,7 +40,8 @@ public class CartController {
     }
 
     private String formatVnd(Double price) {
-        if (price == null) return "0 đ";
+        if (price == null)
+            return "0 đ";
         NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
         return nf.format(price.longValue()) + " đ";
     }
@@ -68,10 +69,10 @@ public class CartController {
     }
 
     @PostMapping("/add")
-    public String addToCart(HttpSession session, 
-                            @RequestParam Long productId, 
-                            @RequestParam(defaultValue = "1") int quantity,
-                            RedirectAttributes redirectAttributes) {
+    public String addToCart(HttpSession session,
+            @RequestParam Long productId,
+            @RequestParam(defaultValue = "1") int quantity,
+            RedirectAttributes redirectAttributes) {
         try {
             cartService.addToCart(session, productId, quantity);
             redirectAttributes.addFlashAttribute("success", "Đã thêm sản phẩm vào giỏ hàng thành công!");
@@ -84,10 +85,10 @@ public class CartController {
     }
 
     @PostMapping("/buy-now")
-    public String buyNow(HttpSession session, 
-                         @RequestParam Long productId, 
-                         @RequestParam(defaultValue = "1") int quantity,
-                         RedirectAttributes redirectAttributes) {
+    public String buyNow(HttpSession session,
+            @RequestParam Long productId,
+            @RequestParam(defaultValue = "1") int quantity,
+            RedirectAttributes redirectAttributes) {
         try {
             cartService.addToCart(session, productId, quantity);
             // Select only this product for checkout
@@ -103,10 +104,10 @@ public class CartController {
     }
 
     @PostMapping("/update")
-    public String updateQuantity(HttpSession session, 
-                                 @RequestParam Long productId, 
-                                 @RequestParam int quantity,
-                                 RedirectAttributes redirectAttributes) {
+    public String updateQuantity(HttpSession session,
+            @RequestParam Long productId,
+            @RequestParam int quantity,
+            RedirectAttributes redirectAttributes) {
         try {
             cartService.updateQuantity(session, productId, quantity);
         } catch (OutOfStockException e) {
@@ -123,8 +124,8 @@ public class CartController {
 
     @PostMapping("/select-for-checkout")
     public String selectForCheckout(@RequestParam(value = "selectedItems", required = false) List<Long> selectedItems,
-                                    HttpSession session,
-                                    RedirectAttributes redirectAttributes) {
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
         if (selectedItems == null || selectedItems.isEmpty()) {
             redirectAttributes.addFlashAttribute("error", "Vui lòng chọn ít nhất 1 sản phẩm để thanh toán!");
             return "redirect:/cart";
@@ -139,8 +140,8 @@ public class CartController {
     @ResponseBody
     @Operation(summary = "Thêm đồng hồ vào giỏ hàng (AJAX)")
     public CartApiResponseDto addToCartApi(HttpSession session,
-                                           @RequestParam Long productId,
-                                           @RequestParam(defaultValue = "1") int quantity) {
+            @RequestParam Long productId,
+            @RequestParam(defaultValue = "1") int quantity) {
         try {
             cartService.addToCart(session, productId, quantity);
             List<CartItem> cart = cartService.getCartItems(session);
@@ -168,8 +169,8 @@ public class CartController {
     @ResponseBody
     @Operation(summary = "Cập nhật số lượng sản phẩm trong giỏ hàng (AJAX)")
     public CartApiResponseDto updateQuantityApi(HttpSession session,
-                                                @RequestParam Long productId,
-                                                @RequestParam int quantity) {
+            @RequestParam Long productId,
+            @RequestParam int quantity) {
         try {
             cartService.updateQuantity(session, productId, quantity);
             List<CartItem> cart = cartService.getCartItems(session);
