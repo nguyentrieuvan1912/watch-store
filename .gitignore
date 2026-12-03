@@ -38,3 +38,7 @@ build/
 .env.*.local
 application-local.properties
 *.log
+
+# Database backup dumps
+watch_store_backup.sql
+*.sql.gz

@@ -5,6 +5,7 @@ import iuh.fit.watchstore.security.CustomOAuth2UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -13,6 +14,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
 @EnableWebSecurity
@@ -59,6 +61,8 @@ public class SecurityConfig {
                 "/checkout/api/mock-webhook/**"
             ))
             .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/checkout/api/mock-webhook/**").permitAll()
                 .requestMatchers("/checkout/api/payment-status/**").authenticated()
@@ -67,6 +71,17 @@ public class SecurityConfig {
                 .requestMatchers("/profile/**", "/orders/**", "/checkout/**", "/customer/**", "/api/notifications/**").authenticated()
                 .requestMatchers("/", "/products/**", "/about", "/contact", "/size-guide", "/cart/**", "/compare/**", "/api/chat/**", "/api/recommendations/**", "/login", "/register", "/css/**", "/js/**", "/images/**", "/uploads/**", "/oauth2/**", "/login/oauth2/**").permitAll()
                 .anyRequest().permitAll()
+            )
+            .exceptionHandling(ex -> ex
+                .defaultAuthenticationEntryPointFor(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                    request -> {
+                        String uri = request.getRequestURI();
+                        return uri != null && (uri.startsWith("/api/")
+                                || uri.startsWith("/checkout/api/")
+                                || uri.startsWith("/admin/ai/"));
+                    }
+                )
             )
             .formLogin(form -> form
                 .loginPage("/login")

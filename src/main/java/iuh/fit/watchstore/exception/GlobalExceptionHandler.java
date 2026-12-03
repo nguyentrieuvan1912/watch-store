@@ -1,8 +1,11 @@
 package iuh.fit.watchstore.exception;
 
+import iuh.fit.watchstore.dto.ApiErrorResponse;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -14,17 +17,30 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
 import java.net.URI;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.time.LocalDateTime;
 
 @ControllerAdvice
+@Order(Ordered.LOWEST_PRECEDENCE)
 @Slf4j
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler({OutOfStockException.class, InvalidOperationException.class, InvalidOrderStateException.class})
+    @ExceptionHandler(OutOfStockException.class)
+    public Object handleOutOfStock(OutOfStockException ex, HttpServletRequest request) {
+        if (isApiRequest(request)) {
+            return buildJsonError(HttpStatus.CONFLICT, ex.getMessage(), request);
+        }
+
+        FlashMap flashMap = RequestContextUtils.getOutputFlashMap(request);
+        if (flashMap != null) {
+            flashMap.put("error", ex.getMessage());
+        }
+        return "redirect:" + resolveSafeReferer(request);
+    }
+
+    @ExceptionHandler({InvalidOperationException.class, InvalidOrderStateException.class})
     public Object handleBusinessExceptions(RuntimeException ex, HttpServletRequest request) {
         if (isApiRequest(request)) {
-            return buildJsonError(HttpStatus.BAD_REQUEST, ex.getMessage());
+            return buildJsonError(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
         }
 
         FlashMap flashMap = RequestContextUtils.getOutputFlashMap(request);
@@ -40,7 +56,7 @@ public class GlobalExceptionHandler {
         log.warn("Optimistic locking conflict at {}: {}", request.getRequestURI(), ex.getMessage());
 
         if (isApiRequest(request)) {
-            return buildJsonError(HttpStatus.CONFLICT, friendlyMessage);
+            return buildJsonError(HttpStatus.CONFLICT, friendlyMessage, request);
         }
 
         FlashMap flashMap = RequestContextUtils.getOutputFlashMap(request);
@@ -54,7 +70,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Object handleResourceNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
         if (isApiRequest(request)) {
-            return buildJsonError(HttpStatus.NOT_FOUND, ex.getMessage());
+            return buildJsonError(HttpStatus.NOT_FOUND, ex.getMessage(), request);
         }
 
         ModelAndView mav = new ModelAndView("error/404", HttpStatus.NOT_FOUND);
@@ -67,7 +83,7 @@ public class GlobalExceptionHandler {
         log.error("Unhandled exception at {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage(), ex);
 
         if (isApiRequest(request)) {
-            return buildJsonError(HttpStatus.INTERNAL_SERVER_ERROR, "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.");
+            return buildJsonError(HttpStatus.INTERNAL_SERVER_ERROR, "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.", request);
         }
 
         ModelAndView mav = new ModelAndView("error/500", HttpStatus.INTERNAL_SERVER_ERROR);
@@ -93,11 +109,15 @@ public class GlobalExceptionHandler {
                 || "XMLHttpRequest".equalsIgnoreCase(requestedWith);
     }
 
-    private ResponseEntity<Map<String, Object>> buildJsonError(HttpStatus status, String message) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("success", false);
-        body.put("status", status.value());
-        body.put("message", message != null ? message : status.getReasonPhrase());
+    private ResponseEntity<ApiErrorResponse> buildJsonError(HttpStatus status, String message, HttpServletRequest request) {
+        ApiErrorResponse body = ApiErrorResponse.builder()
+                .success(false)
+                .status(status.value())
+                .error(status.getReasonPhrase())
+                .message(message != null ? message : status.getReasonPhrase())
+                .path(request != null ? request.getRequestURI() : "")
+                .timestamp(LocalDateTime.now())
+                .build();
         return ResponseEntity.status(status).body(body);
     }
 

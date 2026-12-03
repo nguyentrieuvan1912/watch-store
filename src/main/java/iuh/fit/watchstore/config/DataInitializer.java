@@ -2034,7 +2034,7 @@ public class DataInitializer implements CommandLineRunner {
                 enrichSemanticDescriptions(products);
 
                 int insertedCount = 0;
-                int updatedCount = 0;
+                int skippedExistingCount = 0;
 
                 for (Product seed : products) {
                         Optional<Product> existingOpt = productRepository.findFirstByModelIgnoreCase(seed.getModel())
@@ -2044,39 +2044,21 @@ public class DataInitializer implements CommandLineRunner {
                                 productRepository.save(seed);
                                 insertedCount++;
                         } else {
+                                // An toàn Production: KHÔNG ghi đè tên, giá, tồn kho, ảnh, mô tả hay trạng thái sản phẩm đã tồn tại
                                 Product existing = existingOpt.get();
-                                existing.setName(seed.getName());
-                                existing.setModel(seed.getModel());
-                                existing.setPrice(seed.getPrice());
-                                existing.setStock(seed.getStock());
-                                existing.setImage(seed.getImage());
-                                existing.setCategory(seed.getCategory());
-                                existing.setBrand(seed.getBrand());
-                                existing.setGender(seed.getGender());
-                                existing.setMovement(seed.getMovement());
-                                existing.setCaseMaterial(seed.getCaseMaterial());
-                                existing.setStrapMaterial(seed.getStrapMaterial());
-                                existing.setWaterResistance(seed.getWaterResistance());
-                                existing.setWarranty(seed.getWarranty());
-                                existing.setDescription(seed.getDescription());
-                                existing.setStatus(true);
                                 if (existing.getVersion() == null) {
                                         existing.setVersion(0L);
+                                        productRepository.save(existing);
                                 }
-                                productRepository.save(existing);
-                                updatedCount++;
+                                skippedExistingCount++;
                         }
                 }
 
-                // Làm giàu & phân loại lại cho cả các sản phẩm cũ khác trong DB + dọn danh mục cũ không còn dùng
-                boolean forceChanged = forceUpdateProductData();
-                cleanupUnusedLegacyCategories(categoryNames);
-
                 long countAfter = productRepository.count();
-                log.info("Upsert completed: inserted={}, updated={}, totalBefore={}, totalAfter={}",
-                                insertedCount, updatedCount, countBefore, countAfter);
+                log.info("Product seed check completed (non-destructive): inserted={}, preservedExisting={}, totalBefore={}, totalAfter={}",
+                                insertedCount, skippedExistingCount, countBefore, countAfter);
 
-                if (countAfter > countBefore || insertedCount > 0 || forceChanged) {
+                if (insertedCount > 0) {
                         clearVectorStoreTable();
                 }
 
@@ -2201,7 +2183,7 @@ public class DataInitializer implements CommandLineRunner {
          * khi orderRepository.count() < 8 để Biểu đồ Doanh thu, Doughnut Trạng thái và Top 5 Bán chạy hiển thị đẹp.
          */
         private void seedSampleOrdersForAnalytics() {
-                if (orderRepository.count() >= 8) {
+                if (orderRepository.count() > 0) {
                         return;
                 }
                 List<Product> allProducts = productRepository.findByStatusTrue();
@@ -2401,64 +2383,6 @@ public class DataInitializer implements CommandLineRunner {
                 return classicMensCategory;
         }
 
-        /**
-         * Ép cập nhật dữ liệu ngữ nghĩa (description & 6 nhóm category chuyên sâu) cho toàn bộ
-         * sản phẩm trong Database, trả về true nếu có bất kỳ thay đổi nào.
-         */
-        private boolean forceUpdateProductData() {
-                List<Product> existingProducts = productRepository.findAll();
-                if (existingProducts.isEmpty()) {
-                        return false;
-                }
-
-                Category luxuryCategory = findOrCreateCategory("Đồng hồ Cao cấp (Luxury)");
-                Category smartwatchCategory = findOrCreateCategory("Đồng hồ Thông minh (Smartwatch)");
-                Category sportsCategory = findOrCreateCategory("Đồng hồ Thể thao (Diver/Sport)");
-                Category kidsCategory = findOrCreateCategory("Đồng hồ Trẻ em (Kids)");
-                Category mensCategory = findOrCreateCategory("Classic Nam");
-                Category womensCategory = findOrCreateCategory("Thời trang Nữ");
-
-                boolean anyCategoryUpdated = false;
-
-                for (Product p : existingProducts) {
-                        Category targetCat = resolveSpecializedCategory(p,
-                                        luxuryCategory, smartwatchCategory, sportsCategory,
-                                        kidsCategory, mensCategory, womensCategory);
-                        if (p.getCategory() == null
-                                        || !targetCat.getName().equalsIgnoreCase(p.getCategory().getName())) {
-                                p.setCategory(targetCat);
-                                anyCategoryUpdated = true;
-                        }
-                }
-
-                int enrichedCount = enrichSemanticDescriptions(existingProducts);
-                if (enrichedCount > 0 || anyCategoryUpdated) {
-                        productRepository.saveAll(existingProducts);
-                        log.info("forceUpdateProductData: updated {} product descriptions (categoryUpdated={}).",
-                                        enrichedCount, anyCategoryUpdated);
-                        return true;
-                }
-                log.info("forceUpdateProductData: all {} products already match 6 categories & semantic keywords.",
-                                existingProducts.size());
-                return false;
-        }
-
-        private void cleanupUnusedLegacyCategories(List<String> activeCategoryNames) {
-                try {
-                        List<Category> allCategories = categoryRepository.findAll();
-                        for (Category cat : allCategories) {
-                                boolean isActiveName = activeCategoryNames.stream()
-                                                .anyMatch(n -> n.equalsIgnoreCase(cat.getName()));
-                                if (!isActiveName && !productRepository.existsByCategory_Id(cat.getId())) {
-                                        categoryRepository.delete(cat);
-                                        log.info("Removed unused legacy category: {}", cat.getName());
-                                }
-                        }
-                } catch (Exception e) {
-                        log.warn("Could not clean up legacy categories: {}", e.getMessage());
-                }
-        }
-
         private void clearVectorStoreTable() {
                 try {
                         int deleted = jdbcTemplate.update("DELETE FROM vector_store");
@@ -2526,11 +2450,24 @@ public class DataInitializer implements CommandLineRunner {
         private void ensureAdminAccount() {
                 try {
                         userRepository.findByEmail("admin@watchstore.com").ifPresentOrElse(admin -> {
-                                log.info("Patching existing admin user: resetting password to '123456' and status=true");
-                                admin.setPassword(passwordEncoder.encode("123456"));
-                                admin.setStatus(true);
-                                admin.setRole(Role.ADMIN);
-                                userRepository.save(admin);
+                                // Không ghi đè mật khẩu Admin đã nạp từ DB thật; chỉ đảm bảo trạng thái & role hợp lệ nếu bị thiếu
+                                boolean changed = false;
+                                if (admin.getPassword() == null || admin.getPassword().isBlank()) {
+                                        admin.setPassword(passwordEncoder.encode("123456"));
+                                        changed = true;
+                                }
+                                if (admin.getStatus() == null || !admin.getStatus()) {
+                                        admin.setStatus(true);
+                                        changed = true;
+                                }
+                                if (admin.getRole() != Role.ADMIN) {
+                                        admin.setRole(Role.ADMIN);
+                                        changed = true;
+                                }
+                                if (changed) {
+                                        userRepository.save(admin);
+                                        log.info("Patched missing status/role/password fields on existing admin account.");
+                                }
                         }, () -> {
                                 log.info("Admin user not found, creating new admin account: admin@watchstore.com");
                                 User newAdmin = User.builder()

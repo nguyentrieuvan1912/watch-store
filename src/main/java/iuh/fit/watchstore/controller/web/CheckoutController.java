@@ -1,6 +1,10 @@
 package iuh.fit.watchstore.controller.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import iuh.fit.watchstore.dto.CartItem;
+import iuh.fit.watchstore.dto.PaymentStatusDto;
+import iuh.fit.watchstore.dto.VoucherEvaluationDto;
 import iuh.fit.watchstore.entity.Order;
 import iuh.fit.watchstore.entity.Payment;
 import iuh.fit.watchstore.entity.User;
@@ -377,71 +381,80 @@ public class CheckoutController {
     @GetMapping("/api/payment-status/{orderId}")
     @ResponseBody
     @Transactional(readOnly = true)
-    public ResponseEntity<Map<String, Object>> getPaymentStatus(@PathVariable Long orderId,
-                                                                @AuthenticationPrincipal Object principal) {
-        Map<String, Object> response = new HashMap<>();
+    @Tag(name = "3. Checkout, Voucher & Payment API", description = "Áp mã giảm giá, kiểm tra trạng thái thanh toán VietQR và webhook xác nhận thanh toán")
+    @Operation(summary = "Kiểm tra trạng thái thanh toán đơn hàng", description = "Yêu cầu đăng nhập đúng chủ đơn hàng hoặc ADMIN.")
+    public ResponseEntity<PaymentStatusDto> getPaymentStatus(@PathVariable Long orderId,
+                                                             @AuthenticationPrincipal Object principal) {
         User currentUser = resolveUser(principal);
         if (currentUser == null) {
-            response.put("success", false);
-            response.put("message", "Vui lòng đăng nhập để kiểm tra trạng thái thanh toán.");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(PaymentStatusDto.builder()
+                    .success(false)
+                    .message("Vui lòng đăng nhập để kiểm tra trạng thái thanh toán.")
+                    .build());
         }
 
         Optional<Order> orderOpt = orderRepository.findByIdWithUserAndPayment(orderId);
         if (orderOpt.isEmpty()) {
-            response.put("success", false);
-            response.put("message", "Không tìm thấy đơn hàng #" + orderId);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(PaymentStatusDto.builder()
+                    .success(false)
+                    .message("Không tìm thấy đơn hàng #" + orderId)
+                    .build());
         }
 
         Order order = orderOpt.get();
         if (!isOwnerOrAdmin(currentUser, order)) {
-            response.put("success", false);
-            response.put("message", "Bạn không có quyền xem trạng thái thanh toán của đơn hàng #" + orderId);
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(PaymentStatusDto.builder()
+                    .success(false)
+                    .message("Bạn không có quyền xem trạng thái thanh toán của đơn hàng #" + orderId)
+                    .build());
         }
 
         String paymentStatus = order.getPayment() != null ? order.getPayment().getStatus().name() : "PENDING";
         String orderStatus = order.getStatus() != null ? order.getStatus().name() : "PENDING";
 
-        response.put("success", true);
-        response.put("orderId", orderId);
-        response.put("status", paymentStatus);
-        response.put("paymentStatus", paymentStatus);
-        response.put("orderStatus", orderStatus);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(PaymentStatusDto.builder()
+                .success(true)
+                .orderId(orderId)
+                .status(paymentStatus)
+                .paymentStatus(paymentStatus)
+                .orderStatus(orderStatus)
+                .build());
     }
 
     @PostMapping("/api/mock-webhook/{orderId}")
     @ResponseBody
     @Transactional
-    public ResponseEntity<Map<String, Object>> mockWebhookPayment(
+    @Tag(name = "3. Checkout, Voucher & Payment API")
+    @Operation(summary = "Webhook ngân hàng xác nhận thanh toán VietQR", description = "Yêu cầu header X-Webhook-Secret hợp lệ hoặc quyền ADMIN.")
+    public ResponseEntity<PaymentStatusDto> mockWebhookPayment(
             @PathVariable Long orderId,
             @RequestHeader(value = "X-Webhook-Secret", required = false) String providedSecret,
             @AuthenticationPrincipal Object principal) {
-        Map<String, Object> response = new HashMap<>();
         User currentUser = resolveUser(principal);
         boolean authorizedByAdmin = currentUser != null && currentUser.getRole() == Role.ADMIN;
         boolean authorizedBySecret = isValidWebhookSecret(providedSecret);
 
         if (!authorizedBySecret && !authorizedByAdmin) {
-            response.put("success", false);
-            response.put("message", "Truy cập bị từ chối: Thiếu hoặc sai khóa xác thực X-Webhook-Secret (hoặc yêu cầu quyền Quản trị viên).");
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(PaymentStatusDto.builder()
+                    .success(false)
+                    .message("Truy cập bị từ chối: Thiếu hoặc sai khóa xác thực X-Webhook-Secret (hoặc yêu cầu quyền Quản trị viên).")
+                    .build());
         }
 
         Optional<Order> orderOpt = orderRepository.findByIdWithUserAndPayment(orderId);
         if (orderOpt.isEmpty()) {
-            response.put("success", false);
-            response.put("message", "Không tìm thấy đơn hàng #" + orderId);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(PaymentStatusDto.builder()
+                    .success(false)
+                    .message("Không tìm thấy đơn hàng #" + orderId)
+                    .build());
         }
 
         Order order = orderOpt.get();
         if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.COMPLETED) {
-            response.put("success", false);
-            response.put("message", "Đơn hàng #" + orderId + " đã ở trạng thái " + order.getStatus() + ", không thể ghi nhận webhook thanh toán.");
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(PaymentStatusDto.builder()
+                    .success(false)
+                    .message("Đơn hàng #" + orderId + " đã ở trạng thái " + order.getStatus() + ", không thể ghi nhận webhook thanh toán.")
+                    .build());
         }
 
         if (order.getPayment() != null) {
@@ -454,34 +467,38 @@ public class CheckoutController {
         }
         orderRepository.save(order);
 
-        response.put("success", true);
-        response.put("message", "Webhook ngân hàng giả lập thành công! Đơn hàng #" + orderId + " đã chuyển sang PAID và CONFIRMED.");
-        response.put("orderId", orderId);
-        response.put("status", PaymentStatus.PAID.name());
-        response.put("paymentStatus", PaymentStatus.PAID.name());
-        response.put("orderStatus", order.getStatus().name());
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(PaymentStatusDto.builder()
+                .success(true)
+                .message("Webhook ngân hàng giả lập thành công! Đơn hàng #" + orderId + " đã chuyển sang PAID và CONFIRMED.")
+                .orderId(orderId)
+                .status(PaymentStatus.PAID.name())
+                .paymentStatus(PaymentStatus.PAID.name())
+                .orderStatus(order.getStatus().name())
+                .build());
     }
 
     @PostMapping("/api/apply-voucher")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> applyVoucherApi(
+    @Tag(name = "3. Checkout, Voucher & Payment API")
+    @Operation(summary = "Kiểm tra & tính giảm giá mã Voucher", description = "Trả về 200 kèm số tiền giảm nếu hợp lệ, 400 Bad Request nếu mã hết hạn/chưa đạt tối thiểu/không tồn tại.")
+    public ResponseEntity<VoucherEvaluationDto> applyVoucherApi(
             @RequestParam String code,
             HttpSession session,
             @AuthenticationPrincipal Object principal) {
-        Map<String, Object> response = new HashMap<>();
         User currentUser = resolveUser(principal);
         if (currentUser == null) {
-            response.put("success", false);
-            response.put("message", "Vui lòng đăng nhập để áp dụng mã giảm giá.");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(VoucherEvaluationDto.builder()
+                    .success(false)
+                    .message("Vui lòng đăng nhập để áp dụng mã giảm giá.")
+                    .build());
         }
 
         List<CartItem> checkoutItems = getCheckoutItems(session);
         if (checkoutItems.isEmpty()) {
-            response.put("success", false);
-            response.put("message", "Giỏ hàng hiện đang trống.");
-            return ResponseEntity.badRequest().body(response);
+            return ResponseEntity.badRequest().body(VoucherEvaluationDto.builder()
+                    .success(false)
+                    .message("Giỏ hàng hiện đang trống.")
+                    .build());
         }
 
         double subtotalDouble = checkoutItems.stream()
@@ -491,21 +508,23 @@ public class CheckoutController {
 
         try {
             VoucherService.VoucherEvaluation eval = voucherService.validateAndCalculate(code, subtotal);
-            response.put("success", true);
-            response.put("code", eval.voucher().getCode());
-            response.put("description", eval.voucher().getDescription());
-            response.put("subtotal", subtotal.longValue());
-            response.put("discountAmount", eval.discountAmount().longValue());
-            response.put("finalTotal", eval.finalAmount().longValue());
-            response.put("formattedSubtotal", voucherService.formatVnd(subtotal));
-            response.put("formattedDiscount", "-" + voucherService.formatVnd(eval.discountAmount()));
-            response.put("formattedFinalTotal", voucherService.formatVnd(eval.finalAmount()));
-            response.put("message", "Áp dụng mã " + eval.voucher().getCode() + " thành công! Bạn được giảm " + voucherService.formatVnd(eval.discountAmount()) + ".");
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok(VoucherEvaluationDto.builder()
+                    .success(true)
+                    .code(eval.voucher().getCode())
+                    .description(eval.voucher().getDescription())
+                    .subtotal(subtotal.longValue())
+                    .discountAmount(eval.discountAmount().longValue())
+                    .finalTotal(eval.finalAmount().longValue())
+                    .formattedSubtotal(voucherService.formatVnd(subtotal))
+                    .formattedDiscount("-" + voucherService.formatVnd(eval.discountAmount()))
+                    .formattedFinalTotal(voucherService.formatVnd(eval.finalAmount()))
+                    .message("Áp dụng mã " + eval.voucher().getCode() + " thành công! Bạn được giảm " + voucherService.formatVnd(eval.discountAmount()) + ".")
+                    .build());
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            return ResponseEntity.badRequest().body(VoucherEvaluationDto.builder()
+                    .success(false)
+                    .message(e.getMessage())
+                    .build());
         }
     }
 }

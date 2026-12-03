@@ -1,5 +1,7 @@
 package iuh.fit.watchstore.controller.admin;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import iuh.fit.watchstore.entity.Order;
 import iuh.fit.watchstore.entity.OrderDetail;
 import iuh.fit.watchstore.entity.Product;
@@ -312,6 +314,8 @@ public class AdminDashboardController {
      */
     @PostMapping("/ai/reindex")
     @ResponseBody
+    @Tag(name = "6. Admin Management API", description = "Các API quản trị yêu cầu quyền ROLE_ADMIN")
+    @Operation(summary = "Đồng bộ lại toàn bộ Vector Embeddings AI (ADMIN)", description = "Chỉ tài khoản ROLE_ADMIN được phép gọi; trả về 403 Forbidden nếu sai quyền.")
     public Map<String, Object> reindexAiVectorStore() {
         Map<String, Object> res = new HashMap<>();
         try {

@@ -1,5 +1,7 @@
 package iuh.fit.watchstore.controller.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import iuh.fit.watchstore.entity.Order;
 import iuh.fit.watchstore.entity.OrderDetail;
 import iuh.fit.watchstore.entity.UserTracking;
@@ -42,6 +44,8 @@ public class TrackingController {
 
     @PostMapping("/api/tracking")
     @ResponseBody
+    @Tag(name = "4. AI Recommendations & Chat")
+    @Operation(summary = "Ghi nhận hành vi người dùng (VIEW / SEARCH / ADD_TO_CART)", description = "Phục vụ cá nhân hóa gợi ý AI theo phiên duyệt web.")
     public ResponseEntity<Map<String, Object>> trackUserAction(@RequestBody Map<String, Object> payload,
                                                                HttpServletRequest request) {
         try {

@@ -6,10 +6,12 @@ import iuh.fit.watchstore.repository.OrderDetailRepository;
 import iuh.fit.watchstore.repository.ProductRepository;
 import iuh.fit.watchstore.service.ProductService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
     private final OrderDetailRepository orderDetailRepository;
@@ -26,21 +28,24 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<Product> getActiveProducts() {
-        return productRepository.findByStatusTrue();
+        return productRepository.findAllActiveWithBrandAndCategory();
     }
 
     @Override
     public Product getProductById(Long id) {
-        return productRepository.findById(id)
+        return productRepository.findByIdWithBrandAndCategory(id)
+                .or(() -> productRepository.findById(id))
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
     }
 
     @Override
+    @Transactional
     public Product createProduct(Product product) {
         return productRepository.save(product);
     }
 
     @Override
+    @Transactional
     public Product updateProduct(Long id, Product productDetails) {
         Product product = getProductById(id);
         product.setName(productDetails.getName());
@@ -62,6 +67,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public void deleteProduct(Long id) {
         Product product = getProductById(id);
         if (orderDetailRepository.existsByProduct_Id(id)) {

@@ -1,5 +1,6 @@
 package iuh.fit.watchstore.controller.web;
 
+import iuh.fit.watchstore.entity.Brand;
 import iuh.fit.watchstore.entity.Product;
 import iuh.fit.watchstore.entity.ProductReview;
 import iuh.fit.watchstore.entity.User;
@@ -87,15 +88,23 @@ public class ProductController {
                                @RequestParam(required = false) Double maxPrice,
                                @RequestParam(required = false) String gender,
                                @RequestParam(required = false) String movement,
-                               @RequestParam(required = false) String sort) {
+                               @RequestParam(required = false) String sort,
+                               @RequestParam(required = false) String tab,
+                               @RequestParam(required = false) String style) {
 
         List<Long> cleanBrandIds = (brandIds != null)
                 ? brandIds.stream().filter(Objects::nonNull).distinct().toList()
                 : Collections.emptyList();
 
+        List<Product> allActiveProducts = productService.getActiveProducts();
+        Map<Long, Long> brandProductCounts = allActiveProducts.stream()
+                .filter(p -> p.getBrand() != null && p.getBrand().getId() != null)
+                .collect(Collectors.groupingBy(p -> p.getBrand().getId(), Collectors.counting()));
+        long totalActiveProducts = allActiveProducts.size();
+
         List<Product> products = !cleanBrandIds.isEmpty()
                 ? productRepository.findActiveByBrandIds(cleanBrandIds)
-                : productService.getActiveProducts();
+                : allActiveProducts;
 
         if (categoryId != null) {
             products = products.stream()
@@ -168,6 +177,12 @@ public class ProductController {
                     .filter(p -> p.getMovement() != null && p.getMovement().toLowerCase().contains(m))
                     .toList();
         }
+        if (style != null && !style.isBlank()) {
+            String st = style.trim().toLowerCase();
+            products = products.stream()
+                    .filter(p -> matchesCuratorStyle(p, st))
+                    .toList();
+        }
         if (sort != null && !sort.isBlank()) {
             Comparator<Product> comparator = switch (sort) {
                 case "priceAsc" -> Comparator.comparing(p -> p.getPrice() != null ? p.getPrice() : 0.0);
@@ -178,12 +193,31 @@ public class ProductController {
             products = products.stream().sorted(comparator).toList();
         }
 
+        List<Brand> allBrands = brandService.getAllBrands();
+        String pageMode = resolvePageMode(tab, gender, cleanBrandIds);
+        Long singleBrandId = cleanBrandIds.size() == 1 ? cleanBrandIds.get(0) : null;
+        String activeBrandName = singleBrandId != null
+                ? allBrands.stream()
+                        .filter(b -> Objects.equals(b.getId(), singleBrandId))
+                        .map(Brand::getName)
+                        .findFirst()
+                        .orElse(null)
+                : null;
+
+        int priceFilterCount = ((priceRange != null && !priceRange.isBlank()) || minPrice != null || maxPrice != null) ? 1 : 0;
+        int brandFilterCount = cleanBrandIds.size();
+        int categoryGenderFilterCount = (categoryId != null ? 1 : 0) + ((gender != null && !gender.isBlank()) ? 1 : 0);
+        int movementFilterCount = (movement != null && !movement.isBlank()) ? 1 : 0;
+
         model.addAttribute("products", products);
         model.addAttribute("categories", categoryService.getAllCategories());
-        model.addAttribute("brands", brandService.getAllBrands());
+        model.addAttribute("brands", allBrands);
+        model.addAttribute("brandProductCounts", brandProductCounts);
+        model.addAttribute("totalActiveProducts", totalActiveProducts);
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("selectedBrandIds", cleanBrandIds);
-        model.addAttribute("selectedBrandId", cleanBrandIds.size() == 1 ? cleanBrandIds.get(0) : null);
+        model.addAttribute("selectedBrandId", singleBrandId);
+        model.addAttribute("activeBrandName", activeBrandName);
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedPriceRange", priceRange);
         model.addAttribute("minPrice", minPrice != null ? minPrice.longValue() : null);
@@ -191,7 +225,77 @@ public class ProductController {
         model.addAttribute("selectedGender", gender);
         model.addAttribute("selectedMovement", movement);
         model.addAttribute("selectedSort", sort);
+        model.addAttribute("selectedTab", tab);
+        model.addAttribute("selectedStyle", style);
+        model.addAttribute("pageMode", pageMode);
+        model.addAttribute("priceFilterCount", priceFilterCount);
+        model.addAttribute("brandFilterCount", brandFilterCount);
+        model.addAttribute("categoryGenderFilterCount", categoryGenderFilterCount);
+        model.addAttribute("movementFilterCount", movementFilterCount);
         return "web/products";
+    }
+
+    private String resolvePageMode(String tab, String gender, List<Long> cleanBrandIds) {
+        if ("brands".equalsIgnoreCase(tab)) {
+            return "brands";
+        }
+        if (gender != null && !gender.isBlank()) {
+            String g = gender.trim().toLowerCase();
+            if (g.contains("nữ") || g.contains("nu")) {
+                return "women";
+            }
+            if (g.contains("nam")) {
+                return "men";
+            }
+        }
+        if (cleanBrandIds != null && !cleanBrandIds.isEmpty()) {
+            return "brands";
+        }
+        return "all";
+    }
+
+    private boolean matchesCuratorStyle(Product p, String style) {
+        String name = p.getName() != null ? p.getName().toLowerCase() : "";
+        String desc = p.getDescription() != null ? p.getDescription().toLowerCase() : "";
+        String cat = (p.getCategory() != null && p.getCategory().getName() != null)
+                ? p.getCategory().getName().toLowerCase() : "";
+        String movement = p.getMovement() != null ? p.getMovement().toLowerCase() : "";
+        String strap = p.getStrapMaterial() != null ? p.getStrapMaterial().toLowerCase() : "";
+        String water = p.getWaterResistance() != null ? p.getWaterResistance().toLowerCase() : "";
+        String combined = name + " " + desc + " " + cat;
+
+        return switch (style) {
+            case "business" -> cat.contains("classic") || cat.contains("luxury") ||
+                    combined.contains("doanh nhân") || combined.contains("công sở") ||
+                    combined.contains("lịch lãm") || combined.contains("dress") ||
+                    combined.contains("bambino") || combined.contains("prx") ||
+                    combined.contains("presage") || combined.contains("le locle") ||
+                    combined.contains("flagship") || combined.contains("de ville") ||
+                    combined.contains("jazzmaster") || combined.contains("master");
+            case "sport" -> cat.contains("thể thao") || cat.contains("diver") || cat.contains("sport") ||
+                    water.contains("100m") || water.contains("200m") || water.contains("300m") ||
+                    water.contains("10 atm") || water.contains("20 atm") || water.contains("30 atm") ||
+                    water.contains("10 bar") || water.contains("20 bar") ||
+                    combined.contains("thể thao") || combined.contains("sport") ||
+                    combined.contains("diver") || combined.contains("g-shock") ||
+                    combined.contains("garmin") || combined.contains("chronograph") ||
+                    combined.contains("prospex") || combined.contains("aquaracer") ||
+                    combined.contains("seamaster");
+            case "automatic" -> movement.contains("automatic") || movement.contains("cơ");
+            case "leather" -> strap.contains("da") || strap.contains("leather") || combined.contains("dây da");
+            case "office" -> cat.contains("luxury") || cat.contains("thời trang") || cat.contains("classic") ||
+                    combined.contains("công sở") || combined.contains("thanh lịch") ||
+                    combined.contains("tinh tế") || combined.contains("dự tiệc") ||
+                    combined.contains("petite") || combined.contains("lady") ||
+                    combined.contains("elegant") || combined.contains("classic");
+            case "metal" -> strap.contains("kim loại") || strap.contains("thép") ||
+                    strap.contains("lưới") || strap.contains("mesh") ||
+                    strap.contains("titanium") || strap.contains("mạ vàng") ||
+                    strap.contains("steel") || strap.contains("vàng");
+            case "quartz" -> movement.contains("quartz") || movement.contains("pin") ||
+                    movement.contains("eco-drive") || movement.contains("solar");
+            default -> true;
+        };
     }
 
     @GetMapping("/{id}")

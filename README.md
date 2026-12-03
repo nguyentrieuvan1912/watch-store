@@ -1,218 +1,237 @@
-# ⌚ E-Commerce Watch Store (Java WWW)
+# ⌚ Watch Store — Hệ Thống Thương Mại Điện Tử Đồng Hồ Chính Hãng Tích Hợp AI
 
-> **Hệ thống website thương mại điện tử chuyên kinh doanh đồng hồ chính hãng** được xây dựng trên nền tảng monolithic hiện đại với **Java 21**, **Spring Boot 3**, **Spring Security**, **Spring Data JPA/Hibernate**, **Thymeleaf**, và cơ sở dữ liệu **MySQL**.
+- **Đơn vị đào tạo:** Khoa Công nghệ Thông tin (FIT) — Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
+- **Ngành:** Kỹ thuật phần mềm
+- **Môn học:** Lập trình WWW (Java)
+- **Giảng viên hướng dẫn:** ThS. Đặng Thị Thu Hà
+
+> Hệ thống thương mại điện tử chuyên phân phối đồng hồ chính hãng từ 15+ nhà chế tác Thụy Sĩ, Nhật Bản & Hoa Kỳ, xây dựng trên nền tảng **Spring Boot 4**, **Spring Security 7 + OAuth2**, **Spring Data JPA/Hibernate**, **Spring AI (Google Gemini + MariaDB Vector Store)**, **OpenAPI 3 / Swagger UI** và giao diện **Haute Horlogerie 3D**.
 
 ---
 
 ## 📑 Mục lục
-1. [Giới thiệu dự án](#-giới-thiệu-dự-án)
-2. [Tech Stack & Công nghệ sử dụng](#-tech-stack--công-nghệ-sử-dụng)
-3. [Yêu cầu môi trường](#-yêu-cầu-môi-trường)
-4. [Hướng dẫn cài đặt & Khởi chạy](#-hướng-dẫn-cài-đặt--khởi-chạy)
-5. [Tài khoản kiểm thử (Seed Data)](#-tài-khoản-kiểm-thử-seed-data)
-6. [Cấu trúc thư mục dự án](#-cấu-trúc-thư-mục-dự-án)
-7. [Hiện trạng tính năng & Danh sách Endpoint](#-hiện-trạng-tính-năng--danh-sách-endpoint)
-8. [Tài liệu bàn giao cho Admin Developer](#-tài-liệu-bàn-giao-cho-admin-developer)
+1. [Giới thiệu dự án & Kiến trúc hệ thống](#1-giới-thiệu-dự-án--kiến-trúc-hệ-thống)
+2. [Danh sách thành viên nhóm & Phân công công việc](#2-danh-sách-thành-viên-nhóm--phân-công-công-việc)
+3. [Danh sách chức năng chính](#3-danh-sách-chức-năng-chính)
+4. [Hướng dẫn cài đặt & Chạy dự án từ đầu (Local Setup)](#4-hướng-dẫn-cài-đặt--chạy-dự-án-từ-đầu-local-setup)
+5. [Tài liệu API (Swagger), Postman Collection & Kiểm thử tự động](#5-tài-liệu-api-swagger-postman-collection--kiểm-thử-tự-động)
+6. [Tài khoản Demo & Link Deploy thực tế](#6-tài-khoản-demo--link-deploy-thực-tế)
 
 ---
 
-## 🎯 Giới thiệu dự án
+## 1. Giới thiệu dự án & Kiến trúc hệ thống
 
-Hệ thống **E-Commerce Watch Store** phục vụ việc bán lẻ đồng hồ cao cấp từ các thương hiệu hàng đầu thế giới (Casio, Seiko, Citizen, Orient, Tissot). Dự án được thiết kế theo mô hình Monolithic N-Tier chuẩn mực, phân tách rõ ràng giữa phân hệ **Web Storefront** (dành cho Khách hàng & Khách vãng lai) và phân hệ **Admin Backoffice** (dành cho Quản trị viên).
+**Watch Store** được thiết kế theo mô hình **Monolithic N-Tier Layered Architecture** kết hợp **RESTful API (DTO + GlobalApiExceptionHandler)** và **Server-Side Rendering (Thymeleaf)**, phân tách rõ 2 phân hệ **Web Storefront** (Khách hàng) và **Admin Backoffice** (Quản trị viên).
 
----
-
-## 🛠 Tech Stack & Công nghệ sử dụng
-
-| Lớp (Layer) | Công nghệ / Thư viện | Ghi chú |
-|---|---|---|
-| **Ngôn ngữ** | Java 21 LTS | Hỗ trợ cú pháp hiện đại |
-| **Framework chính** | Spring Boot 3.2.x | Starter Web, Data JPA, Security, Validation |
-| **Bảo mật** | Spring Security | Form-based Login, Session Cookie, BCrypt, Role-based Access (ADMIN / CUSTOMER) |
-| **Template Engine** | Thymeleaf 3.x | Tích hợp Spring Security Extras, Layout Fragments |
-| **Frontend UI** | Bootstrap 5.3, Bootstrap Icons, Vanilla JS | Giao diện Responsive hiện đại, không phụ thuộc framework SPA nặng |
-| **Cơ sở dữ liệu** | MySQL 8.0+ / MariaDB 10.4+ (XAMPP) | Hibernate ORM, tự động tạo Schema |
-| **Công cụ tiện ích** | Project Lombok (1.18.46) | Tự động sinh Getters, Setters, Builders, Constructors |
-| **Build Tool** | Apache Maven 3.8+ (kèm `mvnw` wrapper) | Quản lý dependencies và build lifecycle |
-
----
-
-## 📋 Yêu cầu môi trường
-
-Để cài đặt và khởi chạy dự án, máy tính cần đáp ứng các yêu cầu sau:
-- **Java Development Kit (JDK):** Phiên bản **21** trở lên (Oracle JDK, OpenJDK, hoặc Eclipse Temurin).
-- **Cơ sở dữ liệu:** **MySQL 8.0+** hoặc **XAMPP / MariaDB** cổng `3306`.
-- **Git** (để clone repository) và trình duyệt web hiện đại (Chrome, Edge, Firefox).
-
----
-
-## 🚀 Hướng dẫn cài đặt & Khởi chạy
-
-### Bước 1: Khởi động MySQL Database
-- Mở **XAMPP Control Panel** và nhấn **Start** tại module **MySQL** (cổng mặc định `3306`).
-- Hoặc khởi động Windows Service `MySQL80` / `MariaDB`.
-- Tạo cơ sở dữ liệu mới mang tên `watch_store` (nếu chưa có):
-  ```sql
-  CREATE DATABASE watch_store CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-  ```
-
-### Bước 2: Kiểm tra cấu hình `application.properties`
-Mở file `src/main/resources/application.properties` và đảm bảo thông tin kết nối phù hợp với máy của bạn:
-```properties
-spring.application.name=watch-store
-
-# Database Configuration
-spring.datasource.url=jdbc:mysql://localhost:3306/watch_store?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
-spring.datasource.username=root
-spring.datasource.password=
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
-# JPA/Hibernate Configuration
-spring.jpa.hibernate.ddl-auto=create
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+### Kiến trúc tổng quan
+```text
+Browser / Postman / Swagger UI
+        │
+        ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│  Spring Security 7 (RBAC: ADMIN / CUSTOMER, Form Login, Google OAuth2)│
+└──────────────────────────────────────────────────────────────────────┘
+        │
+        ├──► Web Controllers (Thymeleaf SSR) ──► HTML5 / Bootstrap 5 / 3D UI
+        └──► REST API Controllers (DTO)      ──► JSON + OpenAPI 3 / Swagger UI
+                    │                            ▲ GlobalApiExceptionHandler
+                    ▼                            │ (400 / 401 / 403 / 404 / 409)
+┌──────────────────────────────────────────────────────────────────────┐
+│  Service Layer (@Transactional)                                      │
+│  ProductService • CartService (2-Tier) • OrderService (State Machine)│
+│  VoucherService • NotificationService • ChatService • AI Curator     │
+└──────────────────────────────────────────────────────────────────────┘
+        │                                       │
+        ▼                                       ▼
+┌─────────────────────────────┐      ┌─────────────────────────────────┐
+│ Spring Data JPA / Hibernate │      │ Spring AI + Google Gemini API   │
+│ MariaDB 11.7+ (watch_store) │◄────►│ MariaDB Vector Store (768-dim)  │
+└─────────────────────────────┘      └─────────────────────────────────┘
 ```
 
-> [!TIP]
-> **Lưu ý về `ddl-auto`:**
-> - Trong lần khởi chạy đầu tiên, giữ `spring.jpa.hibernate.ddl-auto=create` để Hibernate tự động sinh cấu trúc bảng và kích hoạt `DataInitializer` nạp sẵn 20 sản phẩm mẫu cùng 2 tài khoản test.
-> - Sau khi đã có dữ liệu ban đầu, bạn có thể đổi thành `spring.jpa.hibernate.ddl-auto=update` để giữ nguyên các đơn hàng và dữ liệu phát sinh trong quá trình test.
+### Công nghệ & Thư viện cốt lõi
 
-### Bước 3: Biên dịch và Khởi chạy ứng dụng
+| Thành phần | Công nghệ / Phiên bản | Vai trò |
+|---|---|---|
+| **Ngôn ngữ & Runtime** | Java 17+ (LTS) | Nền tảng biên dịch & chạy ứng dụng |
+| **Backend Framework** | Spring Boot `4.1.1` (Spring 7) | Web MVC, Data JPA, Validation, Actuator/Security |
+| **Bảo mật & Xác thực** | Spring Security 7 + OAuth2 Client | Phân quyền `ROLE_ADMIN` / `ROLE_CUSTOMER`, BCrypt, CSRF, Đăng nhập Google |
+| **AI & Semantic Search** | Spring AI `1.0.0-M6` + Google Gemini | Chatbot RAG + Function Calling, Hybrid CSKH, Vector Embeddings |
+| **Cơ sở dữ liệu** | MariaDB `11.7+` (hỗ trợ `VECTOR(768)`) | Lưu trữ nghiệp vụ (14 bảng) + `vector_store` cho tìm kiếm ngữ nghĩa |
+| **Tài liệu API** | `springdoc-openapi-starter-webmvc-ui` `3.2.1` | Tự động sinh OpenAPI 3 & giao diện tương tác Swagger UI |
+| **Frontend UI** | Thymeleaf 3 + Bootstrap 5.3 + Vanilla JS | Full-Page Snap 6 Slide, Thẻ đồng hồ 3D, AJAX Filter/Cart/Compare |
+| **Kiểm thử tự động** | JUnit 5 + Mockito + Spring MockMvc | Unit Test tầng Service & Integration Test tầng Controller/Security |
+| **Đóng gói & Triển khai** | Maven Wrapper (`mvnw`), Docker Compose, Railway | Cài đặt 1 lệnh local & triển khai Production |
 
-Mở terminal (PowerShell hoặc Command Prompt) tại thư mục gốc của dự án (`watch-store`):
+---
+
+## 2. Danh sách thành viên nhóm & Phân công công việc
+
+| STT | Họ và tên | MSSV | Vai trò | Tỷ lệ đóng góp | Phân công chi tiết |
+|---|---|---|---|---|---|
+| 1 | **Nguyễn Triệu Văn** | `22719741` | Nhóm trưởng / Fullstack & AI Architect | **55%** | Khởi tạo & cấu hình dự án, thiết kế kiến trúc hệ thống; Bảo mật & Xác thực (Spring Security 7, Đăng nhập/Đăng ký, Google OAuth2, Quản lý hồ sơ); Phân hệ Khách hàng (Trang chủ 3D, Danh mục/Thương hiệu, Giỏ hàng 2 lớp, Thanh toán VietQR BIDV, Webhook, Voucher, Thông báo In-App); Tiện ích mua sắm (So sánh đồng hồ, Đo size cổ tay, Đánh giá sản phẩm); Tích hợp AI Tracking & Gợi ý cá nhân hóa (MariaDB Vector Store); Triển khai Docker & Railway; phụ trách 35% tài liệu và hỗ trợ thiết kế sơ đồ. |
+| 2 | **Nguyễn Thị Thái Hòa** | `22001255` | Business Analyst, Admin/Backend & QA Engineer | **45%** | Phân tích nghiệp vụ (BA), đặc tả yêu cầu và chủ trì thiết kế hệ thống sơ đồ (Use Case, Class Diagram, ERD); Phát triển phân hệ Quản trị viên (Admin Dashboard, Quản lý Sản phẩm, Danh mục, Thương hiệu, Đơn hàng, Voucher, Đánh giá, Người dùng, CSKH); Tích hợp Chatbot AI & luồng Hỗ trợ CSKH Hybrid; Kiểm thử hệ thống (Unit Test, Integration Test, Postman Collection, Swagger); chủ trì 65% tài liệu báo cáo đồ án. |
+
+---
+
+## 3. Danh sách chức năng chính
+
+### A. Phân hệ Khách hàng (Web Storefront)
+- **Trang chủ Full-Page Snap Presentation (6 Slide):** Sân khấu đồng hồ 3D tương tác nghiêng theo chuột + 3 Banner chủ đề, Dải logo 15+ nhà chế tác chạy ngang (Brand Marquee), Câu chuyện thương hiệu & 4 chỉ số tự đếm, 3 Cổng khám phá (Nam / Nữ / Thương hiệu), Hệ sinh thái AI & 4 Đặc quyền Boutique, Tuyệt tác tinh tuyển và Đánh giá khách hàng xác thực.
+- **Trưng bày Sản phẩm chuyên biệt (`/products`):**
+  - 3 bản sắc riêng: **Đối tác Thương hiệu** (`/products?tab=brands`, logo SVG từng hãng), **Đồng hồ Nam — Gentleman Atelier** (`/products?gender=Nam` + Style Chips), **Đồng hồ Nữ — L'Élégance Féminine** (`/products?gender=Nữ` + Style Chips).
+  - Bộ lọc Accordion đa tiêu chí mượt không tải lại trang (AJAX), tìm kiếm lai kết hợp từ khóa & AI Semantic Search.
+- **Chi tiết đồng hồ & Đánh giá xác thực (`/products/{id}`):** Bảng thông số horology chi tiết, sản phẩm liên quan bằng AI, hệ thống đánh giá 1–5 sao **chỉ cho phép khách hàng đã mua và hoàn tất đơn hàng**.
+- **Giỏ hàng 2 lớp (`/cart`):** Lưu Session cho khách vãng lai, tự động đồng bộ xuống DB (`carts` / `cart_items`) và gộp giỏ (merge) khi đăng nhập; thêm/cập nhật/xóa tức thì qua AJAX kèm hiệu ứng bay vào giỏ.
+- **So sánh đồng hồ (`/compare`) & Phòng đo size cổ tay (`/size-guide`):** So sánh trực quan thông số tối đa 3 mẫu; công cụ Size Calibrator gợi ý đường kính mặt 34–44mm theo chu vi cổ tay.
+- **Thanh toán VietQR & Mã giảm giá (`/checkout`):** Hỗ trợ áp Voucher (`PERCENT` có trần giảm tối đa / `FIXED` giảm thẳng), địa chỉ 4 cấp, thanh toán **COD** hoặc **Chuyển khoản VietQR BIDV** kèm kiểm tra trạng thái thanh toán realtime & Webhook xác nhận.
+- **Hồ sơ, Đơn hàng, Tra cứu & Thông báo In-App:** Quản lý hồ sơ cá nhân (`/profile`), theo dõi/hủy đơn khi `PENDING` (`/orders`), tra cứu đơn hàng công khai (`/tracking`) và chuông thông báo thời gian thực (`/api/notifications`).
+
+### B. Phân hệ Quản trị viên (Admin Backoffice — `/admin/**`, yêu cầu `ROLE_ADMIN`)
+- **Dashboard & Báo cáo Doanh thu (`/admin/dashboard`):** Thống kê doanh thu, đơn hàng, sản phẩm sắp hết hàng, biểu đồ doanh thu theo ngày & trạng thái đơn hàng, xuất báo cáo CSV.
+- **Quản lý Sản phẩm, Danh mục, Thương hiệu (`/admin/products`, `/admin/categories`, `/admin/brands`):** CRUD đầy đủ, phân trang & lọc nâng cao, bảo vệ dữ liệu chống xóa mồ côi (tự chuyển Soft Delete khi sản phẩm đã có đơn hàng).
+- **Quản lý Đơn hàng theo State Machine (`/admin/orders`):** Chuyển trạng thái hợp lệ (`PENDING → CONFIRMED → PROCESSING → SHIPPED → COMPLETED` hoặc `CANCELLED`), tự động hoàn tồn kho & hoàn tiền khi hủy, kiểm soát xung đột đồng thời bằng `@Version` (Optimistic Locking).
+- **Quản lý Mã giảm giá (`/admin/vouchers`), Đánh giá (`/admin/reviews`), Người dùng (`/admin/users`) & CSKH (`/admin/support`):** Phản hồi trực tiếp ticket khách hàng và tự gửi thông báo In-App.
+- **Đồng bộ AI Vector Store (`/admin/ai/reindex`):** Tái tạo vector embedding toàn bộ danh mục đồng hồ chỉ bằng 1 nút bấm.
+
+### C. Phân hệ Tích hợp AI (Spring AI + Google Gemini + MariaDB Vector Store)
+- **Trợ lý AI Concierge (`/api/chat`):** Tư vấn chọn đồng hồ theo ngân sách, phong cách, cổ tay và tra cứu dữ liệu kho hàng thực tế.
+- **Gợi ý cá nhân hóa theo ngữ cảnh (`/api/recommendations`):** Phân tích hành vi xem/tìm kiếm/giỏ hàng (`user_tracking`) kết hợp ngữ cảnh trang (Nam, Nữ, Thương hiệu) để gợi ý top 4 mẫu phù hợp nhất.
+- **Hỗ trợ CSKH Hybrid (`/api/support-tickets`):** AI tự động phân loại & giải đáp câu hỏi chính sách phổ biến ngay lập tức, đồng thời chuyển tiếp (`ESCALATE`) các yêu cầu phức tạp về đơn hàng/khiếu nại cho nhân viên CSKH.
+
+---
+
+## 4. Hướng dẫn cài đặt & Chạy dự án từ đầu (Local Setup)
+
+### Yêu cầu môi trường
+- **Java JDK 17** trở lên (khuyên dùng JDK 17 hoặc JDK 21).
+- **Docker Desktop** *(Cách 1 — khuyên dùng)* **hoặc** **MariaDB 11.7+ / 10.6+** cài sẵn trên máy *(Cách 2)*.
+- Maven đã tích hợp sẵn qua wrapper `mvnw` / `mvnw.cmd` (không cần cài Maven thủ công).
+
+---
+
+### Cách 1: Khởi chạy nhanh bằng Docker Compose (Khuyên dùng)
+
+File [`docker-compose.yml`](docker-compose.yml) đã cấu hình sẵn **MariaDB 11.7** (hỗ trợ native `VECTOR(768)` cho Spring AI), đúng thông tin mặc định trong `application.properties` (`watch_store` / `root` / `sapassword`) và tự động nạp schema + dữ liệu khởi tạo từ [`database/watch_store_init.sql`](database/watch_store_init.sql).
 
 ```powershell
-# 1. Biên dịch và kiểm tra tính toàn vẹn của mã nguồn
-.\mvnw clean compile
+# 1. Clone dự án và di chuyển vào thư mục gốc
+git clone https://github.com/nguyentrieuvan1912/watch-store.git
+cd watch-store
 
-# 2. Khởi chạy ứng dụng Spring Boot
+# 2. Khởi tạo MariaDB 11.7 bằng Docker Compose
+docker compose up -d
+
+# (Tùy chọn) Kiểm tra container MariaDB đã healthy chưa
+docker compose ps
+
+# 3. Khởi chạy ứng dụng Spring Boot (Windows PowerShell)
 .\mvnw spring-boot:run
+# Trên macOS / Linux: ./mvnw spring-boot:run
 ```
-
-*(Trên Linux / macOS sử dụng `./mvnw spring-boot:run`)*
-
-Khi màn hình xuất hiện thông báo:
-```text
-Tomcat started on port 8080 (http) with context path '/'
-Started WatchStoreApplication in X.XXX seconds
-Saved 20 authentic watch products successfully.
-```
-Truy cập trang web tại: **`http://localhost:8080`**
 
 ---
 
-## 👤 Tài khoản kiểm thử (Seed Data)
+### Cách 2: Chạy với MariaDB cài sẵn trên máy + Import SQL thủ công
 
-Hệ thống đã tích hợp sẵn cơ chế Seed dữ liệu tự động tại `DataInitializer.java` với 2 tài khoản kiểm thử mặc định:
-
-| Vai trò (Role) | Email đăng nhập | Mật khẩu | Trang mặc định sau đăng nhập | Quyền hạn |
-|---|---|---|---|---|
-| **Quản trị viên (ADMIN)** | `admin@watchstore.com` | `123456` | `/admin/dashboard` | Toàn quyền quản trị Dashboard, Product, Order, Category, Brand, User |
-| **Khách hàng (CUSTOMER)** | `customer@gmail.com` | `123456` | `/` | Đặt hàng, xem lịch sử đơn hàng, cập nhật thông tin cá nhân, hủy đơn |
+1. Khởi động dịch vụ MariaDB trên cổng `3306`.
+2. Import file khởi tạo [`database/watch_store_init.sql`](database/watch_store_init.sql):
+   ```powershell
+   mariadb -h localhost -P 3306 -u root -psapassword --default-character-set=utf8mb4 < database/watch_store_init.sql
+   ```
+   *(Nếu tài khoản/mật khẩu MariaDB trên máy bạn khác `root`/`sapassword`, hãy tạo file `.env` ở thư mục gốc để ghi đè `SPRING_DATASOURCE_USERNAME` và `SPRING_DATASOURCE_PASSWORD`.)*
+3. Khởi chạy ứng dụng:
+   ```powershell
+   .\mvnw spring-boot:run
+   ```
 
 > [!NOTE]
-> Khách vãng lai (Guest) chưa đăng nhập vẫn có thể duyệt sản phẩm, lọc, so sánh và thêm vào giỏ hàng. Khi bấm **Tiến hành đặt hàng (Checkout)**, hệ thống sẽ tự động yêu cầu đăng nhập.
+> Khi ứng dụng khởi động thành công tại cổng **`8081`**, `DataInitializer` sẽ tự động kiểm tra và chỉ bổ sung (không ghi đè dữ liệu sẵn có) đủ 100+ mẫu đồng hồ chính hãng, 15 thương hiệu, 6 danh mục và 3 mã giảm giá mẫu.  
+> Truy cập Website tại: **`http://localhost:8081`**
 
 ---
 
-## 📂 Cấu trúc thư mục dự án
+### Cấu hình Biến môi trường (`.env` / Production)
 
-```text
-watch-store/
-├── src/main/java/iuh/fit/watchstore/
-│   ├── config/              # SecurityConfig, DataInitializer
-│   ├── controller/
-│   │   ├── admin/           # Phân hệ Admin Backoffice (ĐANG CHỜ DEVELOPER ADMIN)
-│   │   │   ├── AdminBrandController.java
-│   │   │   ├── AdminCategoryController.java
-│   │   │   ├── AdminDashboardController.java
-│   │   │   ├── AdminOrderController.java
-│   │   │   └── AdminProductController.java
-│   │   └── web/             # Phân hệ Khách hàng (ĐÃ HOÀN THIỆN 100% - ĐÓNG BĂNG)
-│   │       ├── AuthController.java
-│   │       ├── CartController.java
-│   │       ├── CheckoutController.java
-│   │       ├── CompareController.java
-│   │       ├── CustomerOrderController.java
-│   │       ├── HomeController.java
-│   │       ├── ProductController.java
-│   │       └── UserController.java
-│   ├── dto/                 # Cart, CartItem, ProductCompareDto, UserProfileDto
-│   ├── entity/              # User, Category, Brand, Product, Order, OrderDetail, Payment
-│   ├── exception/           # GlobalExceptionHandler, ResourceNotFoundException
-│   ├── repository/          # Spring Data JPA Repositories
-│   ├── security/            # CustomUserDetailsService, CustomAuthenticationSuccessHandler
-│   └── service/             # Service Interfaces & Implementations (Business Logic)
-│       ├── impl/
-│       └── ...
-├── src/main/resources/
-│   ├── application.properties
-│   └── templates/
-│       ├── admin/           # Giao diện Admin (ĐANG CHỜ DEVELOPER ADMIN)
-│       │   ├── dashboard.html
-│       │   ├── orders.html
-│       │   ├── order-detail.html
-│       │   ├── products.html
-│       │   ├── product-form.html
-│       │   ├── categories.html
-│       │   └── brands.html
-│       ├── fragments/
-│       │   ├── admin-layout.html # Layout dùng chung cho phân hệ Admin
-│       │   └── web-layout.html   # Layout dùng chung cho phân hệ Web (ĐÓNG BĂNG)
-│       └── web/             # Giao diện Khách hàng (ĐÃ HOÀN THIỆN 100% - ĐÓNG BĂNG)
-│           ├── home.html
-│           ├── products.html
-│           ├── product-detail.html
-│           ├── cart.html
-│           ├── checkout.html
-│           ├── payment-qr.html
-│           ├── orders.html
-│           ├── order-detail.html
-│           ├── compare.html
-│           ├── profile.html
-│           ├── login.html
-│           └── register.html
-├── pom.xml                  # Cấu hình Maven dependencies và plugins
-├── README.md                # Tài liệu cài đặt & khởi chạy (File này)
-├── HANDOVER_ADMIN_PROMPT.md # Tài liệu bàn giao & quy tắc nghiệp vụ cho Admin Developer
-└── PROJECT_SPECIFICATION.md # Đặc tả hệ thống chuẩn (Source of Truth)
+Ứng dụng tự động đọc file `.env` ở thư mục gốc (nếu có) nhờ `spring.config.import=optional:file:.env[.properties]`. Các biến không bắt buộc đều có giá trị fallback an toàn để chạy local ngay lập tức:
+
+| Biến môi trường | Giá trị mặc định (Local) | Mô tả |
+|---|---|---|
+| `PORT` | `8081` | Cổng HTTP của ứng dụng |
+| `SPRING_DATASOURCE_URL` | `jdbc:mariadb://localhost:3306/watch_store?createDatabaseIfNotExist=true` | JDBC URL kết nối MariaDB |
+| `SPRING_DATASOURCE_USERNAME` | `root` | Tên đăng nhập Database |
+| `SPRING_DATASOURCE_PASSWORD` | `sapassword` | Mật khẩu Database |
+| `GEMINI_API_KEY` *(hoặc `GCP_API_KEY`)* | *(tùy chọn)* | API Key Google Gemini kích hoạt Chatbot AI & Vector Embeddings |
+| `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` | Model Gemini sử dụng cho AI Concierge |
+| `GOOGLE_OAUTH_CLIENT_ID` | *(tùy chọn)* | Client ID cho chức năng Đăng nhập bằng Google |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | *(tùy chọn)* | Client Secret cho chức năng Đăng nhập bằng Google |
+| `PAYMENT_WEBHOOK_SECRET` | `watchstore-dev-webhook-secret-2026` | Secret header `X-Webhook-Secret` xác thực webhook thanh toán |
+
+---
+
+## 5. Tài liệu API (Swagger), Postman Collection & Kiểm thử tự động
+
+### A. Tài liệu API tự động (Swagger UI / OpenAPI 3)
+Sau khi khởi chạy ứng dụng, truy cập trực tiếp (không cần đăng nhập):
+- **Swagger UI (giao diện thử nghiệm trực quan):** [`http://localhost:8081/swagger-ui.html`](http://localhost:8081/swagger-ui.html)
+- **OpenAPI 3 JSON Specification:** [`http://localhost:8081/v3/api-docs`](http://localhost:8081/v3/api-docs)
+
+Các nhóm REST API chính được tài liệu hóa đầy đủ với DTO chuẩn và xử lý lỗi tập trung qua `GlobalApiExceptionHandler` (`400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `409 Conflict`):
+- `GET /api/products`, `GET /api/products/{id}` — Tra cứu & lọc đồng hồ chính hãng (DTO)
+- `POST /cart/api/add`, `/update`, `/remove`, `GET /cart/api/count` — Giỏ hàng AJAX
+- `GET /compare/api/list`, `POST /compare/api/add/{id}`, `/remove/{id}`, `/clear` — So sánh đồng hồ
+- `POST /checkout/api/apply-voucher`, `GET /checkout/api/payment-status/{orderId}`, `POST /checkout/api/mock-webhook/{orderId}` — Voucher & Thanh toán VietQR
+- `GET|POST /api/recommendations`, `POST /api/chat`, `POST /api/tracking` — Hệ sinh thái AI
+- `GET /api/notifications`, `POST /api/notifications/read-all`, `POST /api/support-tickets`, `GET /api/support-tickets/my` — Thông báo & CSKH Hybrid
+- `POST /admin/ai/reindex` — Đồng bộ lại Vector Store AI (chỉ `ROLE_ADMIN`)
+
+### B. Postman Collection (v2.1)
+- Đường dẫn trong repository: **[`postman/WatchStore_API.postman_collection.json`](postman/WatchStore_API.postman_collection.json)**
+- **Cách sử dụng:**
+  1. Mở **Postman** → chọn **Import** → chọn file `postman/WatchStore_API.postman_collection.json`.
+  2. Kiểm tra biến Collection `baseUrl` (mặc định `http://localhost:8081`, có thể đổi sang link Railway khi test production).
+  3. Chạy lần lượt 5 nhóm request (gồm đầy đủ happy path và test case lỗi `400`, `401`, `403`, `404`):
+     1. `1. Authentication & Profile`
+     2. `2. Products & Search`
+     3. `3. Cart, Checkout & Vouchers`
+     4. `4. Reviews, Notifications & Support`
+     5. `5. Admin Management (Requires ROLE_ADMIN)`
+
+### C. Kiểm thử tự động (Unit Test & Integration Test)
+Chạy toàn bộ bộ kiểm thử (JUnit 5 + Mockito + Spring MockMvc):
+```powershell
+# Chạy riêng bộ kiểm thử tự động
+.\mvnw test
+
+# Biên dịch sạch, chạy toàn bộ Test và đóng gói file JAR production
+.\mvnw clean test package
 ```
 
----
-
-## 🌐 Hiện trạng tính năng & Danh sách Endpoint
-
-### 1. Phân hệ Web Storefront (Khách hàng - Đã hoàn thành 100%)
-- **Trang chủ (`/`):** Hero banner, sản phẩm nổi bật, cam kết chất lượng.
-- **Danh mục & Bộ lọc (`/products`):** Tìm kiếm theo tên, lọc đa tiêu chí (Category, Brand, Giá tiền, Giới tính), hiển thị Tags/Chips bộ lọc đang kích hoạt kèm nút xóa bộ lọc.
-- **Chi tiết sản phẩm (`/products/{id}`):** Bảng thông số kỹ thuật đầy đủ (bộ máy, chất liệu vỏ, dây, kính, chống nước, bảo hành), nút thêm giỏ hàng và mua ngay.
-- **Giỏ hàng AJAX (`/cart`):** Quản lý giỏ hàng trên `HttpSession`. Nút thêm giỏ hàng tại mọi trang bắt qua AJAX, tăng badge giỏ hàng và hiển thị Bootstrap Toast thông báo thành công mà không reload trang.
-- **So sánh sản phẩm (`/compare`):** Chọn so sánh tối đa 3 sản phẩm. Thanh so sánh nổi (**Floating Compare Bar**) cố định đáy màn hình với 2 chế độ thu gọn (Badge) và mở rộng (Expanded Bar).
-- **Thanh toán & Đặt hàng (`/checkout`):**
-  - Nhập địa chỉ phân cấp 4 tầng: Tỉnh/Thành phố -> Quận/Huyện -> Phường/Xã -> Số nhà/Đường (tự động điền từ Profile).
-  - Phương thức thanh toán: COD hoặc Chuyển khoản ngân hàng trực tuyến (Simulated QR).
-  - Tạo mã **VietQR** chuẩn ngân hàng **BIDV** kèm số tiền và nội dung chuyển khoản tự động.
-- **Lịch sử đơn hàng (`/orders` & `/orders/{id}`):** Xem danh sách đơn, chi tiết đơn hàng, trạng thái giao hàng, cho phép khách tự hủy đơn khi đơn chưa vận chuyển (`PENDING`, `CONFIRMED`, `PROCESSING`).
-- **Hồ sơ cá nhân (`/profile`):** Cập nhật thông tin nhận hàng mặc định và đổi mật khẩu an toàn.
-
-### 2. Phân hệ Admin Backoffice (Chờ hoàn thiện)
-- **Truy cập:** `http://localhost:8080/admin/dashboard` (yêu cầu tài khoản role `ADMIN`).
-- **Hiện trạng:** Đã có khung layout `admin-layout.html`, các controller rỗng và view cơ bản.
+**Danh sách bộ Test tự động (`src/test/java/iuh/fit/watchstore/`):**
+- `service/ProductServiceTest` — Kiểm thử CRUD sản phẩm, soft-delete khi đã phát sinh đơn hàng, hard-delete khi chưa có đơn, ngoại lệ `ResourceNotFoundException`.
+- `service/VoucherServiceTest` — Kiểm thử tính giảm giá `%` (có trần tối đa) & cố định, mã rỗng, mã không tồn tại, hết hạn, hết lượt dùng, chưa đạt đơn tối thiểu, tăng `usedCount`.
+- `service/OrderServiceTest` — Kiểm thử tạo đơn trừ tồn kho & áp voucher, giỏ rỗng, vượt tồn kho (`OutOfStockException`), hủy đơn hoàn kho/hoàn tiền, kiểm tra State Machine chuyển trạng thái hợp lệ/không hợp lệ.
+- `service/CartServiceTest` — Kiểm thử thêm/cập nhật/xóa giỏ hàng, số lượng `<= 0`, vượt tồn kho, sản phẩm không tồn tại.
+- `controller/ProductApiControllerTest` — MockMvc kiểm thử API `/api/products`, lọc từ khóa, trả `400 Bad Request` khi `minPrice > maxPrice` hoặc sai kiểu tham số, trả `404 Not Found` khi ID không tồn tại.
+- `controller/SecurityAndApiIntegrationTest` — MockMvc tích hợp đầy đủ Spring Security kiểm thử Swagger `/v3/api-docs` công khai (`200`), lỗi `400`/`404`, chặn `401 Unauthorized` với API cần đăng nhập, chặn `403 Forbidden` khi `CUSTOMER` gọi `/admin/**` và `/admin/ai/reindex`, cho phép `200 OK` với `ADMIN`.
+- `WatchStoreApplicationTests` — Kiểm thử nạp toàn bộ Spring Boot Application Context.
 
 ---
 
-## 📖 Tài liệu bàn giao cho Admin Developer
+## 6. Tài khoản Demo & Link Deploy thực tế
 
-Mọi lập trình viên hoặc AI Agent tiếp nhận dự án để phát triển phân hệ **Admin** bắt buộc phải đọc kỹ tài liệu:
-👉 **[HANDOVER_ADMIN_PROMPT.md](file:///c:/Study_k9/WWW/BTL/source/watch-store/HANDOVER_ADMIN_PROMPT.md)**
+### Tài khoản kiểm thử mặc định
+| Vai trò | Email đăng nhập | Mật khẩu | Trang mặc định |
+|---|---|---|---|
+| **Quản trị viên (`ADMIN`)** | `admin@watchstore.com` | `123456` | `/admin/dashboard` |
+| **Khách hàng (`CUSTOMER`)** | `customer@gmail.com` | `123456` | `/` |
 
-Tài liệu trên định nghĩa rõ:
-1. **Ranh giới đóng băng mã nguồn (Code Freeze Boundary):** Những thư mục tuyệt đối không được chỉnh sửa.
-2. **Quy tắc nghiệp vụ cốt lõi (Core Business Rules):** State Machine của Order, ràng buộc xóa chống mồ côi dữ liệu, quản lý tồn kho Stock hoàn lại 1 lần duy nhất, sửa số lượng OrderDetail khi ở trạng thái `PENDING`.
-3. **Checklist công việc chi tiết:** Từng chức năng cần hoàn thiện cho các module Quản lý Sản phẩm, Đơn hàng, Danh mục, Thương hiệu và Báo cáo Thống kê.
+### Mã Voucher kiểm thử sẵn có
+- `WELCOME10` — Giảm 10% tối đa 1.000.000đ (đơn từ 2.000.000đ)
+- `LUXURY500K` — Giảm trực tiếp 500.000đ (đơn từ 5.000.000đ)
+- `VIP20` — Giảm 20% tối đa 3.000.000đ (đơn từ 15.000.000đ)
 
----
-*Tài liệu được cập nhật tự động vào tháng 11/2026.*
-
+### Link Source Code & Deploy Production (Railway)
+- **GitHub Repository:** [https://github.com/nguyentrieuvan1912/watch-store](https://github.com/nguyentrieuvan1912/watch-store)
+- **Live Website (Railway):** [https://watch-store-production-62fb3f2f.up.railway.app](https://watch-store-production-62fb3f2f.up.railway.app)
+- **Live Swagger UI (Railway):** [https://watch-store-production-62fb3f2f.up.railway.app/swagger-ui.html](https://watch-store-production-62fb3f2f.up.railway.app/swagger-ui.html)

@@ -40,7 +40,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p LEFT JOIN FETCH p.brand LEFT JOIN FETCH p.category WHERE p.id = :id")
     Optional<Product> findByIdWithBrandAndCategory(@Param("id") Long id);
 
-    @Query("SELECT p FROM Product p WHERE p.status = true AND p.brand.id IN :brandIds")
+    @Query("SELECT p FROM Product p LEFT JOIN FETCH p.brand LEFT JOIN FETCH p.category WHERE p.status = true AND p.brand.id IN :brandIds")
     List<Product> findActiveByBrandIds(@Param("brandIds") List<Long> brandIds);
 
     @Query("SELECT p FROM Product p LEFT JOIN FETCH p.brand LEFT JOIN FETCH p.category WHERE p.status = true")

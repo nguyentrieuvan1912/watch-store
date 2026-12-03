@@ -101,6 +101,19 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- OpenAPI 3 / Swagger UI (Spring Boot 4.x compatible) -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>3.2.1</version>
+        </dependency>
+        <!-- Đồng bộ swagger-annotations 3.0.0 khớp với swagger-core 3.0.0 của springdoc 3.2.1 (tránh bị spring-ai kéo bản 2.2.25) -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>3.0.0</version>
+        </dependency>
+
         <!-- Spring AI (Google Gemini via OpenAI Compatible Endpoint) -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
