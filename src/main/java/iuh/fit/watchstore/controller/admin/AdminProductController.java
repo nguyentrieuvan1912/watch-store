@@ -89,9 +89,9 @@ public class AdminProductController {
 
     @PostMapping("/add")
     public String addProduct(@ModelAttribute("product") Product product,
-                             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
-                             Model model,
-                             RedirectAttributes redirectAttributes) {
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            Model model,
+            RedirectAttributes redirectAttributes) {
         String validationError = validateProductInput(product, null);
         if (validationError != null) {
             return returnToFormWithError(product, validationError, model);
@@ -108,7 +108,8 @@ public class AdminProductController {
             }
             Product saved = productService.createProduct(product);
             productRecommendationService.syncProductVector(saved.getId());
-            redirectAttributes.addFlashAttribute("successMessage", "Đã thêm sản phẩm \"" + saved.getName() + "\" thành công!");
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Đã thêm sản phẩm \"" + saved.getName() + "\" thành công!");
             return "redirect:/admin/products";
         } catch (IllegalArgumentException e) {
             return returnToFormWithError(product, e.getMessage(), model);
@@ -126,8 +127,10 @@ public class AdminProductController {
             redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy sản phẩm #" + id);
             return "redirect:/admin/products";
         }
-        if (product.getCategory() == null) product.setCategory(new Category());
-        if (product.getBrand() == null) product.setBrand(new Brand());
+        if (product.getCategory() == null)
+            product.setCategory(new Category());
+        if (product.getBrand() == null)
+            product.setBrand(new Brand());
         model.addAttribute("product", product);
         model.addAttribute("categories", categoryService.getAllCategories());
         model.addAttribute("brands", brandService.getAllBrands());
@@ -136,10 +139,10 @@ public class AdminProductController {
 
     @PostMapping("/edit/{id}")
     public String updateProduct(@PathVariable Long id,
-                                @ModelAttribute("product") Product product,
-                                @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
-                                Model model,
-                                RedirectAttributes redirectAttributes) {
+            @ModelAttribute("product") Product product,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            Model model,
+            RedirectAttributes redirectAttributes) {
         product.setId(id);
         String validationError = validateProductInput(product, id);
         if (validationError != null) {
@@ -161,7 +164,8 @@ public class AdminProductController {
 
             Product updated = productService.updateProduct(id, product);
             productRecommendationService.syncProductVector(updated.getId());
-            redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật sản phẩm \"" + updated.getName() + "\" thành công!");
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Đã cập nhật sản phẩm \"" + updated.getName() + "\" thành công!");
             return "redirect:/admin/products";
         } catch (IllegalArgumentException e) {
             return returnToFormWithError(product, e.getMessage(), model);
@@ -199,7 +203,8 @@ public class AdminProductController {
             redirectAttributes.addFlashAttribute("successMessage",
                     "Đã xóa (hoặc ẩn nếu đã phát sinh đơn hàng) sản phẩm \"" + name + "\" thành công!");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Không thể xóa sản phẩm #" + id + ": " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Không thể xóa sản phẩm #" + id + ": " + e.getMessage());
         }
         return "redirect:/admin/products";
     }
@@ -247,8 +252,10 @@ public class AdminProductController {
     }
 
     private String returnToFormWithError(Product product, String errorMessage, Model model) {
-        if (product.getCategory() == null) product.setCategory(new Category());
-        if (product.getBrand() == null) product.setBrand(new Brand());
+        if (product.getCategory() == null)
+            product.setCategory(new Category());
+        if (product.getBrand() == null)
+            product.setBrand(new Brand());
         model.addAttribute("product", product);
         model.addAttribute("categories", categoryService.getAllCategories());
         model.addAttribute("brands", brandService.getAllBrands());

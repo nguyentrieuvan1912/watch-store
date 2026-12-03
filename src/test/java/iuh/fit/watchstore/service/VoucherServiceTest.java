@@ -86,6 +86,25 @@ class VoucherServiceTest {
     }
 
     @Test
+    void validateAndCalculate_fixedDiscountExceedingSubtotal_capsAtSubtotal() {
+        Voucher fixed = Voucher.builder()
+                .code("FIXED500")
+                .discountType(DiscountType.FIXED)
+                .discountValue(BigDecimal.valueOf(500_000))
+                .minOrderAmount(BigDecimal.ZERO)
+                .usageLimit(10)
+                .usedCount(0)
+                .active(true)
+                .build();
+        when(voucherRepository.findByCodeIgnoreCase("FIXED500")).thenReturn(Optional.of(fixed));
+
+        VoucherService.VoucherEvaluation eval = voucherService.validateAndCalculate("FIXED500", BigDecimal.valueOf(300_000));
+
+        assertEquals(BigDecimal.valueOf(300_000), eval.discountAmount());
+        assertEquals(BigDecimal.ZERO, eval.finalAmount());
+    }
+
+    @Test
     void validateAndCalculate_blankCode_throwsInvalidOperationException() {
         assertThrows(InvalidOperationException.class,
                 () -> voucherService.validateAndCalculate("   ", BigDecimal.valueOf(5_000_000)));
@@ -146,9 +165,10 @@ class VoucherServiceTest {
         Voucher voucher = buildPercentVoucher();
         when(voucherRepository.findByCodeIgnoreCase("WELCOME10")).thenReturn(Optional.of(voucher));
 
-        voucherService.applyAndConsume("WELCOME10", BigDecimal.valueOf(5_000_000));
+        VoucherService.VoucherEvaluation eval = voucherService.applyAndConsume("WELCOME10", BigDecimal.valueOf(5_000_000));
 
         assertEquals(6, voucher.getUsedCount());
+        assertEquals(BigDecimal.valueOf(4_500_000), eval.finalAmount());
         verify(voucherRepository).save(voucher);
     }
 }
